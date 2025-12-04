@@ -41,29 +41,29 @@ export default function LandingPage() {
           <div className="space-y-8 animate-in slide-in-from-left duration-700">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 text-primary border border-primary/20 text-sm font-medium">
               <Star className="w-4 h-4 fill-current" />
-              <span>Gestão Profissional de Agendamentos</span>
+              <span>Sistema de Agendamento Universal</span>
             </div>
             
             <h1 className="text-5xl md:text-7xl font-black leading-tight tracking-tighter text-white">
-              Organize seu negócio, <br/>
+              Crie seus serviços e <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
-                Simplifique sua vida.
+                Organize sua agenda.
               </span>
             </h1>
             
             <p className="text-lg text-muted-foreground max-w-md leading-relaxed">
-              A solução completa para agendamentos online. Ideal para barbearias, clínicas, consultórios e muito mais.
+              A plataforma ideal para qualquer tipo de negócio. Cadastre seus serviços, defina horários e deixe seus clientes agendarem sozinhos.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/booking">
+              <Link href="/dashboard">
                 <Button size="lg" className="bg-primary text-black hover:bg-primary/90 font-bold text-lg h-14 px-8 shadow-[0_0_20px_rgba(255,247,0,0.4)] transition-all hover:scale-105">
-                  Agendar Agora <ArrowRight className="ml-2 w-5 h-5" />
+                  Criar Meus Serviços <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
-              <Link href="/home">
+              <Link href="/login">
                 <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 h-14 px-8 backdrop-blur-sm">
-                  Conhecer Planos
+                  Já tenho conta
                 </Button>
               </Link>
             </div>

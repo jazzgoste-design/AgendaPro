@@ -21,23 +21,42 @@ function LoginPage() {
       <div className="w-full max-w-md space-y-8 text-center animate-in zoom-in-95 duration-500">
         <div className="flex flex-col items-center gap-4">
            <img src={logo} alt="Logo" className="w-16 h-16 rounded-xl shadow-[0_0_30px_rgba(255,247,0,0.2)]" />
-           <h1 className="text-3xl font-black text-white">Bem-vindo de volta</h1>
+           <h1 className="text-3xl font-black text-white">Bem-vindo</h1>
+           <p className="text-muted-foreground">Gerencie seu negócio em um só lugar.</p>
         </div>
         
-        <div className="bg-card border border-border p-8 rounded-xl shadow-xl space-y-4 text-left">
-           <div className="space-y-2">
-             <label className="text-sm font-medium text-muted-foreground">Email</label>
-             <input className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="seu@email.com" />
-           </div>
-           <div className="space-y-2">
-             <label className="text-sm font-medium text-muted-foreground">Senha</label>
-             <input type="password" className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="••••••••" />
-           </div>
-           <Link href="/home">
-              <Button className="w-full bg-primary text-black font-bold mt-4 hover:bg-primary/90">Entrar</Button>
+        <div className="bg-card border border-border p-8 rounded-xl shadow-xl space-y-6 text-left flex flex-col items-center">
+           {/* Main Action as requested: Create My Service */}
+           <Link href="/dashboard" className="w-full">
+              <Button className="w-full bg-primary text-black font-bold h-14 text-lg hover:bg-primary/90 shadow-[0_0_15px_rgba(255,247,0,0.3)] transition-all hover:scale-105">
+                Criar Meus Serviços
+              </Button>
            </Link>
+
+           <div className="relative w-full">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">Ou acesse sua conta</span>
+              </div>
+           </div>
+
+           <div className="w-full space-y-4">
+             <div className="space-y-2">
+               <label className="text-sm font-medium text-muted-foreground">Email</label>
+               <input className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="seu@email.com" />
+             </div>
+             <div className="space-y-2">
+               <label className="text-sm font-medium text-muted-foreground">Senha</label>
+               <input type="password" className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="••••••••" />
+             </div>
+             <Link href="/dashboard">
+                <Button variant="outline" className="w-full font-bold hover:bg-secondary">Entrar</Button>
+             </Link>
+           </div>
         </div>
-        <p className="text-muted-foreground">Não tem conta? <Link href="/register" className="text-primary hover:underline">Cadastre-se</Link></p>
+        <p className="text-muted-foreground">Ainda não tem conta? <Link href="/register" className="text-primary hover:underline">Cadastre-se gratuitamente</Link></p>
       </div>
     </div>
   )
