@@ -4,13 +4,89 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import LandingPage from "@/pages/landing";
+import BookingPage from "@/pages/booking";
+import MyAppointments from "@/pages/my-appointments";
+import ProfilePage from "@/pages/profile";
+import Dashboard from "@/pages/dashboard";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
+
+// Simple Auth Pages
+function LoginPage() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="w-full max-w-md space-y-8 text-center animate-in zoom-in-95 duration-500">
+        <div className="flex flex-col items-center gap-4">
+           <img src={logo} alt="Logo" className="w-16 h-16 rounded-xl shadow-[0_0_30px_rgba(255,247,0,0.2)]" />
+           <h1 className="text-3xl font-black text-white">Bem-vindo de volta</h1>
+        </div>
+        
+        <div className="bg-card border border-border p-8 rounded-xl shadow-xl space-y-4 text-left">
+           <div className="space-y-2">
+             <label className="text-sm font-medium text-muted-foreground">Email</label>
+             <input className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="seu@email.com" />
+           </div>
+           <div className="space-y-2">
+             <label className="text-sm font-medium text-muted-foreground">Senha</label>
+             <input type="password" className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="••••••••" />
+           </div>
+           <Link href="/home">
+              <Button className="w-full bg-primary text-black font-bold mt-4 hover:bg-primary/90">Entrar</Button>
+           </Link>
+        </div>
+        <p className="text-muted-foreground">Não tem conta? <Link href="/register" className="text-primary hover:underline">Cadastre-se</Link></p>
+      </div>
+    </div>
+  )
+}
+
+function RegisterPage() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="w-full max-w-md space-y-8 text-center animate-in zoom-in-95 duration-500">
+        <div className="flex flex-col items-center gap-4">
+           <img src={logo} alt="Logo" className="w-16 h-16 rounded-xl shadow-[0_0_30px_rgba(255,247,0,0.2)]" />
+           <h1 className="text-3xl font-black text-white">Crie sua conta</h1>
+        </div>
+        
+        <div className="bg-card border border-border p-8 rounded-xl shadow-xl space-y-4 text-left">
+           <div className="space-y-2">
+             <label className="text-sm font-medium text-muted-foreground">Nome</label>
+             <input className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="Seu Nome" />
+           </div>
+           <div className="space-y-2">
+             <label className="text-sm font-medium text-muted-foreground">Email</label>
+             <input className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="seu@email.com" />
+           </div>
+           <div className="space-y-2">
+             <label className="text-sm font-medium text-muted-foreground">Senha</label>
+             <input type="password" className="w-full bg-secondary border border-border rounded-md p-2 focus:border-primary focus:outline-none text-white" placeholder="••••••••" />
+           </div>
+           <Link href="/home">
+              <Button className="w-full bg-primary text-black font-bold mt-4 hover:bg-primary/90">Criar Conta</Button>
+           </Link>
+        </div>
+        <p className="text-muted-foreground">Já tem conta? <Link href="/login" className="text-primary hover:underline">Entrar</Link></p>
+      </div>
+    </div>
+  )
+}
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={LandingPage} />
+      <Route path="/login" component={LoginPage} />
+      <Route path="/register" component={RegisterPage} />
+      {/* Redirecting /home to booking for demo flow mostly, or a dashboard landing. 
+          Let's make /home point to booking as the main authenticated landing for clients */}
+      <Route path="/home" component={BookingPage} /> 
+      <Route path="/booking" component={BookingPage} />
+      <Route path="/my-appointments" component={MyAppointments} />
+      <Route path="/profile" component={ProfilePage} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route component={NotFound} />
     </Switch>
   );

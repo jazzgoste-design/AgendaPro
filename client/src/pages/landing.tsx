@@ -1,0 +1,86 @@
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import heroImage from "@assets/generated_images/dark_modern_salon_interior_with_yellow_accents.png";
+import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
+import { ArrowRight, Calendar, ShieldCheck, Star } from "lucide-react";
+
+export default function LandingPage() {
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Navbar */}
+      <nav className="container mx-auto px-6 py-6 flex justify-between items-center z-10 relative">
+        <div className="flex items-center gap-3">
+          <img src={logo} alt="AgendaPro" className="w-10 h-10 rounded-lg" />
+          <span className="font-bold text-2xl tracking-tight text-foreground">AgendaPro</span>
+        </div>
+        <div className="flex gap-4">
+          <Link href="/login">
+            <Button variant="ghost" className="text-foreground hover:text-primary">Entrar</Button>
+          </Link>
+          <Link href="/register">
+            <Button className="bg-primary text-black hover:bg-primary/90 font-bold">
+              Criar Conta
+            </Button>
+          </Link>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <div className="relative flex-1 flex items-center">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src={heroImage} 
+            alt="Barbershop" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-black/40" />
+        </div>
+
+        <div className="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
+          <div className="space-y-8 animate-in slide-in-from-left duration-700">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 text-primary border border-primary/20 text-sm font-medium">
+              <Star className="w-4 h-4 fill-current" />
+              <span>A plataforma #1 para agendamentos</span>
+            </div>
+            
+            <h1 className="text-5xl md:text-7xl font-black leading-tight tracking-tighter text-white">
+              Seu estilo, <br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
+                no seu tempo.
+              </span>
+            </h1>
+            
+            <p className="text-lg text-muted-foreground max-w-md leading-relaxed">
+              Agende seus serviços favoritos em segundos. Sem ligações, sem espera, totalmente online. Gerencie seu visual com a AgendaPro.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Link href="/booking">
+                <Button size="lg" className="bg-primary text-black hover:bg-primary/90 font-bold text-lg h-14 px-8 shadow-[0_0_20px_rgba(255,247,0,0.4)] transition-all hover:scale-105">
+                  Agendar Agora <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+              <Link href="/home">
+                <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 h-14 px-8 backdrop-blur-sm">
+                  Ver Serviços
+                </Button>
+              </Link>
+            </div>
+            
+            <div className="pt-8 flex items-center gap-8 text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-primary" />
+                <span>Pagamento Seguro</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-primary" />
+                <span>Lembretes via WhatsApp</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

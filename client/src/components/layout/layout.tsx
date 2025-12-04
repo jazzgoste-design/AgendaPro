@@ -1,0 +1,120 @@
+import { Link, useLocation } from "wouter";
+import { Home, Calendar, User, Settings, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const navItems = [
+    { icon: Home, label: "Início", href: "/home" },
+    { icon: Calendar, label: "Agendar", href: "/booking" },
+    { icon: LayoutDashboard, label: "Meus Agendamentos", href: "/my-appointments" },
+    { icon: User, label: "Perfil", href: "/profile" },
+  ];
+
+  // Mock role for demo purposes - toggle between client and manager in real app
+  const isManager = location.includes("dashboard"); 
+
+  if (isManager) {
+     navItems.push({ icon: Settings, label: "Gerenciamento", href: "/dashboard" });
+  }
+
+  const isActive = (path: string) => location === path;
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col w-64 border-r border-sidebar-border bg-sidebar h-screen sticky top-0">
+        <div className="p-6 flex items-center gap-3">
+          <img src={logo} alt="AgendaPro" className="w-10 h-10 rounded-lg" />
+          <span className="font-bold text-xl tracking-tight">AgendaPro</span>
+        </div>
+
+        <nav className="flex-1 px-4 space-y-2 mt-4">
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href}>
+              <div
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer group",
+                  isActive(item.href)
+                    ? "bg-primary text-primary-foreground font-medium shadow-[0_0_15px_rgba(255,247,0,0.3)]"
+                    : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                )}
+              >
+                <item.icon className={cn("w-5 h-5", isActive(item.href) ? "text-black" : "group-hover:text-primary")} />
+                <span>{item.label}</span>
+              </div>
+            </Link>
+          ))}
+        </nav>
+
+        <div className="p-4 border-t border-sidebar-border">
+          <Link href="/">
+            <div className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors">
+              <LogOut className="w-5 h-5" />
+              <span>Sair</span>
+            </div>
+          </Link>
+        </div>
+      </aside>
+
+      {/* Mobile Header */}
+      <header className="md:hidden flex items-center justify-between p-4 border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+           <img src={logo} alt="AgendaPro" className="w-8 h-8 rounded-md" />
+           <span className="font-bold text-lg">AgendaPro</span>
+        </div>
+        
+        <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-foreground">
+              <Menu className="w-6 h-6" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="bg-sidebar border-sidebar-border text-foreground">
+             <div className="flex flex-col h-full mt-8">
+                <nav className="flex-1 space-y-2">
+                  {navItems.map((item) => (
+                    <Link key={item.href} href={item.href} onClick={() => setIsMobileMenuOpen(false)}>
+                      <div
+                        className={cn(
+                          "flex items-center gap-3 px-4 py-4 rounded-lg transition-colors cursor-pointer",
+                          isActive(item.href)
+                            ? "bg-primary text-primary-foreground font-medium"
+                            : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                        )}
+                      >
+                        <item.icon className="w-5 h-5" />
+                        <span>{item.label}</span>
+                      </div>
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-auto pb-8">
+                   <Link href="/">
+                    <Button variant="destructive" className="w-full justify-start gap-2">
+                      <LogOut className="w-4 h-4" /> Sair
+                    </Button>
+                   </Link>
+                </div>
+             </div>
+          </SheetContent>
+        </Sheet>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-x-hidden">
+        <div className="container mx-auto max-w-5xl p-4 md:p-8 pb-24 md:pb-8 animate-in fade-in duration-500 slide-in-from-bottom-4">
+          {children}
+        </div>
+      </main>
+
+      {/* Mobile Bottom Nav (Optional - keeping sidebar menu for now as requested structure implies complex nav) */}
+    </div>
+  );
+}
