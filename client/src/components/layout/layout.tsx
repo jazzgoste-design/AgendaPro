@@ -29,7 +29,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { icon: LinkIcon, label: "Link de Agendamento", href: "/booking-link" },
     { icon: Users, label: "Clientes", href: "/clients" },
     { icon: Settings, label: "Configurações", href: "/settings" },
-    { icon: PlusCircle, label: "Criar Novo Serviço", href: "/dashboard?action=new-service" }, // Points to dashboard where the logic lives
+    { icon: PlusCircle, label: "Criar Novo Serviço", href: "/services" }, 
   ];
 
   const isActive = (path: string) => location === path;
