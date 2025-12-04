@@ -14,6 +14,11 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
 
+import Settings from "@/pages/settings";
+import Clients from "@/pages/clients";
+import BookingLink from "@/pages/booking-link";
+import Availability from "@/pages/availability";
+
 // Simple Auth Pages
 function LoginPage() {
   return (
@@ -105,6 +110,10 @@ function Router() {
       <Route path="/home" component={BookingPage} /> 
       <Route path="/booking" component={BookingPage} />
       <Route path="/my-appointments" component={MyAppointments} />
+      <Route path="/availability" component={Availability} />
+      <Route path="/booking-link" component={BookingLink} />
+      <Route path="/clients" component={Clients} />
+      <Route path="/settings" component={Settings} />
       <Route path="/profile" component={ProfilePage} />
       <Route path="/dashboard" component={Dashboard} />
       <Route component={NotFound} />

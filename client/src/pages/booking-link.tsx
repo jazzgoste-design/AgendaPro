@@ -1,0 +1,60 @@
+import Layout from "@/components/layout/layout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Copy, ExternalLink, Share2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+
+export default function BookingLink() {
+  const { toast } = useToast();
+  const link = "https://agendapro.com/seu-negocio";
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(link);
+    toast({ title: "Link copiado!", description: "Envie para seus clientes." });
+  };
+
+  return (
+    <Layout>
+      <div className="space-y-6 animate-in fade-in duration-500">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-white mb-2">Link de Agendamento</h1>
+          <p className="text-muted-foreground">Compartilhe este link para seus clientes agendarem.</p>
+        </div>
+
+        <Card className="bg-card border-border max-w-2xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Share2 className="w-5 h-5 text-primary" /> Seu Link Personalizado
+            </CardTitle>
+            <CardDescription>Este é o link público da sua página de agendamento.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex gap-2">
+              <Input value={link} readOnly className="bg-secondary border-border text-foreground" />
+              <Button onClick={copyLink} className="bg-primary text-black font-bold hover:bg-primary/90">
+                <Copy className="w-4 h-4 mr-2" /> Copiar
+              </Button>
+            </div>
+            
+            <div className="pt-4 border-t border-border">
+              <h3 className="font-bold mb-2">Pré-visualização</h3>
+              <div className="p-4 border border-border rounded-lg bg-secondary/50 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                   <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center font-bold text-black">A</div>
+                   <div>
+                     <p className="font-bold">Agendamento Online</p>
+                     <p className="text-sm text-muted-foreground">Escolha o serviço e horário</p>
+                   </div>
+                </div>
+                <Button variant="outline" size="sm">
+                  <ExternalLink className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </Layout>
+  );
+}

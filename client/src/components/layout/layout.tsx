@@ -1,5 +1,17 @@
 import { Link, useLocation } from "wouter";
-import { Home, Calendar, User, Settings, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { 
+  Home, 
+  Calendar, 
+  User, 
+  Settings, 
+  LayoutDashboard, 
+  LogOut, 
+  Menu, 
+  Clock, 
+  Link as LinkIcon, 
+  Users, 
+  PlusCircle 
+} from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
@@ -11,18 +23,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { icon: Home, label: "Início", href: "/home" },
-    { icon: Calendar, label: "Agendar", href: "/booking" },
-    { icon: LayoutDashboard, label: "Meus Agendamentos", href: "/my-appointments" },
-    { icon: User, label: "Perfil", href: "/profile" },
+    { icon: LayoutDashboard, label: "Painel", href: "/dashboard" },
+    { icon: Calendar, label: "Meus Agendamentos", href: "/my-appointments" },
+    { icon: Clock, label: "Disponibilidade", href: "/availability" },
+    { icon: LinkIcon, label: "Link de Agendamento", href: "/booking-link" },
+    { icon: Users, label: "Clientes", href: "/clients" },
+    { icon: Settings, label: "Configurações", href: "/settings" },
+    { icon: PlusCircle, label: "Criar Novo Serviço", href: "/dashboard?action=new-service" }, // Points to dashboard where the logic lives
   ];
-
-  // Mock role for demo purposes - toggle between client and manager in real app
-  const isManager = location.includes("dashboard"); 
-
-  if (isManager) {
-     navItems.push({ icon: Settings, label: "Gerenciamento", href: "/dashboard" });
-  }
 
   const isActive = (path: string) => location === path;
 
