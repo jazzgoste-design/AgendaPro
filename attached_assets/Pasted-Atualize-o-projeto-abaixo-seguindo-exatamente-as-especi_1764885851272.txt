@@ -1,0 +1,104 @@
+Atualize o projeto abaixo seguindo exatamente as especificações listadas.
+
+**Projeto original:**
+Atualize o projeto abaixo seguindo exatamente as especificações listadas.
+
+**Projeto original:**
+Atualize o projeto abaixo seguindo exatamente as especificações listadas.
+
+**Projeto original:**
+Atualize o projeto abaixo seguindo exatamente as especificações listadas.
+
+**Projeto original:**
+Atualize o projeto abaixo seguindo exatamente as especificações listadas.
+
+**Projeto original:**
+## Nylus 1.0 IA Master de Prompts 🚀
+
+**Contexto:**
+Crie o frontend completo para o aplicativo "AgendaPro". A tarefa principal do aplicativo é: Permitir que clientes escolham o serviço (que o dono colocar no aplicativo), podendo adicionar mais pessoas dentro do mesmo negocio(caso tenha),  visualizem a agenda com horários disponíveis e agendem com um clique. O sistema deve suportar pagamento online (cartão/Pix) como sinal para garantir a reserva, enviar lembretes automáticos via WhatsApp e permitir cancelamento ou reagendamento seguindo as regras do estabelecimento. O foco é em interatividade total e design de ponta, resolvendo o seguinte problema principal para o usuário: Acabar com a confusão de agendamentos manuais, reduzir drasticamente o número de faltas (no-shows) com lembretes e pagamento de sinal, e organizar a agenda de múltiplos profissionais (caso tenha) um painel centralizado, fornecendo relatórios de faturamento, serviços mais populares e desempenho de cada profissional. O cliente pode favoritar serviços e ver seu histórico..
+**IA de Destino:** Este prompt foi otimizado para a plataforma **Replit**.
+
+**1. Visão Geral e Conceito Central:**
+*   **Nome do Projeto:** AgendaPro
+*   **Função Principal (A Grande Tarefa):** Permitir que clientes escolham o serviço (que o dono colocar no aplicativo), podendo adicionar mais pessoas dentro do mesmo negocio(caso tenha),  visualizem a agenda com horários disponíveis e agendem com um clique. O sistema deve suportar pagamento online (cartão/Pix) como sinal para garantir a reserva, enviar lembretes automáticos via WhatsApp e permitir cancelamento ou reagendamento seguindo as regras do estabelecimento
+*   **Problema Resolvido (O Maior Benefício/Alívio):** Acabar com a confusão de agendamentos manuais, reduzir drasticamente o número de faltas (no-shows) com lembretes e pagamento de sinal, e organizar a agenda de múltiplos profissionais (caso tenha) um painel centralizado, fornecendo relatórios de faturamento, serviços mais populares e desempenho de cada profissional. O cliente pode favoritar serviços e ver seu histórico.
+
+**2. Público-Alvo e Persona:**
+*   **Usuário Principal (Para quem é o app):** Donos de negocio autônomos que estão cansados de gerenciar agendamentos manualmente por WhatsApp e querem profissionalizar o atendimento, reduzir faltas e otimizar a agenda de múltiplos profissionais.
+*   **Quem Vai Usar no Dia a Dia:** Clientes para agendar e gerenciar seus horários; os profissionais  para consultar e gerenciar suas agendas pessoais, visualizar suas comissões e avaliações; o dono/gerente para ter uma visão geral de todos os agendamentos, gerenciar serviços, profissionais, horários de funcionamento, bloquear horários e analisar relatórios de desempenho da equipe.
+
+**3. Estrutura e Fluxo Essencial (Com Clicabilidade Garantida):**
+*   **Telas Principais (Menu):** Agendamento (Serviços >profissional > Horários), Meus Agendamentos (com opção de reagendar/cancelar), Perfil do Cliente (com histórico e serviços favoritos), Perfil do profissional(com portfólio e avaliações), Painel do profissional (agenda e ganhos), Painel do Gerente (visão geral, gestão de serviços, relatórios).. Cada item mencionado deve ser uma tela ou seção clicável no menu de navegação.
+*   **Autenticação:** Se o app gerencia dados de usuários (baseado na pergunta "Quem vai usar?"), inclua telas de Login e Cadastro clicáveis.
+*   **Funcionalidades Adicionais (Opcional):** Nenhuma.
+*   **Funcionalidades Complementares (Sugeridas):** - Design 100% Responsivo (com clicabilidade e fluxo simulado)
+- Estados de Carregamento (com clicabilidade e fluxo simulado)
+- Tratamento de Erros Amigável (com clicabilidade e fluxo simulado)
+- Modo Escuro / Claro (com clicabilidade e fluxo simulado)
+- Gerenciamento de Perfil (com clicabilidade e fluxo simulado)
+- Busca Global (com clicabilidade e fluxo simulado)
+
+**4. Design e Experiência do Usuário (UI/UX):**
+*   **Idioma:** Português
+*   **Tipo de Fonte:** Roboto
+*   **Animações:** Transições de página suaves (fade-in/slide-in).
+*   **Responsividade:** Design adaptativo para desktop, tablet e mobile.
+*   **Paleta de Cores (Instruções para a IA):**
+    *   **🎨 Cor Primária (Primary):** `#fff700`. Use esta cor como a cor principal da marca. Ela deve ser aplicada nos botões de ação principal (CTAs), ícones importantes, links ativos e qualquer elemento que precise guiar o usuário para uma ação importante. É a cor mais proeminente e que define a identidade visual.
+    *   **🎨 Cor Secundária (Secondary):** `#1F1F1F`. Use esta cor para destacar seções, fundos de cards ou elementos que precisam se diferenciar do fundo principal, mas sem competir com a cor primária. Ela deve complementar a cor primária.
+    *   **🎨 Cor de Fundo (Background):** `#171717`. Use esta cor como a cor de base para o fundo de toda a aplicação.
+    *   **🎨 Cor do Texto (Foreground):** `#FFFFFF`. Use esta cor para todos os textos principais e ícones, garantindo um bom contraste com a Cor de Fundo.
+    *   **🎨 Cores de Feedback Semânticas:** Além das cores da marca, implemente um sistema de cores semânticas padrão:
+        *   **Sucesso:** Use um tom de verde vibrante para mensagens de sucesso, confirmações e validações positivas.
+        *   **Aviso (Warning):** Use um tom de amarelo ou laranja para alertas que exigem atenção, mas não são erros.
+        *   **Erro (Error/Destructive):** Use um tom de vermelho para mensagens de erro, ações destrutivas (como excluir) e validações negativas.
+        *   **Informação (Info):** Use um tom de azul claro para dicas ou mensagens informativas.
+
+*   **Detalhes Adicionais de Design:** Siga as melhores práticas de design moderno, com cantos arredondados, espaçamento consistente e sombras suaves para criar uma sensação de profundidade.
+
+**Instrução Final para a IA de Código:**
+Gere o código completo (HTML, TailwindCSS, e React/Next.js) para este frontend. **Todos os elementos interativos (botões, links, itens de menu) DEVEM ser clicáveis**, simulando navegação ou mudança de estado (ex: abrir um modal). Não use placeholders como "página em construção". A experiência do usuário deve ser fluida e completamente interativa desde o início.
+
+**Tipo de atualização:** Melhorar IA / lógica
+
+**Mudanças solicitadas:**
+**O que você quer mudar?**
+os serviços quero que não tenha nada por que a ideia e ser um sistema de agendamento para todos os negocios 
+
+**Onde isso acontece no app? (Opcional)**
+Não especificado.
+
+**Exemplo do que você quer como resultado final: (Opcional)**
+quero que tenha apenas os botões para depois o profissional acionar o seu serviço no aplicativo 
+
+**Restrições / regras: (Opcional)**
+Nenhuma especificada.
+
+**Tipo de atualização:** Ajustar Função
+
+**Mudanças solicitadas:**
+- **A funcionalidade que eu quero melhorar é a de:** tela de login ter apenas o botão de criar meu serviço ( caso a pessoa não tiver criado a senha pedir, senhae login ou cadastro)
+- **Minha ideia é a seguinte:** a pessoa entrar no app e ter  um botão para os donos de negócios criar seus serviços no sistema de agendamentoe( e caso não tiver conta criar uma)
+- **O principal benefício dessa mudança seria:** tornar mais facil para acessar o app
+
+**Tipo de atualização:** Ajustar Função
+
+**Mudanças solicitadas:**
+- **A funcionalidade que eu quero melhorar é a de:** menu principal ter botão de visualizar Meus agendamentos, Disponibilidade, links de agendamentos, clientes,configurações, criar novo serviço 
+- **Minha ideia é a seguinte:** cada botão oferecer facilidade para administrar os agendamentos, meu agendamentos(botão para visualizar todas as pessoas que fizeram agendamentos em tempo real) Disponibilidade (botão onde ele vai poder ver os horários que estão disponível) link de agendamento( botão onde vai ter link para as os leds clicar escolher horário, serviço, e o profissional com foto valores etc..., clientes( botão onde o dono vai poder ver o histórico como  numero endereço e  nome horário e dia que o cliente passou com ele) configurações (botão onde dono vai poder mudar localização do seu negocio, numero, nome comercial) novo serviço ( botão para ele criar o serviço dele ou editar nome valor, tempo opcional, foto) deshbord onde ele vai poder ver gráficos relevante do seu negocio 
+- **O principal benefício dessa mudança seria:** deixa mais fácil para os donos de negocio administrar seu agendamentos
+
+**Tipo de atualização:** Ajustar Função
+
+**Mudanças solicitadas:**
+- **A funcionalidade que eu quero melhorar é a de:** Painel
+- **Minha ideia é a seguinte:** Quero que no painel fique somente as métricas do negocio  
+- **O principal benefício dessa mudança seria:** mais facil para gerenciar os agendamentos
+
+**Tipo de atualização:** Ajustar Função
+
+**Mudanças solicitadas:**
+- **A funcionalidade que eu quero melhorar é a de:** Quero que o botão de 'meus agendamentos' 
+- **Minha ideia é a seguinte:** dentro dele quero que coloque fique a lista de todas as pessoas que fizeram o agendamento horário  valor se foi pago ou pendente  e o serviço oque ela solicitou, tudo isso de forma organizada
+- **O principal benefício dessa mudança seria:** ter facilidade para o dono ver o negocio os agendamentos
