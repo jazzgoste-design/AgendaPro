@@ -1,7 +1,7 @@
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APPOINTMENTS, SERVICES, PROFESSIONALS } from "@/lib/mockData";
-import { Calendar, Clock, Search, Filter, MoreHorizontal, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { Calendar, Clock, Search, Filter, MoreHorizontal, CheckCircle2, XCircle, AlertCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -72,7 +72,10 @@ export default function MyAppointments() {
                            </Avatar>
                            <div>
                              <p className="font-bold text-foreground">{appointment.clientName}</p>
-                             <p className="text-xs text-muted-foreground">ID: #{appointment.id.substr(0, 4)}</p>
+                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <Phone className="w-3 h-3" />
+                                {appointment.clientPhone || "(00) 00000-0000"}
+                             </div>
                            </div>
                          </div>
                        </TableCell>

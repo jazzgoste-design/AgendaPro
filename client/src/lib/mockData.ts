@@ -22,6 +22,7 @@ export interface Appointment {
   serviceId: string;
   professionalId: string;
   clientName: string;
+  clientPhone: string;
   date: string;
   time: string;
   status: 'confirmed' | 'pending' | 'cancelled' | 'completed';
@@ -63,6 +64,7 @@ export const APPOINTMENTS: Appointment[] = [
     serviceId: 's1',
     professionalId: 'p1',
     clientName: 'João Pereira',
+    clientPhone: '(11) 99999-1111',
     date: new Date().toISOString(),
     time: '09:00',
     status: 'confirmed',
@@ -74,6 +76,7 @@ export const APPOINTMENTS: Appointment[] = [
     serviceId: 's3',
     professionalId: 'p2',
     clientName: 'Marcos Oliveira',
+    clientPhone: '(21) 98888-2222',
     date: new Date().toISOString(),
     time: '10:00',
     status: 'confirmed',
@@ -85,6 +88,7 @@ export const APPOINTMENTS: Appointment[] = [
     serviceId: 's2',
     professionalId: 'p1',
     clientName: 'Lucas Santos',
+    clientPhone: '(31) 97777-3333',
     date: new Date(Date.now() - 86400000).toISOString(),
     time: '14:30',
     status: 'completed',
@@ -96,6 +100,7 @@ export const APPOINTMENTS: Appointment[] = [
     serviceId: 's1',
     professionalId: 'p2',
     clientName: 'Pedro Costa',
+    clientPhone: '(41) 96666-4444',
     date: new Date(Date.now() + 86400000).toISOString(),
     time: '11:00',
     status: 'pending',
