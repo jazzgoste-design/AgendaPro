@@ -31,7 +31,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 z-0">
           <img 
             src={heroImage} 
-            alt="Barbershop" 
+            alt="Modern Interior" 
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-black/40" />
@@ -41,18 +41,18 @@ export default function LandingPage() {
           <div className="space-y-8 animate-in slide-in-from-left duration-700">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 text-primary border border-primary/20 text-sm font-medium">
               <Star className="w-4 h-4 fill-current" />
-              <span>A plataforma #1 para agendamentos</span>
+              <span>Gestão Profissional de Agendamentos</span>
             </div>
             
             <h1 className="text-5xl md:text-7xl font-black leading-tight tracking-tighter text-white">
-              Seu estilo, <br/>
+              Organize seu negócio, <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
-                no seu tempo.
+                Simplifique sua vida.
               </span>
             </h1>
             
             <p className="text-lg text-muted-foreground max-w-md leading-relaxed">
-              Agende seus serviços favoritos em segundos. Sem ligações, sem espera, totalmente online. Gerencie seu visual com a AgendaPro.
+              A solução completa para agendamentos online. Ideal para barbearias, clínicas, consultórios e muito mais.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
@@ -63,7 +63,7 @@ export default function LandingPage() {
               </Link>
               <Link href="/home">
                 <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 h-14 px-8 backdrop-blur-sm">
-                  Ver Serviços
+                  Conhecer Planos
                 </Button>
               </Link>
             </div>
@@ -71,11 +71,11 @@ export default function LandingPage() {
             <div className="pt-8 flex items-center gap-8 text-muted-foreground">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-primary" />
-                <span>Pagamento Seguro</span>
+                <span>Segurança Total</span>
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-primary" />
-                <span>Lembretes via WhatsApp</span>
+                <span>Agenda Inteligente</span>
               </div>
             </div>
           </div>

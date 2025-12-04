@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Layout from "@/components/layout/layout";
-import { SERVICES, PROFESSIONALS, TIME_SLOTS, Service, Professional } from "@/lib/mockData";
+import { PROFESSIONALS, TIME_SLOTS, Professional, Service } from "@/lib/mockData";
+import { useServices } from "@/context/ServiceContext"; // Use Context
 import { ServiceCard } from "@/components/ui/service-card";
 import { ProfessionalCard } from "@/components/ui/professional-card";
 import { Button } from "@/components/ui/button";
@@ -8,14 +9,15 @@ import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CheckCircle2, Calendar as CalendarIcon, Clock, ChevronLeft, CreditCard, User } from "lucide-react";
+import { CheckCircle2, Calendar as CalendarIcon, Clock, ChevronLeft, CreditCard, User, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { cn } from "@/lib/utils";
 
 type Step = 'service' | 'professional' | 'datetime' | 'confirm';
 
 export default function BookingPage() {
+  const { services } = useServices(); // Get dynamic services
   const [step, setStep] = useState<Step>('service');
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null);
@@ -75,18 +77,33 @@ export default function BookingPage() {
 
         {/* Step 1: Select Service */}
         {step === 'service' && (
-          <div className="grid grid-cols-1 gap-4 animate-in slide-in-from-right duration-500">
-            {SERVICES.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                selected={selectedService?.id === service.id}
-                onSelect={(s) => {
-                  setSelectedService(s);
-                  setTimeout(() => setStep('professional'), 300); // Auto advance for better UX
-                }}
-              />
-            ))}
+          <div className="animate-in slide-in-from-right duration-500">
+            {services.length === 0 ? (
+              <div className="text-center py-16 border border-dashed border-border rounded-lg bg-secondary/20">
+                <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-xl font-bold mb-2">Nenhum serviço disponível</h3>
+                <p className="text-muted-foreground mb-6">Este estabelecimento ainda não cadastrou seus serviços.</p>
+                <Link href="/dashboard">
+                  <Button className="bg-primary text-black hover:bg-primary/90 font-bold">
+                     Gerenciar Serviços (Demo)
+                  </Button>
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4">
+                {services.map((service) => (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                    selected={selectedService?.id === service.id}
+                    onSelect={(s) => {
+                      setSelectedService(s);
+                      setTimeout(() => setStep('professional'), 300); // Auto advance for better UX
+                    }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 

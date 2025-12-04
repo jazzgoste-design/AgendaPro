@@ -3,6 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ServiceProvider } from "@/context/ServiceContext";
 import NotFound from "@/pages/not-found";
 import LandingPage from "@/pages/landing";
 import BookingPage from "@/pages/booking";
@@ -96,8 +97,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <ServiceProvider>
+          <Toaster />
+          <Router />
+        </ServiceProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
