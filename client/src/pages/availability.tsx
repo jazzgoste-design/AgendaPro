@@ -1,52 +1,281 @@
 import Layout from "@/components/layout/layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { useState } from "react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Clock, Plus, Trash2, Ban, CalendarOff } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Availability() {
+  const { toast } = useToast();
   const [date, setDate] = useState<Date | undefined>(new Date());
+  
+  // Weekly Schedule State
+  const [schedule, setSchedule] = useState([
+    { day: "Segunda-feira", active: true, start: "09:00", end: "18:00" },
+    { day: "Terça-feira", active: true, start: "09:00", end: "18:00" },
+    { day: "Quarta-feira", active: true, start: "09:00", end: "18:00" },
+    { day: "Quinta-feira", active: true, start: "09:00", end: "18:00" },
+    { day: "Sexta-feira", active: true, start: "09:00", end: "18:00" },
+    { day: "Sábado", active: true, start: "09:00", end: "14:00" },
+    { day: "Domingo", active: false, start: "09:00", end: "12:00" },
+  ]);
+
+  // Breaks State
+  const [breaks, setBreaks] = useState([
+    { id: 1, name: "Almoço", start: "12:00", end: "13:00" }
+  ]);
+  const [newBreak, setNewBreak] = useState({ name: "", start: "", end: "" });
+
+  // Blocked Dates State
+  const [blockedDates, setBlockedDates] = useState<Date[]>([]);
+
+  const handleScheduleChange = (index: number, field: string, value: any) => {
+    const newSchedule = [...schedule];
+    newSchedule[index] = { ...newSchedule[index], [field]: value };
+    setSchedule(newSchedule);
+  };
+
+  const addBreak = () => {
+    if (!newBreak.name || !newBreak.start || !newBreak.end) {
+      toast({ title: "Erro", description: "Preencha todos os campos da pausa.", variant: "destructive" });
+      return;
+    }
+    setBreaks([...breaks, { id: Math.random(), ...newBreak }]);
+    setNewBreak({ name: "", start: "", end: "" });
+    toast({ title: "Pausa adicionada", description: "Horário de pausa configurado com sucesso." });
+  };
+
+  const removeBreak = (id: number) => {
+    setBreaks(breaks.filter(b => b.id !== id));
+  };
+
+  const toggleBlockDate = () => {
+    if (!date) return;
+    
+    const isBlocked = blockedDates.some(d => d.toDateString() === date.toDateString());
+    
+    if (isBlocked) {
+      setBlockedDates(blockedDates.filter(d => d.toDateString() !== date.toDateString()));
+      toast({ title: "Data desbloqueada", description: `${date.toLocaleDateString()} está disponível novamente.` });
+    } else {
+      setBlockedDates([...blockedDates, date]);
+      toast({ title: "Data bloqueada", description: `Nenhum agendamento será permitido em ${date.toLocaleDateString()}.` });
+    }
+  };
 
   return (
     <Layout>
       <div className="space-y-6 animate-in fade-in duration-500">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white mb-2">Disponibilidade</h1>
-          <p className="text-muted-foreground">Gerencie os horários disponíveis para agendamento.</p>
+          <h1 className="text-3xl font-black tracking-tight text-white mb-2">Configurar Disponibilidade</h1>
+          <p className="text-muted-foreground">Defina seus horários de atendimento, pausas e dias de folga.</p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle>Calendário</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Calendar
-                mode="single"
-                selected={date}
-                onSelect={setDate}
-                className="rounded-md border w-full flex justify-center"
-              />
-            </CardContent>
-          </Card>
+        <Tabs defaultValue="weekly" className="space-y-4">
+          <TabsList className="bg-card border border-border">
+            <TabsTrigger value="weekly" className="data-[state=active]:bg-primary data-[state=active]:text-black">Horário Semanal</TabsTrigger>
+            <TabsTrigger value="breaks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Pausas & Intervalos</TabsTrigger>
+            <TabsTrigger value="blocks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Bloqueios</TabsTrigger>
+          </TabsList>
 
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle>Horários para {date?.toLocaleDateString()}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-3 gap-2">
-                {["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"].map(time => (
-                  <div key={time} className="p-2 bg-secondary rounded text-center border border-border hover:border-primary cursor-pointer">
-                    {time}
+          {/* Tab: Weekly Schedule */}
+          <TabsContent value="weekly" className="space-y-4">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-primary" /> Horário de Funcionamento
+                </CardTitle>
+                <CardDescription>Ative os dias da semana e defina o horário de entrada e saída.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {schedule.map((day, index) => (
+                  <div key={day.day} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg border border-border bg-secondary/20">
+                    <div className="flex items-center gap-4 min-w-[150px]">
+                      <Switch 
+                        checked={day.active} 
+                        onCheckedChange={(checked) => handleScheduleChange(index, 'active', checked)} 
+                      />
+                      <Label className={day.active ? "font-bold" : "text-muted-foreground"}>{day.day}</Label>
+                    </div>
+                    
+                    {day.active && (
+                      <div className="flex items-center gap-2 flex-1">
+                        <Input 
+                          type="time" 
+                          value={day.start} 
+                          onChange={(e) => handleScheduleChange(index, 'start', e.target.value)}
+                          className="bg-background border-border w-32" 
+                        />
+                        <span className="text-muted-foreground">até</span>
+                        <Input 
+                          type="time" 
+                          value={day.end} 
+                          onChange={(e) => handleScheduleChange(index, 'end', e.target.value)}
+                          className="bg-background border-border w-32" 
+                        />
+                      </div>
+                    )}
+                    
+                    {!day.active && (
+                      <div className="flex-1 text-sm text-muted-foreground italic">
+                        Fechado
+                      </div>
+                    )}
                   </div>
                 ))}
-                <div className="p-2 border border-dashed border-border rounded text-center text-muted-foreground hover:text-primary cursor-pointer flex items-center justify-center">
-                  + Adicionar
+                <div className="flex justify-end">
+                   <Button className="bg-primary text-black font-bold hover:bg-primary/90">Salvar Alterações</Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Tab: Breaks */}
+          <TabsContent value="breaks" className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-6">
+               {/* Add Break Form */}
+               <Card className="bg-card border-border">
+                 <CardHeader>
+                   <CardTitle>Adicionar Pausa</CardTitle>
+                   <CardDescription>Configure intervalos de almoço ou descanso recorrentes.</CardDescription>
+                 </CardHeader>
+                 <CardContent className="space-y-4">
+                   <div className="space-y-2">
+                     <Label>Nome da Pausa</Label>
+                     <Input 
+                       placeholder="Ex: Almoço" 
+                       value={newBreak.name}
+                       onChange={(e) => setNewBreak({...newBreak, name: e.target.value})}
+                       className="bg-secondary border-border"
+                     />
+                   </div>
+                   <div className="grid grid-cols-2 gap-4">
+                     <div className="space-y-2">
+                       <Label>Início</Label>
+                       <Input 
+                         type="time" 
+                         value={newBreak.start}
+                         onChange={(e) => setNewBreak({...newBreak, start: e.target.value})}
+                         className="bg-secondary border-border"
+                       />
+                     </div>
+                     <div className="space-y-2">
+                       <Label>Fim</Label>
+                       <Input 
+                         type="time" 
+                         value={newBreak.end}
+                         onChange={(e) => setNewBreak({...newBreak, end: e.target.value})}
+                         className="bg-secondary border-border"
+                       />
+                     </div>
+                   </div>
+                   <Button onClick={addBreak} className="w-full bg-primary text-black font-bold hover:bg-primary/90">
+                     <Plus className="w-4 h-4 mr-2" /> Adicionar Pausa
+                   </Button>
+                 </CardContent>
+               </Card>
+
+               {/* Breaks List */}
+               <Card className="bg-card border-border">
+                 <CardHeader>
+                   <CardTitle>Pausas Configuradas</CardTitle>
+                 </CardHeader>
+                 <CardContent>
+                   {breaks.length === 0 ? (
+                     <div className="text-center py-8 text-muted-foreground border border-dashed border-border rounded-lg">
+                       Nenhuma pausa configurada.
+                     </div>
+                   ) : (
+                     <div className="space-y-3">
+                       {breaks.map(item => (
+                         <div key={item.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30">
+                           <div>
+                             <p className="font-bold">{item.name}</p>
+                             <p className="text-sm text-muted-foreground">{item.start} - {item.end}</p>
+                           </div>
+                           <Button variant="ghost" size="icon" onClick={() => removeBreak(item.id)} className="text-destructive hover:bg-destructive/10">
+                             <Trash2 className="w-4 h-4" />
+                           </Button>
+                         </div>
+                       ))}
+                     </div>
+                   )}
+                 </CardContent>
+               </Card>
+            </div>
+          </TabsContent>
+
+          {/* Tab: Blocks */}
+          <TabsContent value="blocks" className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle>Bloquear Data</CardTitle>
+                  <CardDescription>Selecione um dia no calendário para fechar a agenda.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    className="rounded-md border w-full flex justify-center mb-4"
+                    modifiers={{
+                      blocked: blockedDates
+                    }}
+                    modifiersStyles={{
+                      blocked: { color: 'red', textDecoration: 'line-through', opacity: 0.5 }
+                    }}
+                  />
+                  <div className="bg-secondary/50 p-4 rounded-lg border border-border text-center">
+                    <p className="mb-2 font-medium">
+                      {date ? date.toLocaleDateString() : "Selecione uma data"}
+                    </p>
+                    <Button 
+                      onClick={toggleBlockDate} 
+                      disabled={!date}
+                      variant={date && blockedDates.some(d => d.toDateString() === date.toDateString()) ? "outline" : "destructive"}
+                      className="w-full"
+                    >
+                      {date && blockedDates.some(d => d.toDateString() === date.toDateString()) ? (
+                        <>Desbloquear Data</>
+                      ) : (
+                        <><Ban className="w-4 h-4 mr-2" /> Bloquear Dia Inteiro</>
+                      )}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle>Datas Bloqueadas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                   {blockedDates.length === 0 ? (
+                     <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
+                       <CalendarOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                       Nenhuma data bloqueada.
+                     </div>
+                   ) : (
+                     <div className="space-y-2">
+                       {blockedDates.map((d, i) => (
+                         <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-destructive/30 bg-destructive/10">
+                           <span className="font-medium text-destructive-foreground">{d.toLocaleDateString()}</span>
+                           <span className="text-xs bg-destructive text-white px-2 py-1 rounded-full">Bloqueado</span>
+                         </div>
+                       ))}
+                     </div>
+                   )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </Layout>
   );
