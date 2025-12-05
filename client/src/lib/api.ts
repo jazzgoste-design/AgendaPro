@@ -2,6 +2,14 @@ import type { Service, Appointment, Client } from "@shared/schema";
 
 const API_URL = "/api";
 
+class APIError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function fetchAPI(endpoint: string, options?: RequestInit) {
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...options,
@@ -12,7 +20,8 @@ async function fetchAPI(endpoint: string, options?: RequestInit) {
   });
 
   if (!response.ok) {
-    throw new Error(`API error: ${response.statusText}`);
+    const errorData = await response.json().catch(() => ({ error: response.statusText }));
+    throw new APIError(errorData.error || response.statusText, response.status);
   }
 
   return response.json();
@@ -31,6 +40,7 @@ export const api = {
 
   // Appointments
   getAppointments: (): Promise<Appointment[]> => fetchAPI("/appointments"),
+  getBookedSlots: (date: string): Promise<string[]> => fetchAPI(`/appointments/booked-slots?date=${date}`),
   createAppointment: (appointment: any) => fetchAPI("/appointments", { method: "POST", body: JSON.stringify(appointment) }),
   updateAppointment: (id: string, appointment: any) => fetchAPI(`/appointments/${id}`, { method: "PATCH", body: JSON.stringify(appointment) }),
   deleteAppointment: (id: string) => fetchAPI(`/appointments/${id}`, { method: "DELETE" }),

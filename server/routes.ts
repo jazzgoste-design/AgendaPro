@@ -109,6 +109,23 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/appointments/booked-slots", async (req, res) => {
+    try {
+      const user = await storage.getUserByUsername("demo");
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      const { date } = req.query;
+      if (!date || typeof date !== 'string') {
+        return res.status(400).json({ error: "Date parameter is required" });
+      }
+      const bookedSlots = await storage.getBookedTimeSlots(user.id, date);
+      res.json(bookedSlots);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get booked slots" });
+    }
+  });
+
   app.post("/api/appointments", async (req, res) => {
     try {
       const user = await storage.getUserByUsername("demo");
@@ -116,6 +133,12 @@ export async function registerRoutes(
         return res.status(404).json({ error: "User not found" });
       }
       const validatedData = insertAppointmentSchema.parse(req.body);
+      
+      const isAvailable = await storage.isTimeSlotAvailable(user.id, validatedData.date, validatedData.time);
+      if (!isAvailable) {
+        return res.status(409).json({ error: "Este horário já está ocupado. Por favor, escolha outro horário." });
+      }
+      
       const appointment = await storage.createAppointment(user.id, validatedData);
       
       await storage.createOrUpdateClient(user.id, {
@@ -140,6 +163,22 @@ export async function registerRoutes(
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
+      
+      if (req.body.date || req.body.time) {
+        const existingAppointment = await storage.getAppointment(req.params.id);
+        if (!existingAppointment) {
+          return res.status(404).json({ error: "Appointment not found" });
+        }
+        
+        const effectiveDate = req.body.date || existingAppointment.date;
+        const effectiveTime = req.body.time || existingAppointment.time;
+        
+        const isAvailable = await storage.isTimeSlotAvailable(user.id, effectiveDate, effectiveTime, req.params.id);
+        if (!isAvailable) {
+          return res.status(409).json({ error: "Este horário já está ocupado. Por favor, escolha outro horário." });
+        }
+      }
+      
       const appointment = await storage.updateAppointment(req.params.id, req.body);
       
       if (appointment && req.body.paymentStatus === 'paid' && appointment.paymentStatus !== 'paid') {

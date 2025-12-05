@@ -38,6 +38,8 @@ export interface IStorage {
 
   getAppointments(userId: string): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment | undefined>;
+  getBookedTimeSlots(userId: string, date: string): Promise<string[]>;
+  isTimeSlotAvailable(userId: string, date: string, time: string, excludeAppointmentId?: string): Promise<boolean>;
   createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment>;
   updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
   deleteAppointment(id: string): Promise<void>;
@@ -112,6 +114,38 @@ export class DatabaseStorage implements IStorage {
   async getAppointment(id: string): Promise<Appointment | undefined> {
     const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
     return appointment || undefined;
+  }
+
+  async getBookedTimeSlots(userId: string, date: string): Promise<string[]> {
+    const bookedAppointments = await db.select({ time: appointments.time })
+      .from(appointments)
+      .where(
+        and(
+          eq(appointments.userId, userId),
+          eq(appointments.date, date),
+          sql`${appointments.status} != 'cancelled'`
+        )
+      );
+    return bookedAppointments.map(apt => apt.time);
+  }
+
+  async isTimeSlotAvailable(userId: string, date: string, time: string, excludeAppointmentId?: string): Promise<boolean> {
+    const conditions = [
+      eq(appointments.userId, userId),
+      eq(appointments.date, date),
+      eq(appointments.time, time),
+      sql`${appointments.status} != 'cancelled'`
+    ];
+
+    const existingAppointments = await db.select()
+      .from(appointments)
+      .where(and(...conditions));
+
+    if (excludeAppointmentId) {
+      return existingAppointments.filter(apt => apt.id !== excludeAppointmentId).length === 0;
+    }
+
+    return existingAppointments.length === 0;
   }
 
   async createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment> {

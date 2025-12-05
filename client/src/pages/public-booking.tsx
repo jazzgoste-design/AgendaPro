@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useServices, useCreateAppointment, useUser } from "@/lib/hooks";
+import { useServices, useCreateAppointment, useUser, useBookedSlots } from "@/lib/hooks";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CheckCircle2, Calendar as CalendarIcon, Clock, ChevronLeft, User, Phone, Mail, AlertCircle, Loader2 } from "lucide-react";
+import { CheckCircle2, Calendar as CalendarIcon, Clock, ChevronLeft, User, Phone, Mail, AlertCircle, Loader2, Ban } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { Service } from "@shared/schema";
@@ -37,6 +37,9 @@ export default function PublicBookingPage() {
     phone: "",
     email: ""
   });
+
+  const dateString = date ? format(date, 'yyyy-MM-dd') : undefined;
+  const { data: bookedSlots, isLoading: slotsLoading } = useBookedSlots(dateString);
 
   const businessName = user?.businessName || "AgendaPro";
 
@@ -196,24 +199,49 @@ export default function PublicBookingPage() {
                   <Clock className="w-5 h-5 text-primary" /> 
                   Horários para {format(date, "dd 'de' MMMM", { locale: ptBR })}
                 </h3>
-                <div className="grid grid-cols-4 gap-2">
-                  {TIME_SLOTS.map((time) => (
-                    <Button
-                      key={time}
-                      variant={selectedTime === time ? "default" : "outline"}
-                      size="sm"
-                      className={cn(
-                        selectedTime === time 
-                          ? "bg-primary text-black hover:bg-primary/90" 
-                          : "border-border hover:border-primary/50"
-                      )}
-                      onClick={() => setSelectedTime(time)}
-                      data-testid={`button-time-${time}`}
-                    >
-                      {time}
-                    </Button>
-                  ))}
-                </div>
+                {slotsLoading ? (
+                  <div className="text-center py-8">
+                    <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
+                    <p className="mt-2 text-sm text-muted-foreground">Carregando horários...</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-4 gap-2">
+                    {TIME_SLOTS.map((time) => {
+                      const isBooked = bookedSlots?.includes(time);
+                      return (
+                        <Button
+                          key={time}
+                          variant={selectedTime === time ? "default" : "outline"}
+                          size="sm"
+                          disabled={isBooked}
+                          className={cn(
+                            selectedTime === time 
+                              ? "bg-primary text-black hover:bg-primary/90" 
+                              : isBooked
+                                ? "border-border bg-muted/50 text-muted-foreground cursor-not-allowed line-through"
+                                : "border-border hover:border-primary/50"
+                          )}
+                          onClick={() => !isBooked && setSelectedTime(time)}
+                          data-testid={`button-time-${time}`}
+                        >
+                          {isBooked ? (
+                            <span className="flex items-center gap-1">
+                              <Ban className="w-3 h-3" />
+                              {time}
+                            </span>
+                          ) : time}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                )}
+                
+                {bookedSlots && bookedSlots.length > 0 && (
+                  <p className="text-sm text-muted-foreground flex items-center gap-2">
+                    <Ban className="w-4 h-4" />
+                    Horários riscados já estão ocupados
+                  </p>
+                )}
                 
                 {selectedTime && (
                   <div className="pt-4">

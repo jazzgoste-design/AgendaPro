@@ -85,6 +85,14 @@ export function useAppointments() {
   });
 }
 
+export function useBookedSlots(date: string | undefined) {
+  return useQuery({
+    queryKey: ["booked-slots", date],
+    queryFn: () => api.getBookedSlots(date!),
+    enabled: !!date,
+  });
+}
+
 export function useCreateAppointment() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -95,15 +103,20 @@ export function useCreateAppointment() {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["booked-slots"] });
       toast({
         title: "Agendamento criado",
         description: "O agendamento foi criado com sucesso.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      const isConflict = error?.status === 409 || error?.message?.includes("ocupado");
+      const message = isConflict 
+        ? "Este horário já está ocupado. Por favor, escolha outro horário."
+        : "Não foi possível criar o agendamento.";
       toast({
         title: "Erro",
-        description: "Não foi possível criar o agendamento.",
+        description: message,
         variant: "destructive",
       });
     },
@@ -120,15 +133,20 @@ export function useUpdateAppointment() {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["booked-slots"] });
       toast({
         title: "Agendamento atualizado",
         description: "O agendamento foi atualizado com sucesso.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      const isConflict = error?.status === 409 || error?.message?.includes("ocupado");
+      const message = isConflict 
+        ? "Este horário já está ocupado. Por favor, escolha outro horário."
+        : "Não foi possível atualizar o agendamento.";
       toast({
         title: "Erro",
-        description: "Não foi possível atualizar o agendamento.",
+        description: message,
         variant: "destructive",
       });
     },
@@ -144,6 +162,7 @@ export function useDeleteAppointment() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["booked-slots"] });
       toast({
         title: "Agendamento excluído",
         description: "O agendamento foi excluído com sucesso.",
