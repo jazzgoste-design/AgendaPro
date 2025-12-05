@@ -34,6 +34,37 @@ export default function Availability() {
   // Blocked Dates State
   const [blockedDates, setBlockedDates] = useState<Date[]>([]);
 
+  // Daily Slots State
+  const [dailySlots, setDailySlots] = useState([
+    { time: '09:00', status: 'Livre' },
+    { time: '09:30', status: 'Livre' },
+    { time: '10:00', status: 'Ocupado' },
+    { time: '10:30', status: 'Livre' },
+    { time: '11:00', status: 'Livre' },
+    { time: '11:30', status: 'Ocupado' },
+    { time: '12:00', status: 'Intervalo' },
+    { time: '13:00', status: 'Livre' },
+    { time: '13:30', status: 'Livre' },
+    { time: '14:00', status: 'Livre' },
+    { time: '14:30', status: 'Livre' },
+    { time: '15:00', status: 'Livre' },
+  ]);
+
+  const addFreeSlot = () => {
+    const lastSlot = dailySlots[dailySlots.length - 1];
+    // Simple logic to add 30 mins to last slot or default to 09:00
+    let newTime = "09:00";
+    if (lastSlot) {
+        const [hours, mins] = lastSlot.time.split(':').map(Number);
+        const date = new Date();
+        date.setHours(hours, mins + 30);
+        newTime = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    setDailySlots([...dailySlots, { time: newTime, status: 'Livre' }]);
+    toast({ title: "Horário adicionado", description: `Novo horário livre às ${newTime} adicionado.` });
+  };
+
   const handleScheduleChange = (index: number, field: string, value: any) => {
     const newSchedule = [...schedule];
     newSchedule[index] = { ...newSchedule[index], [field]: value };
@@ -87,27 +118,18 @@ export default function Availability() {
           {/* Tab: Daily View (New Requirement) */}
           <TabsContent value="daily" className="space-y-4">
             <Card className="bg-card border-border">
-              <CardHeader>
-                <CardTitle>Horários Disponíveis Hoje</CardTitle>
-                <CardDescription>Visualização em tempo real da sua agenda diária.</CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Horários Disponíveis Hoje</CardTitle>
+                    <CardDescription>Visualização em tempo real da sua agenda diária.</CardDescription>
+                </div>
+                <Button onClick={addFreeSlot} className="bg-primary text-black font-bold hover:bg-primary/90 gap-2">
+                    <Plus className="w-4 h-4" /> Adicionar Horário Livre
+                </Button>
               </CardHeader>
               <CardContent>
                  <div className="space-y-2">
-                    {/* Example slots as requested */}
-                    {[
-                      { time: '09:00', status: 'Livre' },
-                      { time: '09:30', status: 'Livre' },
-                      { time: '10:00', status: 'Ocupado' },
-                      { time: '10:30', status: 'Livre' },
-                      { time: '11:00', status: 'Livre' },
-                      { time: '11:30', status: 'Ocupado' },
-                      { time: '12:00', status: 'Intervalo' },
-                      { time: '13:00', status: 'Livre' },
-                      { time: '13:30', status: 'Livre' },
-                      { time: '14:00', status: 'Livre' },
-                      { time: '14:30', status: 'Livre' },
-                      { time: '15:00', status: 'Livre' },
-                    ].map((slot, idx) => (
+                    {dailySlots.map((slot, idx) => (
                       <div 
                         key={idx} 
                         className={`flex items-center justify-between p-3 rounded-lg border border-border ${
