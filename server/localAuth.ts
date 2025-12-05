@@ -1,4 +1,4 @@
-import { createHash, randomBytes, pbkdf2Sync } from "crypto";
+import { randomBytes, pbkdf2Sync } from "crypto";
 import type { Express, RequestHandler } from "express";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
@@ -6,6 +6,17 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+
+function getSupabaseClient() {
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return null;
+  }
+  return createClient(supabaseUrl, supabaseAnonKey);
+}
 
 function hashPassword(password: string, salt: string): string {
   return pbkdf2Sync(password, salt, 10000, 64, "sha512").toString("hex");
@@ -175,12 +186,96 @@ export async function setupLocalAuth(app: Express) {
     try {
       const { email } = req.body;
 
-      // In a real app, you would send an email here
-      // For now, just return a success message
-      res.json({ message: "Se este email existir, você receberá instruções para redefinir sua senha." });
+      if (!email) {
+        return res.status(400).json({ message: "Email é obrigatório" });
+      }
+
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        return res.status(500).json({ message: "Serviço de recuperação de senha não configurado" });
+      }
+
+      const redirectUrl = `${req.protocol}://${req.get('host')}/reset-password`;
+      
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: redirectUrl,
+      });
+
+      if (error) {
+        console.error("Supabase reset password error:", error);
+        return res.status(400).json({ message: error.message });
+      }
+
+      res.json({ message: "Se este email existir em nossa base, você receberá instruções para redefinir sua senha." });
     } catch (error) {
       console.error("Reset password error:", error);
       res.status(500).json({ message: "Erro ao enviar email de recuperação" });
+    }
+  });
+
+  app.get("/api/config/supabase", (_req, res) => {
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return res.status(404).json({ message: "Supabase not configured" });
+    }
+    res.json({
+      url: supabaseUrl,
+      anonKey: supabaseAnonKey,
+    });
+  });
+
+  app.post("/api/auth/confirm-reset-password", async (req, res) => {
+    try {
+      const { email, password, accessToken } = req.body;
+
+      if (!email || !password || !accessToken) {
+        return res.status(400).json({ message: "Email, senha e token são obrigatórios" });
+      }
+
+      // Verify the Supabase access token
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        return res.status(500).json({ message: "Serviço de autenticação não configurado" });
+      }
+
+      // Use the access token to get user info and verify it's valid
+      const { data: { user: supabaseUser }, error: authError } = await supabase.auth.getUser(accessToken);
+      
+      if (authError || !supabaseUser) {
+        console.error("Token verification failed:", authError);
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      // Verify the email matches the token's user
+      if (supabaseUser.email !== email) {
+        return res.status(401).json({ message: "Email não corresponde ao token" });
+      }
+
+      // Update the password in local database
+      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      
+      if (!user) {
+        // Create user if doesn't exist (first time from Supabase reset)
+        const salt = generateSalt();
+        const newPasswordHash = hashPassword(password, salt);
+        const fullHash = `${salt}:${newPasswordHash}`;
+        
+        await db.insert(users).values({
+          email,
+          passwordHash: fullHash,
+        });
+      } else {
+        // Update existing user's password
+        const salt = generateSalt();
+        const newPasswordHash = hashPassword(password, salt);
+        const fullHash = `${salt}:${newPasswordHash}`;
+        
+        await db.update(users).set({ passwordHash: fullHash }).where(eq(users.email, email));
+      }
+
+      res.json({ message: "Senha atualizada com sucesso!" });
+    } catch (error) {
+      console.error("Confirm reset password error:", error);
+      res.status(500).json({ message: "Erro ao atualizar senha" });
     }
   });
 

@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
 import { Loader2, Check, Lock } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { getSupabaseClient } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {
   const [, navigate] = useLocation();
@@ -17,22 +17,60 @@ export default function ResetPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isValidSession, setIsValidSession] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setIsValidSession(!!session);
-      setCheckingSession(false);
-    };
-    
-    supabase.auth.onAuthStateChange(async (event: string, session: unknown) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        setIsValidSession(true);
+    const initSupabase = async () => {
+      const client = await getSupabaseClient();
+      if (!client) {
         setCheckingSession(false);
+        return;
       }
-    });
 
-    checkSession();
+      // Check for hash fragment (Supabase sends tokens in URL hash)
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      const accessToken = hashParams.get('access_token');
+      const type = hashParams.get('type');
+      
+      if (accessToken && type === 'recovery') {
+        try {
+          const { data, error } = await client.auth.setSession({
+            access_token: accessToken,
+            refresh_token: hashParams.get('refresh_token') || '',
+          });
+          
+          if (!error && data.session) {
+            setIsValidSession(true);
+            setUserEmail(data.session.user?.email || null);
+            setAccessToken(data.session.access_token);
+          }
+        } catch (err) {
+          console.error('Error setting session:', err);
+        }
+      } else {
+        // Check existing session
+        const { data: { session } } = await client.auth.getSession();
+        if (session) {
+          setIsValidSession(true);
+          setUserEmail(session.user?.email || null);
+          setAccessToken(session.access_token);
+        }
+      }
+      
+      setCheckingSession(false);
+
+      // Listen for auth state changes
+      client.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          setIsValidSession(true);
+          setUserEmail(session?.user?.email || null);
+          setCheckingSession(false);
+        }
+      });
+    };
+
+    initSupabase();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -52,11 +90,32 @@ export default function ResetPasswordPage() {
     setIsLoading(true);
     
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const client = await getSupabaseClient();
+      
+      if (client) {
+        // Update password in Supabase
+        const { error: supabaseError } = await client.auth.updateUser({ password });
 
-      if (error) {
-        setError(error.message);
-        return;
+        if (supabaseError) {
+          setError(supabaseError.message);
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      // Also update password in local database
+      if (userEmail && accessToken) {
+        const response = await fetch('/api/auth/confirm-reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: userEmail, password, accessToken }),
+          credentials: 'include',
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          console.warn('Local password update failed:', data.message);
+        }
       }
 
       setSuccess(true);
