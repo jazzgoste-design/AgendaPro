@@ -126,9 +126,6 @@ export default function Availability() {
                              {slot.status}
                            </span>
                         </div>
-                        {slot.status === 'Livre' && (
-                           <Button size="sm" variant="outline" className="h-8">Agendar</Button>
-                        )}
                       </div>
                     ))}
                  </div>
