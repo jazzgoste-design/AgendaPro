@@ -17,10 +17,16 @@ import { cn } from "@/lib/utils";
 import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user } = useAuth();
+
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
+  };
 
   const navItems = [
     { icon: LayoutDashboard, label: "Painel", href: "/dashboard" },
@@ -62,12 +68,25 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-sidebar-border">
-          <Link href="/">
-            <div className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors">
-              <LogOut className="w-5 h-5" />
-              <span>Sair</span>
+          {user && (
+            <div className="flex items-center gap-3 px-4 py-2 mb-2">
+              {user.profileImageUrl && (
+                <img src={user.profileImageUrl} alt="" className="w-8 h-8 rounded-full" />
+              )}
+              <div className="flex flex-col">
+                <span className="text-sm font-medium text-foreground">{user.firstName || user.email}</span>
+                <span className="text-xs text-muted-foreground">{user.email}</span>
+              </div>
             </div>
-          </Link>
+          )}
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors w-full"
+            data-testid="button-logout"
+          >
+            <LogOut className="w-5 h-5" />
+            <span>Sair</span>
+          </button>
         </div>
       </aside>
 
@@ -104,11 +123,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   ))}
                 </nav>
                 <div className="mt-auto pb-8">
-                   <Link href="/">
-                    <Button variant="destructive" className="w-full justify-start gap-2">
-                      <LogOut className="w-4 h-4" /> Sair
-                    </Button>
-                   </Link>
+                   <Button 
+                     variant="destructive" 
+                     className="w-full justify-start gap-2"
+                     onClick={handleLogout}
+                     data-testid="button-logout-mobile"
+                   >
+                     <LogOut className="w-4 h-4" /> Sair
+                   </Button>
                 </div>
              </div>
           </SheetContent>

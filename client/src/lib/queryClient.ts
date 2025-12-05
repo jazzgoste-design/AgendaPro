@@ -7,6 +7,12 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+function handleUnauthorized() {
+  if (window.location.pathname !== "/" && !window.location.pathname.startsWith("/agendar")) {
+    window.location.href = "/api/login";
+  }
+}
+
 export async function apiRequest(
   method: string,
   url: string,
@@ -18,6 +24,11 @@ export async function apiRequest(
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
+
+  if (res.status === 401) {
+    handleUnauthorized();
+    throw new Error("401: Unauthorized");
+  }
 
   await throwIfResNotOk(res);
   return res;

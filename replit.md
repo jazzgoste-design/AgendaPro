@@ -42,7 +42,16 @@ Preferred communication style: Simple, everyday language.
 **API Design:**
 - **Pattern**: RESTful API with JSON responses
 - **Structure**: Resource-based endpoints (`/api/services`, `/api/appointments`, etc.)
-- **Authentication**: Demo user system (currently using a default "demo" user)
+- **Authentication**: Replit Auth with OAuth 2.0 (Google, GitHub, email, etc.)
+
+**Authentication System:**
+- **Provider**: Replit Auth (OpenID Connect)
+- **Session Storage**: PostgreSQL-backed sessions via connect-pg-simple
+- **Login Flow**: OAuth redirect to `/api/login`, callback to `/api/callback`
+- **Logout**: `/api/logout` with Replit OIDC end session
+- **Protected Routes**: All `/api/*` routes (except auth endpoints) require authentication via `isAuthenticated` middleware
+- **Frontend Auth**: `useAuth` hook provides user state, loading state, and logout function
+- **Error Handling**: 401 errors redirect to login page, prevents accessing protected pages without authentication
 
 **Data Layer:**
 - **ORM**: Drizzle ORM for type-safe database queries
@@ -58,7 +67,8 @@ Preferred communication style: Simple, everyday language.
 ### Database Schema
 
 **Core Tables:**
-- **users**: Business owner profiles with credentials and business information
+- **sessions**: Session storage for Replit Auth (sid, sess, expire)
+- **users**: Business owner profiles with Replit Auth user info (id, email, firstName, lastName, profileImageUrl, businessName, phone, location)
 - **services**: Service catalog with pricing, duration, and images (stored as base64)
 - **appointments**: Booking records with client info, datetime, status, and payment tracking
 - **availability**: Weekly schedule configuration (day of week, time ranges)
