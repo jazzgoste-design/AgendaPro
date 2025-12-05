@@ -30,7 +30,7 @@ export default function Clients() {
       <div className="space-y-6 animate-in fade-in duration-500">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white mb-2">Meus Clientes</h1>
+            <h1 className="text-3xl font-black tracking-tight text-white mb-2">Histórico de Clientes</h1>
             <p className="text-muted-foreground">Gerencie sua base de clientes e visualize o histórico.</p>
           </div>
         </div>
