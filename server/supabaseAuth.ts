@@ -35,6 +35,13 @@ export async function setupSupabaseAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(getSession());
 
+  app.get("/api/config/supabase", (_req, res) => {
+    res.json({
+      url: process.env.SUPABASE_URL,
+      anonKey: process.env.SUPABASE_ANON_KEY,
+    });
+  });
+
   app.post("/api/auth/signup", async (req, res) => {
     try {
       const { email, password, firstName, lastName } = req.body;

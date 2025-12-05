@@ -25,7 +25,7 @@ export default function ResetPasswordPage() {
       setCheckingSession(false);
     };
     
-    supabase.auth.onAuthStateChange(async (event, session) => {
+    supabase.auth.onAuthStateChange(async (event: string, session: unknown) => {
       if (event === 'PASSWORD_RECOVERY') {
         setIsValidSession(true);
         setCheckingSession(false);
