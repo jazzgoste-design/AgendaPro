@@ -19,6 +19,7 @@ import Clients from "@/pages/clients";
 import BookingLink from "@/pages/booking-link";
 import Availability from "@/pages/availability";
 import ServicesPage from "@/pages/services";
+import PublicBookingPage from "@/pages/public-booking";
 
 // Simple Auth Pages
 function LoginPage() {
@@ -128,6 +129,7 @@ function Router() {
           Let's make /home point to booking as the main authenticated landing for clients */}
       <Route path="/home" component={BookingPage} /> 
       <Route path="/booking" component={BookingPage} />
+      <Route path="/agendar" component={PublicBookingPage} />
       <Route path="/my-appointments" component={MyAppointments} />
       <Route path="/availability" component={Availability} />
       <Route path="/booking-link" component={BookingLink} />

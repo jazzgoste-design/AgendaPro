@@ -8,7 +8,8 @@ import { Link } from "wouter";
 
 export default function BookingLink() {
   const { toast } = useToast();
-  const link = "https://agendapro.com/seu-negocio";
+  const baseUrl = window.location.origin;
+  const link = `${baseUrl}/agendar`;
 
   const copyLink = () => {
     navigator.clipboard.writeText(link);
@@ -48,7 +49,7 @@ export default function BookingLink() {
                      <p className="text-sm text-muted-foreground">Escolha o serviço e horário</p>
                    </div>
                 </div>
-                <Link href="/booking">
+                <Link href="/agendar">
                   <Button variant="outline" size="sm">
                     <ExternalLink className="w-4 h-4 mr-2" /> Visualizar Página
                   </Button>

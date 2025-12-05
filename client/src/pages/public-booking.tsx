@@ -1,0 +1,396 @@
+import { useState } from "react";
+import { useServices, useCreateAppointment, useUser } from "@/lib/hooks";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { CheckCircle2, Calendar as CalendarIcon, Clock, ChevronLeft, User, Phone, Mail, AlertCircle, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import type { Service } from "@shared/schema";
+import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
+
+type Step = 'service' | 'datetime' | 'info' | 'confirm' | 'success';
+
+const TIME_SLOTS = [
+  "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
+  "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",
+  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30",
+  "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"
+];
+
+export default function PublicBookingPage() {
+  const { data: services, isLoading: servicesLoading } = useServices();
+  const { data: user } = useUser();
+  const createAppointment = useCreateAppointment();
+  const { toast } = useToast();
+  
+  const [step, setStep] = useState<Step>('service');
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [date, setDate] = useState<Date | undefined>(undefined);
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [clientInfo, setClientInfo] = useState({
+    name: "",
+    phone: "",
+    email: ""
+  });
+
+  const businessName = user?.businessName || "AgendaPro";
+
+  const handleBack = () => {
+    if (step === 'datetime') setStep('service');
+    else if (step === 'info') setStep('datetime');
+    else if (step === 'confirm') setStep('info');
+  };
+
+  const handleConfirm = async () => {
+    if (!selectedService || !date || !selectedTime) return;
+
+    try {
+      await createAppointment.mutateAsync({
+        serviceId: selectedService.id,
+        clientName: clientInfo.name,
+        clientPhone: clientInfo.phone,
+        clientEmail: clientInfo.email || undefined,
+        date: format(date, 'yyyy-MM-dd'),
+        time: selectedTime,
+        status: 'confirmed',
+        paymentStatus: 'pending',
+        price: selectedService.price,
+      });
+      setStep('success');
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível criar o agendamento. Tente novamente.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const resetBooking = () => {
+    setStep('service');
+    setSelectedService(null);
+    setDate(undefined);
+    setSelectedTime(null);
+    setClientInfo({ name: "", phone: "", email: "" });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex items-center gap-3">
+          <img src={logo} alt="Logo" className="w-10 h-10 rounded-lg" />
+          <div>
+            <h1 className="font-bold text-lg text-white">{businessName}</h1>
+            <p className="text-sm text-muted-foreground">Agendamento Online</p>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8 max-w-2xl">
+        {step !== 'success' && (
+          <div className="flex items-center gap-2 text-sm font-medium mb-8 justify-center">
+            <span className={cn("flex items-center gap-2", step === 'service' ? "text-primary" : "text-muted-foreground")}>
+              <div className={cn("w-2 h-2 rounded-full", step === 'service' ? "bg-primary" : "bg-muted-foreground")} />
+              Serviço
+            </span>
+            <div className="w-8 h-[1px] bg-border" />
+            <span className={cn("flex items-center gap-2", step === 'datetime' ? "text-primary" : "text-muted-foreground")}>
+              <div className={cn("w-2 h-2 rounded-full", step === 'datetime' ? "bg-primary" : "bg-muted-foreground")} />
+              Horário
+            </span>
+            <div className="w-8 h-[1px] bg-border" />
+            <span className={cn("flex items-center gap-2", step === 'info' || step === 'confirm' ? "text-primary" : "text-muted-foreground")}>
+              <div className={cn("w-2 h-2 rounded-full", step === 'info' || step === 'confirm' ? "bg-primary" : "bg-muted-foreground")} />
+              Dados
+            </span>
+          </div>
+        )}
+
+        {step === 'service' && (
+          <div className="space-y-4 animate-in fade-in duration-300">
+            <h2 className="text-2xl font-bold text-center mb-6">Escolha um Serviço</h2>
+            
+            {servicesLoading ? (
+              <div className="text-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
+                <p className="mt-2 text-muted-foreground">Carregando serviços...</p>
+              </div>
+            ) : !services || services.length === 0 ? (
+              <div className="text-center py-12 border border-dashed border-border rounded-lg">
+                <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-xl font-bold mb-2">Nenhum serviço disponível</h3>
+                <p className="text-muted-foreground">Este estabelecimento ainda não cadastrou seus serviços.</p>
+              </div>
+            ) : (
+              <div className="grid gap-3">
+                {services.map((service) => (
+                  <Card 
+                    key={service.id}
+                    className={cn(
+                      "cursor-pointer transition-all hover:border-primary/50",
+                      selectedService?.id === service.id && "border-primary bg-primary/5"
+                    )}
+                    onClick={() => {
+                      setSelectedService(service);
+                      setTimeout(() => setStep('datetime'), 200);
+                    }}
+                    data-testid={`card-service-${service.id}`}
+                  >
+                    <CardContent className="p-4 flex items-center gap-4">
+                      {service.image && (
+                        <img 
+                          src={service.image} 
+                          alt={service.name} 
+                          className="w-16 h-16 rounded-lg object-cover"
+                        />
+                      )}
+                      <div className="flex-1">
+                        <h3 className="font-bold">{service.name}</h3>
+                        {service.description && (
+                          <p className="text-sm text-muted-foreground">{service.description}</p>
+                        )}
+                        <p className="text-sm text-muted-foreground mt-1">{service.duration} min</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-lg text-primary">
+                          R$ {(service.price / 100).toFixed(2)}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === 'datetime' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <Button variant="ghost" onClick={handleBack} className="mb-4 pl-0 hover:bg-transparent hover:text-primary">
+              <ChevronLeft className="mr-2 h-4 w-4" /> Voltar
+            </Button>
+            
+            <h2 className="text-2xl font-bold text-center mb-6">Escolha Data e Horário</h2>
+            
+            <Card className="border-border">
+              <CardContent className="p-4">
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={setDate}
+                  className="rounded-md border-0 w-full flex justify-center"
+                  locale={ptBR}
+                  disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                />
+              </CardContent>
+            </Card>
+
+            {date && (
+              <div className="space-y-4 animate-in fade-in duration-300">
+                <h3 className="font-bold text-lg flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-primary" /> 
+                  Horários para {format(date, "dd 'de' MMMM", { locale: ptBR })}
+                </h3>
+                <div className="grid grid-cols-4 gap-2">
+                  {TIME_SLOTS.map((time) => (
+                    <Button
+                      key={time}
+                      variant={selectedTime === time ? "default" : "outline"}
+                      size="sm"
+                      className={cn(
+                        selectedTime === time 
+                          ? "bg-primary text-black hover:bg-primary/90" 
+                          : "border-border hover:border-primary/50"
+                      )}
+                      onClick={() => setSelectedTime(time)}
+                      data-testid={`button-time-${time}`}
+                    >
+                      {time}
+                    </Button>
+                  ))}
+                </div>
+                
+                {selectedTime && (
+                  <div className="pt-4">
+                    <Button 
+                      className="w-full bg-primary text-black font-bold hover:bg-primary/90"
+                      onClick={() => setStep('info')}
+                      data-testid="button-continue-to-info"
+                    >
+                      Continuar
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === 'info' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <Button variant="ghost" onClick={handleBack} className="mb-4 pl-0 hover:bg-transparent hover:text-primary">
+              <ChevronLeft className="mr-2 h-4 w-4" /> Voltar
+            </Button>
+            
+            <h2 className="text-2xl font-bold text-center mb-6">Seus Dados</h2>
+            
+            <Card className="border-border">
+              <CardContent className="p-6 space-y-4">
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <User className="w-4 h-4" /> Nome Completo
+                  </Label>
+                  <Input 
+                    placeholder="Seu nome"
+                    value={clientInfo.name}
+                    onChange={(e) => setClientInfo({...clientInfo, name: e.target.value})}
+                    data-testid="input-client-name"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Phone className="w-4 h-4" /> Telefone
+                  </Label>
+                  <Input 
+                    placeholder="(00) 00000-0000"
+                    value={clientInfo.phone}
+                    onChange={(e) => setClientInfo({...clientInfo, phone: e.target.value})}
+                    data-testid="input-client-phone"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Mail className="w-4 h-4" /> Email <span className="text-muted-foreground text-xs">(opcional)</span>
+                  </Label>
+                  <Input 
+                    type="email"
+                    placeholder="seu@email.com"
+                    value={clientInfo.email}
+                    onChange={(e) => setClientInfo({...clientInfo, email: e.target.value})}
+                    data-testid="input-client-email"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Button 
+              className="w-full bg-primary text-black font-bold hover:bg-primary/90"
+              disabled={!clientInfo.name || !clientInfo.phone}
+              onClick={() => setStep('confirm')}
+              data-testid="button-continue-to-confirm"
+            >
+              Revisar Agendamento
+            </Button>
+          </div>
+        )}
+
+        {step === 'confirm' && selectedService && date && selectedTime && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <Button variant="ghost" onClick={handleBack} className="mb-4 pl-0 hover:bg-transparent hover:text-primary">
+              <ChevronLeft className="mr-2 h-4 w-4" /> Voltar
+            </Button>
+            
+            <Card className="border-primary/50 bg-card">
+              <CardHeader className="text-center border-b border-border pb-6">
+                <div className="mx-auto w-14 h-14 bg-primary/20 rounded-full flex items-center justify-center mb-4">
+                  <CheckCircle2 className="w-7 h-7 text-primary" />
+                </div>
+                <CardTitle className="text-xl font-bold">Confirmar Agendamento</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="flex items-center gap-4 p-4 rounded-lg bg-secondary/50 border border-border">
+                  {selectedService.image && (
+                    <img src={selectedService.image} alt={selectedService.name} className="w-14 h-14 rounded-md object-cover" />
+                  )}
+                  <div className="flex-1">
+                    <h4 className="font-bold">{selectedService.name}</h4>
+                    <p className="text-sm text-muted-foreground">{selectedService.duration} min</p>
+                  </div>
+                  <div className="font-bold text-primary text-lg">
+                    R$ {(selectedService.price / 100).toFixed(2)}
+                  </div>
+                </div>
+
+                <div className="grid gap-3">
+                  <div className="flex items-center gap-3 p-3 rounded-lg border border-border">
+                    <CalendarIcon className="w-5 h-5 text-primary" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Data e Hora</p>
+                      <p className="font-medium">
+                        {format(date, "dd 'de' MMMM", { locale: ptBR })} às {selectedTime}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 p-3 rounded-lg border border-border">
+                    <User className="w-5 h-5 text-primary" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Cliente</p>
+                      <p className="font-medium">{clientInfo.name}</p>
+                      <p className="text-sm text-muted-foreground">{clientInfo.phone}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <Button variant="outline" className="flex-1" onClick={handleBack}>
+                    Voltar
+                  </Button>
+                  <Button 
+                    className="flex-[2] bg-primary text-black font-bold hover:bg-primary/90" 
+                    onClick={handleConfirm}
+                    disabled={createAppointment.isPending}
+                    data-testid="button-confirm-booking"
+                  >
+                    {createAppointment.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Confirmando...
+                      </>
+                    ) : (
+                      "Confirmar Agendamento"
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {step === 'success' && (
+          <div className="text-center py-12 animate-in zoom-in-95 duration-500">
+            <div className="mx-auto w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6">
+              <CheckCircle2 className="w-10 h-10 text-green-500" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">Agendamento Confirmado!</h2>
+            <p className="text-muted-foreground mb-6">
+              Você receberá uma confirmação em breve.
+            </p>
+            
+            {selectedService && date && selectedTime && (
+              <Card className="max-w-md mx-auto border-border mb-6">
+                <CardContent className="p-4 text-left">
+                  <p className="font-medium">{selectedService.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {format(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} às {selectedTime}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+            
+            <Button onClick={resetBooking} variant="outline" data-testid="button-new-booking">
+              Fazer novo agendamento
+            </Button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
