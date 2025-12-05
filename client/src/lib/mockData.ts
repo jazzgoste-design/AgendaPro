@@ -114,3 +114,47 @@ export const TIME_SLOTS = [
   '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
   '16:00', '16:30', '17:00', '17:30', '18:00', '18:30'
 ];
+
+export interface Client {
+  id: string;
+  name: string;
+  phone: string;
+  totalVisits: number;
+  lastVisit: string;
+  totalSpent: number;
+}
+
+export const CLIENTS: Client[] = [
+  {
+    id: 'c1',
+    name: 'João Pereira',
+    phone: '(11) 99999-1111',
+    totalVisits: 3,
+    lastVisit: new Date().toISOString(),
+    totalSpent: 150.00
+  },
+  {
+    id: 'c2',
+    name: 'Marcos Oliveira',
+    phone: '(21) 98888-2222',
+    totalVisits: 1,
+    lastVisit: new Date().toISOString(),
+    totalSpent: 80.00
+  },
+  {
+    id: 'c3',
+    name: 'Lucas Santos',
+    phone: '(31) 97777-3333',
+    totalVisits: 5,
+    lastVisit: new Date(Date.now() - 86400000).toISOString(),
+    totalSpent: 320.00
+  },
+  {
+    id: 'c4',
+    name: 'Pedro Costa',
+    phone: '(41) 96666-4444',
+    totalVisits: 2,
+    lastVisit: new Date(Date.now() + 86400000).toISOString(),
+    totalSpent: 100.00
+  }
+];
