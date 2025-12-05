@@ -24,10 +24,12 @@ import {
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 
+export type PublicUser = Omit<User, 'passwordHash'>;
+
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
-  updateUser(id: string, data: Partial<User>): Promise<User | undefined>;
+  getUser(id: string): Promise<PublicUser | undefined>;
+  upsertUser(user: UpsertUser): Promise<PublicUser>;
+  updateUser(id: string, data: Partial<User>): Promise<PublicUser | undefined>;
 
   getServices(userId: string): Promise<Service[]>;
   getService(id: string): Promise<Service | undefined>;
@@ -63,12 +65,23 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
+  async getUser(id: string): Promise<PublicUser | undefined> {
+    const [user] = await db.select({
+      id: users.id,
+      email: users.email,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      profileImageUrl: users.profileImageUrl,
+      businessName: users.businessName,
+      phone: users.phone,
+      location: users.location,
+      createdAt: users.createdAt,
+      updatedAt: users.updatedAt,
+    }).from(users).where(eq(users.id, id));
     return user || undefined;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async upsertUser(userData: UpsertUser): Promise<PublicUser> {
     const [user] = await db
       .insert(users)
       .values(userData)
@@ -79,12 +92,34 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       })
-      .returning();
+      .returning({
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+        businessName: users.businessName,
+        phone: users.phone,
+        location: users.location,
+        createdAt: users.createdAt,
+        updatedAt: users.updatedAt,
+      });
     return user;
   }
 
-  async updateUser(id: string, data: Partial<User>): Promise<User | undefined> {
-    const [user] = await db.update(users).set({ ...data, updatedAt: new Date() }).where(eq(users.id, id)).returning();
+  async updateUser(id: string, data: Partial<User>): Promise<PublicUser | undefined> {
+    const [user] = await db.update(users).set({ ...data, updatedAt: new Date() }).where(eq(users.id, id)).returning({
+      id: users.id,
+      email: users.email,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      profileImageUrl: users.profileImageUrl,
+      businessName: users.businessName,
+      phone: users.phone,
+      location: users.location,
+      createdAt: users.createdAt,
+      updatedAt: users.updatedAt,
+    });
     return user || undefined;
   }
 
