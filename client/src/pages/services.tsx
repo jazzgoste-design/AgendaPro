@@ -2,20 +2,19 @@ import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
-import { useServices } from "@/context/ServiceContext";
+import { useServices, useCreateService, useDeleteService } from "@/lib/hooks";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 
 export default function ServicesPage() {
-  const { services, addService, removeService } = useServices();
-  const { toast } = useToast();
+  const { data: services, isLoading } = useServices();
+  const createService = useCreateService();
+  const deleteService = useDeleteService();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   
-  // New Service State
   const [newService, setNewService] = useState({
     name: "",
     description: "",
@@ -26,22 +25,19 @@ export default function ServicesPage() {
 
   const handleAddService = () => {
     if (!newService.name || !newService.price) {
-       toast({ title: "Erro", description: "Preencha os campos obrigatórios (Nome e Preço).", variant: "destructive" });
-       return;
+      return;
     }
 
-    addService({
-      id: Math.random().toString(36).substr(2, 9),
+    createService.mutate({
       name: newService.name,
-      description: newService.description,
-      price: parseFloat(newService.price),
-      duration: newService.duration ? parseInt(newService.duration) : 0,
+      description: newService.description || "",
+      price: Math.round(parseFloat(newService.price) * 100),
+      duration: newService.duration ? parseInt(newService.duration) : 30,
       image: newService.image || "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60"
     });
 
     setIsDialogOpen(false);
     setNewService({ name: "", description: "", price: "", duration: "", image: "" });
-    toast({ title: "Sucesso", description: "Serviço adicionado com sucesso!" });
   };
 
   return (
@@ -128,7 +124,11 @@ export default function ServicesPage() {
             </Dialog>
           </CardHeader>
           <CardContent>
-            {services.length === 0 ? (
+            {isLoading ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">Carregando serviços...</p>
+              </div>
+            ) : !services || services.length === 0 ? (
               <div className="text-center py-8 border border-dashed border-border rounded-lg">
                 <p className="text-muted-foreground">Nenhum serviço cadastrado. Adicione o primeiro acima.</p>
               </div>
@@ -138,9 +138,15 @@ export default function ServicesPage() {
                   <div key={service.id} className="flex items-center justify-between p-4 border border-border rounded-lg bg-card hover:border-primary/50 transition-colors">
                     <div>
                       <h4 className="font-bold">{service.name}</h4>
-                      <p className="text-sm text-muted-foreground">R$ {service.price.toFixed(2)} • {service.duration} min</p>
+                      <p className="text-sm text-muted-foreground">R$ {(service.price / 100).toFixed(2)} • {service.duration} min</p>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => removeService(service.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => deleteService.mutate(service.id)} 
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      disabled={deleteService.isPending}
+                    >
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>

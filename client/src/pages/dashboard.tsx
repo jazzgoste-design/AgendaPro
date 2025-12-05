@@ -1,11 +1,9 @@
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Activity, CreditCard, Users, Calendar as CalendarIcon, Download } from "lucide-react";
+import { CreditCard, Users, Calendar as CalendarIcon, Download } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
-import { Calendar } from "@/components/ui/calendar";
-import { useState } from "react";
-import { ptBR } from "date-fns/locale";
+import { useDashboardStats } from "@/lib/hooks";
 
 const data = [
   { name: "Seg", total: 1200 },
@@ -17,7 +15,7 @@ const data = [
 ];
 
 export default function Dashboard() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const { data: stats, isLoading } = useDashboardStats();
 
   const handleExport = () => {
     const csvContent = "data:text/csv;charset=utf-8," 
@@ -56,54 +54,62 @@ export default function Dashboard() {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Faturamento Total
+                    Faturamento Total (Mês)
                   </CardTitle>
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">R$ 45.231,89</div>
+                  <div className="text-2xl font-bold">
+                    {isLoading ? "..." : `R$ ${((stats?.totalRevenue || 0) / 100).toFixed(2)}`}
+                  </div>
                   <p className="text-xs text-muted-foreground">
-                    +20.1% em relação ao mês passado
+                    Pagamentos confirmados este mês
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Novos Clientes
+                    Pagamentos Pendentes
                   </CardTitle>
+                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {isLoading ? "..." : `R$ ${((stats?.pendingPayments || 0) / 100).toFixed(2)}`}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Aguardando confirmação de pagamento
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total de Clientes</CardTitle>
                   <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">+2350</div>
+                  <div className="text-2xl font-bold">
+                    {isLoading ? "..." : stats?.totalClients || 0}
+                  </div>
                   <p className="text-xs text-muted-foreground">
-                    +180.1% em relação ao mês passado
-                  </p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Agendamentos</CardTitle>
-                  <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">+12,234</div>
-                  <p className="text-xs text-muted-foreground">
-                    +19% em relação ao mês passado
+                    Clientes cadastrados
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Taxa de Ocupação
+                    Agendamentos (Mês)
                   </CardTitle>
-                  <Activity className="h-4 w-4 text-muted-foreground" />
+                  <CalendarIcon className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">85%</div>
+                  <div className="text-2xl font-bold">
+                    {isLoading ? "..." : stats?.totalAppointments || 0}
+                  </div>
                   <p className="text-xs text-muted-foreground">
-                    +2% desde a última hora
+                    Total de agendamentos este mês
                   </p>
                 </CardContent>
               </Card>

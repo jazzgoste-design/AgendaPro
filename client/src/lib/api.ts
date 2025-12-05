@@ -1,0 +1,59 @@
+import type { Service, Appointment, Client } from "@shared/schema";
+
+const API_URL = "/api";
+
+async function fetchAPI(endpoint: string, options?: RequestInit) {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options?.headers,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`API error: ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+export const api = {
+  // User
+  getUser: () => fetchAPI("/user"),
+  updateUser: (data: any) => fetchAPI("/user", { method: "PATCH", body: JSON.stringify(data) }),
+
+  // Services
+  getServices: (): Promise<Service[]> => fetchAPI("/services"),
+  createService: (service: any) => fetchAPI("/services", { method: "POST", body: JSON.stringify(service) }),
+  updateService: (id: string, service: any) => fetchAPI(`/services/${id}`, { method: "PATCH", body: JSON.stringify(service) }),
+  deleteService: (id: string) => fetchAPI(`/services/${id}`, { method: "DELETE" }),
+
+  // Appointments
+  getAppointments: (): Promise<Appointment[]> => fetchAPI("/appointments"),
+  createAppointment: (appointment: any) => fetchAPI("/appointments", { method: "POST", body: JSON.stringify(appointment) }),
+  updateAppointment: (id: string, appointment: any) => fetchAPI(`/appointments/${id}`, { method: "PATCH", body: JSON.stringify(appointment) }),
+  deleteAppointment: (id: string) => fetchAPI(`/appointments/${id}`, { method: "DELETE" }),
+
+  // Availability
+  getAvailability: () => fetchAPI("/availability"),
+  createAvailability: (availability: any) => fetchAPI("/availability", { method: "POST", body: JSON.stringify(availability) }),
+  updateAvailability: (id: string, availability: any) => fetchAPI(`/availability/${id}`, { method: "PATCH", body: JSON.stringify(availability) }),
+  deleteAvailability: (id: string) => fetchAPI(`/availability/${id}`, { method: "DELETE" }),
+
+  // Breaks
+  getBreaks: () => fetchAPI("/breaks"),
+  createBreak: (brk: any) => fetchAPI("/breaks", { method: "POST", body: JSON.stringify(brk) }),
+  deleteBreak: (id: string) => fetchAPI(`/breaks/${id}`, { method: "DELETE" }),
+
+  // Blocked Dates
+  getBlockedDates: () => fetchAPI("/blocked-dates"),
+  createBlockedDate: (date: any) => fetchAPI("/blocked-dates", { method: "POST", body: JSON.stringify(date) }),
+  deleteBlockedDate: (id: string) => fetchAPI(`/blocked-dates/${id}`, { method: "DELETE" }),
+
+  // Clients
+  getClients: (): Promise<Client[]> => fetchAPI("/clients"),
+
+  // Dashboard
+  getDashboardStats: () => fetchAPI("/dashboard/stats"),
+};

@@ -1,8 +1,8 @@
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, Phone, Calendar, History, MoreHorizontal } from "lucide-react";
-import { CLIENTS, APPOINTMENTS, SERVICES } from "@/lib/mockData";
+import { Search, Phone, Calendar, History } from "lucide-react";
+import { useClients, useAppointments, useServices } from "@/lib/hooks";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 
 export default function Clients() {
+  const { data: clients, isLoading: loadingClients } = useClients();
+  const { data: appointments } = useAppointments();
+  const { data: services } = useServices();
   return (
     <Layout>
       <div className="space-y-6 animate-in fade-in duration-500">
@@ -55,87 +58,101 @@ export default function Clients() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {CLIENTS.map((client) => (
-                  <TableRow key={client.id} className="hover:bg-secondary/50 border-border">
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10 border border-border">
-                          <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`} />
-                          <AvatarFallback>CL</AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-bold">{client.name}</p>
-                          <p className="text-xs text-muted-foreground">Cliente desde 2023</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Phone className="w-4 h-4 text-primary" />
-                        <span>{client.phone}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                       <div className="space-y-1">
-                          <div className="text-sm font-medium">{client.totalVisits} visitas</div>
-                          <div className="text-xs text-muted-foreground">
-                             Última: {new Date(client.lastVisit).toLocaleDateString()}
-                          </div>
-                       </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="gap-2">
-                            <History className="w-4 h-4" /> Ver Histórico
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="bg-card border-border max-w-md">
-                          <DialogHeader>
-                            <DialogTitle className="flex items-center gap-2">
-                              <Avatar className="h-8 w-8">
-                                <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`} />
-                              </Avatar>
-                              Histórico de {client.name}
-                            </DialogTitle>
-                            <DialogDescription>
-                              Lista completa de agendamentos realizados.
-                            </DialogDescription>
-                          </DialogHeader>
-                          
-                          <ScrollArea className="h-[300px] pr-4 mt-4">
-                            <div className="space-y-4">
-                              {APPOINTMENTS.filter(a => a.clientName === client.name).length > 0 ? (
-                                APPOINTMENTS.filter(a => a.clientName === client.name).map(app => {
-                                  const service = SERVICES.find(s => s.id === app.serviceId);
-                                  return (
-                                    <div key={app.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30">
-                                      <div>
-                                        <p className="font-bold text-sm">{service?.name || "Serviço"}</p>
-                                        <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                                          <Calendar className="w-3 h-3" />
-                                          {new Date(app.date).toLocaleDateString()} às {app.time}
-                                        </div>
-                                      </div>
-                                      <div className="text-right">
-                                        <Badge variant={app.status === 'completed' ? 'default' : 'outline'} className={app.status === 'completed' ? 'bg-green-500/20 text-green-500 hover:bg-green-500/20' : ''}>
-                                          {app.status === 'completed' ? 'Concluído' : app.status === 'confirmed' ? 'Agendado' : 'Pendente'}
-                                        </Badge>
-                                        <p className="text-xs font-bold mt-1">R$ {app.price.toFixed(2)}</p>
-                                      </div>
-                                    </div>
-                                  )
-                                })
-                              ) : (
-                                <p className="text-center text-muted-foreground py-8">Nenhum histórico detalhado encontrado nos registros recentes.</p>
-                              )}
-                            </div>
-                          </ScrollArea>
-                        </DialogContent>
-                      </Dialog>
+                {loadingClients ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground">
+                      Carregando clientes...
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : !clients || clients.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground">
+                      Nenhum cliente cadastrado ainda.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  clients.map((client) => (
+                    <TableRow key={client.id} className="hover:bg-secondary/50 border-border">
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-10 w-10 border border-border">
+                            <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`} />
+                            <AvatarFallback>CL</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="font-bold">{client.name}</p>
+                            <p className="text-xs text-muted-foreground">Total gasto: R$ {((client.totalSpent || 0) / 100).toFixed(2)}</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Phone className="w-4 h-4 text-primary" />
+                          <span>{client.phone}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                         <div className="space-y-1">
+                            <div className="text-sm font-medium">{client.totalVisits || 0} visitas</div>
+                            <div className="text-xs text-muted-foreground">
+                               {client.lastVisit ? `Última: ${new Date(client.lastVisit).toLocaleDateString()}` : 'Sem visitas'}
+                            </div>
+                         </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm" className="gap-2">
+                              <History className="w-4 h-4" /> Ver Histórico
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="bg-card border-border max-w-md">
+                            <DialogHeader>
+                              <DialogTitle className="flex items-center gap-2">
+                                <Avatar className="h-8 w-8">
+                                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`} />
+                                </Avatar>
+                                Histórico de {client.name}
+                              </DialogTitle>
+                              <DialogDescription>
+                                Lista completa de agendamentos realizados.
+                              </DialogDescription>
+                            </DialogHeader>
+                            
+                            <ScrollArea className="h-[300px] pr-4 mt-4">
+                              <div className="space-y-4">
+                                {appointments && appointments.filter(a => a.clientPhone === client.phone).length > 0 ? (
+                                  appointments.filter(a => a.clientPhone === client.phone).map(app => {
+                                    const service = services?.find(s => s.id === app.serviceId);
+                                    return (
+                                      <div key={app.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30">
+                                        <div>
+                                          <p className="font-bold text-sm">{service?.name || "Serviço"}</p>
+                                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                                            <Calendar className="w-3 h-3" />
+                                            {app.date} às {app.time}
+                                          </div>
+                                        </div>
+                                        <div className="text-right">
+                                          <Badge variant={app.status === 'completed' ? 'default' : 'outline'} className={app.status === 'completed' ? 'bg-green-500/20 text-green-500 hover:bg-green-500/20' : ''}>
+                                            {app.status === 'completed' ? 'Concluído' : app.status === 'confirmed' ? 'Agendado' : 'Pendente'}
+                                          </Badge>
+                                          <p className="text-xs font-bold mt-1">R$ {(app.price / 100).toFixed(2)}</p>
+                                        </div>
+                                      </div>
+                                    )
+                                  })
+                                ) : (
+                                  <p className="text-center text-muted-foreground py-8">Nenhum histórico encontrado.</p>
+                                )}
+                              </div>
+                            </ScrollArea>
+                          </DialogContent>
+                        </Dialog>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>

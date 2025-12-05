@@ -1,38 +1,212 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  type User,
+  type InsertUser,
+  type Service,
+  type InsertService,
+  type Appointment,
+  type InsertAppointment,
+  type Availability,
+  type InsertAvailability,
+  type Break,
+  type InsertBreak,
+  type BlockedDate,
+  type InsertBlockedDate,
+  type Client,
+  type InsertClient,
+  users,
+  services,
+  appointments,
+  availability,
+  breaks,
+  blockedDates,
+  clients,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and, sql } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, data: Partial<User>): Promise<User | undefined>;
+
+  getServices(userId: string): Promise<Service[]>;
+  getService(id: string): Promise<Service | undefined>;
+  createService(userId: string, service: InsertService): Promise<Service>;
+  updateService(id: string, service: Partial<InsertService>): Promise<Service | undefined>;
+  deleteService(id: string): Promise<void>;
+
+  getAppointments(userId: string): Promise<Appointment[]>;
+  getAppointment(id: string): Promise<Appointment | undefined>;
+  createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment>;
+  updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined>;
+  deleteAppointment(id: string): Promise<void>;
+
+  getAvailability(userId: string): Promise<Availability[]>;
+  createAvailability(userId: string, avail: InsertAvailability): Promise<Availability>;
+  updateAvailability(id: string, avail: Partial<InsertAvailability>): Promise<Availability | undefined>;
+  deleteAvailability(id: string): Promise<void>;
+
+  getBreaks(userId: string): Promise<Break[]>;
+  createBreak(userId: string, brk: InsertBreak): Promise<Break>;
+  deleteBreak(id: string): Promise<void>;
+
+  getBlockedDates(userId: string): Promise<BlockedDate[]>;
+  createBlockedDate(userId: string, blocked: InsertBlockedDate): Promise<BlockedDate>;
+  deleteBlockedDate(id: string): Promise<void>;
+
+  getClients(userId: string): Promise<Client[]>;
+  getClient(id: string): Promise<Client | undefined>;
+  createOrUpdateClient(userId: string, client: InsertClient): Promise<Client>;
+  updateClientStats(userId: string, phone: string, amount: number): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async updateUser(id: string, data: Partial<User>): Promise<User | undefined> {
+    const [user] = await db.update(users).set(data).where(eq(users.id, id)).returning();
+    return user || undefined;
+  }
+
+  async getServices(userId: string): Promise<Service[]> {
+    return await db.select().from(services).where(eq(services.userId, userId));
+  }
+
+  async getService(id: string): Promise<Service | undefined> {
+    const [service] = await db.select().from(services).where(eq(services.id, id));
+    return service || undefined;
+  }
+
+  async createService(userId: string, service: InsertService): Promise<Service> {
+    const [newService] = await db.insert(services).values({ ...service, userId }).returning();
+    return newService;
+  }
+
+  async updateService(id: string, service: Partial<InsertService>): Promise<Service | undefined> {
+    const [updated] = await db.update(services).set(service).where(eq(services.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteService(id: string): Promise<void> {
+    await db.delete(services).where(eq(services.id, id));
+  }
+
+  async getAppointments(userId: string): Promise<Appointment[]> {
+    return await db.select().from(appointments).where(eq(appointments.userId, userId));
+  }
+
+  async getAppointment(id: string): Promise<Appointment | undefined> {
+    const [appointment] = await db.select().from(appointments).where(eq(appointments.id, id));
+    return appointment || undefined;
+  }
+
+  async createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment> {
+    const [newAppointment] = await db.insert(appointments).values({ ...appointment, userId }).returning();
+    return newAppointment;
+  }
+
+  async updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined> {
+    const [updated] = await db.update(appointments).set(appointment).where(eq(appointments.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteAppointment(id: string): Promise<void> {
+    await db.delete(appointments).where(eq(appointments.id, id));
+  }
+
+  async getAvailability(userId: string): Promise<Availability[]> {
+    return await db.select().from(availability).where(eq(availability.userId, userId));
+  }
+
+  async createAvailability(userId: string, avail: InsertAvailability): Promise<Availability> {
+    const [newAvail] = await db.insert(availability).values({ ...avail, userId }).returning();
+    return newAvail;
+  }
+
+  async updateAvailability(id: string, avail: Partial<InsertAvailability>): Promise<Availability | undefined> {
+    const [updated] = await db.update(availability).set(avail).where(eq(availability.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteAvailability(id: string): Promise<void> {
+    await db.delete(availability).where(eq(availability.id, id));
+  }
+
+  async getBreaks(userId: string): Promise<Break[]> {
+    return await db.select().from(breaks).where(eq(breaks.userId, userId));
+  }
+
+  async createBreak(userId: string, brk: InsertBreak): Promise<Break> {
+    const [newBreak] = await db.insert(breaks).values({ ...brk, userId }).returning();
+    return newBreak;
+  }
+
+  async deleteBreak(id: string): Promise<void> {
+    await db.delete(breaks).where(eq(breaks.id, id));
+  }
+
+  async getBlockedDates(userId: string): Promise<BlockedDate[]> {
+    return await db.select().from(blockedDates).where(eq(blockedDates.userId, userId));
+  }
+
+  async createBlockedDate(userId: string, blocked: InsertBlockedDate): Promise<BlockedDate> {
+    const [newBlocked] = await db.insert(blockedDates).values({ ...blocked, userId }).returning();
+    return newBlocked;
+  }
+
+  async deleteBlockedDate(id: string): Promise<void> {
+    await db.delete(blockedDates).where(eq(blockedDates.id, id));
+  }
+
+  async getClients(userId: string): Promise<Client[]> {
+    return await db.select().from(clients).where(eq(clients.userId, userId));
+  }
+
+  async getClient(id: string): Promise<Client | undefined> {
+    const [client] = await db.select().from(clients).where(eq(clients.id, id));
+    return client || undefined;
+  }
+
+  async createOrUpdateClient(userId: string, client: InsertClient): Promise<Client> {
+    const existing = await db.select().from(clients).where(
+      and(eq(clients.userId, userId), eq(clients.phone, client.phone))
+    );
+
+    if (existing.length > 0) {
+      const [updated] = await db.update(clients)
+        .set({ name: client.name, email: client.email })
+        .where(eq(clients.id, existing[0].id))
+        .returning();
+      return updated;
+    }
+
+    const [newClient] = await db.insert(clients).values({ ...client, userId }).returning();
+    return newClient;
+  }
+
+  async updateClientStats(userId: string, phone: string, amount: number): Promise<void> {
+    await db.update(clients)
+      .set({
+        totalVisits: sql`${clients.totalVisits} + 1`,
+        totalSpent: sql`${clients.totalSpent} + ${amount}`,
+        lastVisit: new Date(),
+      })
+      .where(and(eq(clients.userId, userId), eq(clients.phone, phone)));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
