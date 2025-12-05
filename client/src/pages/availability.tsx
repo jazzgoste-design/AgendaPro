@@ -76,12 +76,65 @@ export default function Availability() {
           <p className="text-muted-foreground">Defina seus horários de atendimento, pausas e dias de folga.</p>
         </div>
 
-        <Tabs defaultValue="weekly" className="space-y-4">
+        <Tabs defaultValue="daily" className="space-y-4">
           <TabsList className="bg-card border border-border">
+            <TabsTrigger value="daily" className="data-[state=active]:bg-primary data-[state=active]:text-black">Visão do Dia</TabsTrigger>
             <TabsTrigger value="weekly" className="data-[state=active]:bg-primary data-[state=active]:text-black">Horário Semanal</TabsTrigger>
             <TabsTrigger value="breaks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Pausas & Intervalos</TabsTrigger>
             <TabsTrigger value="blocks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Bloqueios</TabsTrigger>
           </TabsList>
+
+          {/* Tab: Daily View (New Requirement) */}
+          <TabsContent value="daily" className="space-y-4">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle>Horários Disponíveis Hoje</CardTitle>
+                <CardDescription>Visualização em tempo real da sua agenda diária.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                 <div className="space-y-2">
+                    {/* Example slots as requested */}
+                    {[
+                      { time: '09:00', status: 'Livre' },
+                      { time: '09:30', status: 'Livre' },
+                      { time: '10:00', status: 'Ocupado' },
+                      { time: '10:30', status: 'Livre' },
+                      { time: '11:00', status: 'Livre' },
+                      { time: '11:30', status: 'Ocupado' },
+                      { time: '12:00', status: 'Intervalo' },
+                      { time: '13:00', status: 'Livre' },
+                      { time: '13:30', status: 'Livre' },
+                      { time: '14:00', status: 'Livre' },
+                      { time: '14:30', status: 'Livre' },
+                      { time: '15:00', status: 'Livre' },
+                    ].map((slot, idx) => (
+                      <div 
+                        key={idx} 
+                        className={`flex items-center justify-between p-3 rounded-lg border border-border ${
+                          slot.status === 'Ocupado' ? 'opacity-50 bg-secondary/20' : 
+                          slot.status === 'Intervalo' ? 'bg-secondary/50 border-dashed' : 
+                          'bg-secondary/10 hover:bg-secondary/30'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                           <span className="font-bold text-lg font-mono">{slot.time}</span>
+                           <span className={`text-sm px-2 py-1 rounded-full ${
+                              slot.status === 'Livre' ? 'bg-green-500/20 text-green-500' :
+                              slot.status === 'Ocupado' ? 'bg-red-500/20 text-red-500' :
+                              'bg-yellow-500/20 text-yellow-500'
+                           }`}>
+                             {slot.status}
+                           </span>
+                        </div>
+                        {slot.status === 'Livre' && (
+                           <Button size="sm" variant="outline" className="h-8">Agendar</Button>
+                        )}
+                      </div>
+                    ))}
+                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           {/* Tab: Weekly Schedule */}
           <TabsContent value="weekly" className="space-y-4">

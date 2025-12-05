@@ -32,35 +32,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Calendar Section - Takes up 1/3 on desktop */}
-          <div className="md:col-span-1 space-y-6">
-            <Card className="bg-card border-border h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CalendarIcon className="w-5 h-5 text-primary" /> Selecionar Data
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={setDate}
-                  className="rounded-md border w-full flex justify-center"
-                  locale={ptBR}
-                />
-                <div className="mt-4 p-4 bg-secondary/30 rounded-lg border border-border">
-                  <p className="text-sm font-medium mb-1">Período Selecionado:</p>
-                  <p className="text-lg font-bold text-primary">
-                    {date ? date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) : "Selecione uma data"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Metrics Section - Takes up 2/3 on desktop */}
-          <div className="md:col-span-2 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
+          {/* Metrics Section - Takes up full width now */}
+          <div className="space-y-6">
             {/* Stats Grid */}
             <div className="grid gap-4 md:grid-cols-2">
               <Card>

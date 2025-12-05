@@ -26,8 +26,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { icon: LayoutDashboard, label: "Painel", href: "/dashboard" },
     { icon: Calendar, label: "Meus Agendamentos", href: "/my-appointments" },
     { icon: Clock, label: "Disponibilidade", href: "/availability" },
-    { icon: LinkIcon, label: "Link de Agendamento", href: "/booking-link" },
-    { icon: Users, label: "Histórico de Clientes", href: "/clients" },
+    { icon: LinkIcon, label: "Links de Agendamentos", href: "/booking-link" },
+    { icon: Users, label: "Clientes", href: "/clients" },
     { icon: Settings, label: "Configurações", href: "/settings" },
     { icon: PlusCircle, label: "Criar Novo Serviço", href: "/services" }, 
   ];

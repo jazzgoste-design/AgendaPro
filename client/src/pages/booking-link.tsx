@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Copy, ExternalLink, Share2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 
 export default function BookingLink() {
   const { toast } = useToast();
@@ -47,9 +48,11 @@ export default function BookingLink() {
                      <p className="text-sm text-muted-foreground">Escolha o serviço e horário</p>
                    </div>
                 </div>
-                <Button variant="outline" size="sm">
-                  <ExternalLink className="w-4 h-4" />
-                </Button>
+                <Link href="/booking">
+                  <Button variant="outline" size="sm">
+                    <ExternalLink className="w-4 h-4 mr-2" /> Visualizar Página
+                  </Button>
+                </Link>
               </div>
             </div>
           </CardContent>

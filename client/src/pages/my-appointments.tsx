@@ -47,7 +47,7 @@ export default function MyAppointments() {
              <Table>
                <TableHeader>
                  <TableRow className="hover:bg-transparent border-border">
-                   <TableHead className="text-muted-foreground">Cliente</TableHead>
+                   <TableHead className="text-muted-foreground">Cliente / Telefone</TableHead>
                    <TableHead className="text-muted-foreground">Serviço & Profissional</TableHead>
                    <TableHead className="text-muted-foreground">Data e Hora</TableHead>
                    <TableHead className="text-muted-foreground">Valor</TableHead>
