@@ -1,19 +1,21 @@
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Upload, X, ImageIcon } from "lucide-react";
 import { useServices, useCreateService, useDeleteService } from "@/lib/hooks";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 
 export default function ServicesPage() {
   const { data: services, isLoading } = useServices();
   const createService = useCreateService();
   const deleteService = useDeleteService();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [newService, setNewService] = useState({
     name: "",
@@ -22,6 +24,58 @@ export default function ServicesPage() {
     duration: "",
     image: ""
   });
+
+  const handleFileToBase64 = useCallback((file: File) => {
+    if (!file.type.startsWith('image/')) {
+      return;
+    }
+    
+    if (file.size > 5 * 1024 * 1024) {
+      alert('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      setNewService(prev => ({ ...prev, image: result }));
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      handleFileToBase64(file);
+    }
+  }, [handleFileToBase64]);
+
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFileToBase64(file);
+    }
+  }, [handleFileToBase64]);
+
+  const removeImage = useCallback(() => {
+    setNewService(prev => ({ ...prev, image: "" }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }, []);
 
   const handleAddService = () => {
     if (!newService.name || !newService.price) {
@@ -98,13 +152,68 @@ export default function ServicesPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Foto (URL)</Label>
-                    <Input 
-                      placeholder="https://..." 
-                      value={newService.image}
-                      onChange={(e) => setNewService({...newService, image: e.target.value})}
+                    <Label>Foto do Serviço</Label>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                      data-testid="input-image-file"
                     />
-                    <p className="text-[0.8rem] text-muted-foreground">Cole a URL da imagem ou deixe em branco para usar a padrão.</p>
+                    {newService.image ? (
+                      <div className="relative rounded-lg overflow-hidden border border-border">
+                        <img 
+                          src={newService.image} 
+                          alt="Preview" 
+                          className="w-full h-32 object-cover"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute top-2 right-2 h-8 w-8"
+                          onClick={removeImage}
+                          data-testid="button-remove-image"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                        onClick={() => fileInputRef.current?.click()}
+                        className={`
+                          border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors
+                          ${isDragging 
+                            ? 'border-primary bg-primary/10' 
+                            : 'border-border hover:border-primary/50 hover:bg-muted/50'
+                          }
+                        `}
+                        data-testid="dropzone-image"
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <div className={`p-3 rounded-full ${isDragging ? 'bg-primary/20' : 'bg-muted'}`}>
+                            {isDragging ? (
+                              <Upload className="h-6 w-6 text-primary" />
+                            ) : (
+                              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">
+                              {isDragging ? 'Solte a imagem aqui' : 'Arraste uma imagem ou clique para selecionar'}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              PNG, JPG ou GIF (máx. 5MB)
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-[0.8rem] text-muted-foreground">Arraste uma imagem ou deixe em branco para usar a padrão.</p>
                   </div>
 
                   <div className="space-y-2">
