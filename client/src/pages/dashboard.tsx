@@ -1,7 +1,7 @@
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Activity, CreditCard, Users, Calendar as CalendarIcon } from "lucide-react";
+import { Activity, CreditCard, Users, Calendar as CalendarIcon, Download } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 import { Calendar } from "@/components/ui/calendar";
 import { useState } from "react";
@@ -19,6 +19,20 @@ const data = [
 export default function Dashboard() {
   const [date, setDate] = useState<Date | undefined>(new Date());
 
+  const handleExport = () => {
+    const csvContent = "data:text/csv;charset=utf-8," 
+        + "Dia,Faturamento Total\n"
+        + data.map(e => `${e.name},${e.total}`).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "relatorio_faturamento.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <Layout>
       <div className="space-y-8 animate-in fade-in duration-500">
@@ -28,7 +42,9 @@ export default function Dashboard() {
             <p className="text-muted-foreground">Visão geral do desempenho da unidade.</p>
           </div>
           <div className="flex items-center gap-2">
-             <Button variant="outline">Exportar Relatório</Button>
+             <Button variant="outline" onClick={handleExport} className="gap-2">
+               <Download className="w-4 h-4" /> Exportar Relatório
+             </Button>
           </div>
         </div>
 
