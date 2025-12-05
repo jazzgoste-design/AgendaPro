@@ -20,12 +20,13 @@ export default function ServicesPage() {
     name: "",
     description: "",
     price: "",
-    duration: ""
+    duration: "",
+    image: ""
   });
 
   const handleAddService = () => {
-    if (!newService.name || !newService.price || !newService.duration) {
-       toast({ title: "Erro", description: "Preencha todos os campos obrigatórios.", variant: "destructive" });
+    if (!newService.name || !newService.price) {
+       toast({ title: "Erro", description: "Preencha os campos obrigatórios (Nome e Preço).", variant: "destructive" });
        return;
     }
 
@@ -34,12 +35,12 @@ export default function ServicesPage() {
       name: newService.name,
       description: newService.description,
       price: parseFloat(newService.price),
-      duration: parseInt(newService.duration),
-      image: "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60" // Generic placeholder
+      duration: newService.duration ? parseInt(newService.duration) : 0,
+      image: newService.image || "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60"
     });
 
     setIsDialogOpen(false);
-    setNewService({ name: "", description: "", price: "", duration: "" });
+    setNewService({ name: "", description: "", price: "", duration: "", image: "" });
     toast({ title: "Sucesso", description: "Serviço adicionado com sucesso!" });
   };
 
@@ -78,14 +79,7 @@ export default function ServicesPage() {
                       onChange={(e) => setNewService({...newService, name: e.target.value})}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>Descrição</Label>
-                    <Textarea 
-                      placeholder="Detalhes sobre o serviço..." 
-                      value={newService.description}
-                      onChange={(e) => setNewService({...newService, description: e.target.value})}
-                    />
-                  </div>
+                  
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Preço (R$)</Label>
@@ -97,7 +91,7 @@ export default function ServicesPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Duração (min)</Label>
+                      <Label>Tempo de Duração (min) <span className="text-muted-foreground font-normal text-xs">(Opcional)</span></Label>
                       <Input 
                         type="number" 
                         placeholder="30" 
@@ -105,6 +99,25 @@ export default function ServicesPage() {
                         onChange={(e) => setNewService({...newService, duration: e.target.value})}
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Foto (URL)</Label>
+                    <Input 
+                      placeholder="https://..." 
+                      value={newService.image}
+                      onChange={(e) => setNewService({...newService, image: e.target.value})}
+                    />
+                    <p className="text-[0.8rem] text-muted-foreground">Cole a URL da imagem ou deixe em branco para usar a padrão.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Descrição</Label>
+                    <Textarea 
+                      placeholder="Detalhes sobre o serviço..." 
+                      value={newService.description}
+                      onChange={(e) => setNewService({...newService, description: e.target.value})}
+                    />
                   </div>
                 </div>
                 <DialogFooter>
