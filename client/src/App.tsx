@@ -10,7 +10,6 @@ import BookingPage from "@/pages/booking";
 import MyAppointments from "@/pages/my-appointments";
 import ProfilePage from "@/pages/profile";
 import Dashboard from "@/pages/dashboard";
-import { Button } from "@/components/ui/button";
 import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
@@ -21,6 +20,9 @@ import BookingLink from "@/pages/booking-link";
 import Availability from "@/pages/availability";
 import ServicesPage from "@/pages/services";
 import PublicBookingPage from "@/pages/public-booking";
+import LoginPage from "@/pages/login";
+import RegisterPage from "@/pages/register";
+import ForgotPasswordPage from "@/pages/forgot-password";
 
 function AuthenticatedApp() {
   return (
@@ -46,36 +48,13 @@ function UnauthenticatedApp() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/login" component={LoginPage} />
+      <Route path="/register" component={RegisterPage} />
+      <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/agendar" component={PublicBookingPage} />
       <Route component={LoginPage} />
     </Switch>
   );
-}
-
-function LoginPage() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md space-y-8 text-center animate-in zoom-in-95 duration-500">
-        <div className="flex flex-col items-center gap-4">
-           <img src={logo} alt="Logo" className="w-16 h-16 rounded-xl shadow-[0_0_30px_rgba(255,247,0,0.2)]" />
-           <h1 className="text-3xl font-black text-white">AgendaPro</h1>
-           <p className="text-muted-foreground">O sistema de agendamento para todos os negócios.</p>
-        </div>
-        
-        <div className="bg-card border border-border p-8 rounded-xl shadow-xl space-y-6 text-left flex flex-col items-center">
-           <a href="/api/login" className="w-full">
-              <Button className="w-full bg-primary text-black font-bold h-14 text-lg hover:bg-primary/90 shadow-[0_0_15px_rgba(255,247,0,0.3)] transition-all hover:scale-105" data-testid="button-login">
-                Entrar / Criar Conta
-              </Button>
-           </a>
-           
-           <p className="text-sm text-muted-foreground text-center">
-             Faça login com Google, GitHub, email ou outras opções
-           </p>
-        </div>
-      </div>
-    </div>
-  )
 }
 
 function LoadingScreen() {

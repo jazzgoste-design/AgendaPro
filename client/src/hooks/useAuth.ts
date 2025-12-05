@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getQueryFn } from "@/lib/queryClient";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import { useCallback } from "react";
 
 interface AuthUser {
@@ -15,6 +15,18 @@ interface AuthUser {
   updatedAt: string | null;
 }
 
+interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+interface SignupCredentials {
+  email: string;
+  password: string;
+  firstName?: string;
+  lastName?: string;
+}
+
 export function useAuth() {
   const queryClient = useQueryClient();
 
@@ -25,8 +37,32 @@ export function useAuth() {
     staleTime: 5 * 60 * 1000,
   });
 
+  const loginMutation = useMutation({
+    mutationFn: async (credentials: LoginCredentials) => {
+      const res = await apiRequest("POST", "/api/auth/login", credentials);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    },
+  });
+
+  const signupMutation = useMutation({
+    mutationFn: async (credentials: SignupCredentials) => {
+      const res = await apiRequest("POST", "/api/auth/signup", credentials);
+      return res.json();
+    },
+  });
+
+  const resetPasswordMutation = useMutation({
+    mutationFn: async (email: string) => {
+      const res = await apiRequest("POST", "/api/auth/reset-password", { email });
+      return res.json();
+    },
+  });
+
   const logout = useCallback(async () => {
-    await fetch("/api/logout", { method: "POST", credentials: "include" });
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
     queryClient.setQueryData(["/api/auth/user"], null);
     queryClient.invalidateQueries();
     window.location.href = "/";
@@ -37,5 +73,13 @@ export function useAuth() {
     isLoading,
     isAuthenticated: !!user,
     logout,
+    login: loginMutation.mutateAsync,
+    loginError: loginMutation.error,
+    isLoginLoading: loginMutation.isPending,
+    signup: signupMutation.mutateAsync,
+    signupError: signupMutation.error,
+    isSignupLoading: signupMutation.isPending,
+    resetPassword: resetPasswordMutation.mutateAsync,
+    isResetPasswordLoading: resetPasswordMutation.isPending,
   };
 }

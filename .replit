@@ -16,12 +16,12 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 36971
-externalPort = 3002
-
-[[ports]]
 localPort = 37529
 externalPort = 3001
+
+[[ports]]
+localPort = 43373
+externalPort = 3002
 
 [[ports]]
 localPort = 44955
@@ -54,3 +54,9 @@ waitForPort = 5000
 [agent]
 mockupState = "FULLSTACK"
 integrations = ["javascript_database:1.0.0"]
+
+[userenv]
+
+[userenv.shared]
+VITE_SUPABASE_URL = "${SUPABASE_URL}"
+VITE_SUPABASE_ANON_KEY = "${SUPABASE_ANON_KEY}"
