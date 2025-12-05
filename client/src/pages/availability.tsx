@@ -7,8 +7,24 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Clock, Plus, Trash2, Ban, CalendarOff } from "lucide-react";
+import { Clock, Plus, Trash2, Ban, CalendarOff, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function Availability() {
   const { toast } = useToast();
@@ -50,19 +66,55 @@ export default function Availability() {
     { time: '15:00', status: 'Livre' },
   ]);
 
-  const addFreeSlot = () => {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
+  const [slotForm, setSlotForm] = useState({ time: "", status: "Livre" });
+
+  const openAddDialog = () => {
+    setEditingSlotIndex(null);
+    // Default time suggestion
     const lastSlot = dailySlots[dailySlots.length - 1];
-    // Simple logic to add 30 mins to last slot or default to 09:00
-    let newTime = "09:00";
+    let defaultTime = "09:00";
     if (lastSlot) {
         const [hours, mins] = lastSlot.time.split(':').map(Number);
-        const date = new Date();
-        date.setHours(hours, mins + 30);
-        newTime = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const d = new Date();
+        d.setHours(hours, mins + 30);
+        defaultTime = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     }
-    
-    setDailySlots([...dailySlots, { time: newTime, status: 'Livre' }]);
-    toast({ title: "Horário adicionado", description: `Novo horário livre às ${newTime} adicionado.` });
+    setSlotForm({ time: defaultTime, status: "Livre" });
+    setIsDialogOpen(true);
+  };
+
+  const openEditDialog = (index: number, slot: { time: string, status: string }) => {
+    setEditingSlotIndex(index);
+    setSlotForm(slot);
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveSlot = () => {
+    if (!slotForm.time) {
+        toast({ title: "Erro", description: "Informe o horário.", variant: "destructive" });
+        return;
+    }
+
+    if (editingSlotIndex !== null) {
+        // Edit existing
+        const newSlots = [...dailySlots];
+        newSlots[editingSlotIndex] = slotForm;
+        setDailySlots(newSlots);
+        toast({ title: "Horário atualizado", description: "As alterações foram salvas." });
+    } else {
+        // Add new
+        setDailySlots([...dailySlots, slotForm].sort((a, b) => a.time.localeCompare(b.time)));
+        toast({ title: "Horário adicionado", description: "Novo horário adicionado à agenda." });
+    }
+    setIsDialogOpen(false);
+  };
+
+  const removeSlot = (index: number) => {
+    const newSlots = dailySlots.filter((_, i) => i !== index);
+    setDailySlots(newSlots);
+    toast({ title: "Horário removido", description: "O horário foi excluído da lista." });
   };
 
   const handleScheduleChange = (index: number, field: string, value: any) => {
@@ -123,7 +175,7 @@ export default function Availability() {
                     <CardTitle>Horários Disponíveis Hoje</CardTitle>
                     <CardDescription>Visualização em tempo real da sua agenda diária.</CardDescription>
                 </div>
-                <Button onClick={addFreeSlot} className="bg-primary text-black font-bold hover:bg-primary/90 gap-2">
+                <Button onClick={openAddDialog} className="bg-primary text-black font-bold hover:bg-primary/90 gap-2">
                     <Plus className="w-4 h-4" /> Adicionar Horário Livre
                 </Button>
               </CardHeader>
@@ -148,9 +200,54 @@ export default function Availability() {
                              {slot.status}
                            </span>
                         </div>
+                        <div className="flex items-center gap-2">
+                           <Button variant="ghost" size="icon" onClick={() => openEditDialog(idx, slot)} className="hover:bg-secondary hover:text-primary">
+                              <Pencil className="w-4 h-4" />
+                           </Button>
+                           <Button variant="ghost" size="icon" onClick={() => removeSlot(idx)} className="hover:bg-destructive/20 hover:text-destructive text-muted-foreground">
+                              <Trash2 className="w-4 h-4" />
+                           </Button>
+                        </div>
                       </div>
                     ))}
                  </div>
+                 
+                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                    <DialogContent className="bg-card border-border text-foreground">
+                        <DialogHeader>
+                            <DialogTitle>{editingSlotIndex !== null ? 'Editar Horário' : 'Adicionar Novo Horário'}</DialogTitle>
+                            <DialogDescription>Defina o horário e o status da disponibilidade.</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                            <div className="space-y-2">
+                                <Label>Horário</Label>
+                                <Input 
+                                    type="time" 
+                                    value={slotForm.time} 
+                                    onChange={(e) => setSlotForm({...slotForm, time: e.target.value})}
+                                    className="bg-secondary border-border"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Status</Label>
+                                <Select value={slotForm.status} onValueChange={(val) => setSlotForm({...slotForm, status: val})}>
+                                    <SelectTrigger className="bg-secondary border-border">
+                                        <SelectValue placeholder="Selecione o status" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-popover border-border text-foreground">
+                                        <SelectItem value="Livre">Livre</SelectItem>
+                                        <SelectItem value="Ocupado">Ocupado</SelectItem>
+                                        <SelectItem value="Intervalo">Intervalo</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
+                            <Button onClick={handleSaveSlot} className="bg-primary text-black font-bold">Salvar</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                 </Dialog>
               </CardContent>
             </Card>
           </TabsContent>
