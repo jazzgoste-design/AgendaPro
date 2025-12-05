@@ -1,0 +1,119 @@
+# AgendaPro - Sistema de Agendamento Universal
+
+## Overview
+
+AgendaPro is a comprehensive appointment scheduling and business management platform designed for autonomous business owners. The application enables service providers to create custom services, manage appointments, track client history, configure availability, and share public booking links with customers. Built as a full-stack web application, it features a modern React frontend with a dark theme and yellow accent colors, backed by an Express server and PostgreSQL database.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Technology Stack:**
+- **Framework**: React 18 with TypeScript, using Vite as the build tool
+- **Routing**: Wouter for client-side routing
+- **State Management**: React Query (TanStack Query) for server state, React Context API for local state (services)
+- **UI Framework**: Custom component library built on Radix UI primitives
+- **Styling**: TailwindCSS with CSS custom properties for theming
+
+**Design System:**
+- **Color Scheme**: Dark theme with yellow primary accent (#fff700), dark backgrounds (#171717, #1F1F1F)
+- **Typography**: Roboto font family
+- **Components**: Comprehensive UI component library (shadcn/ui pattern) located in `client/src/components/ui/`
+- **Responsive Design**: Mobile-first approach with breakpoint at 768px
+
+**Key Architectural Decisions:**
+- **Component Organization**: Page-based structure with reusable UI components
+- **Animation**: Smooth transitions using Tailwind animations and custom CSS
+- **Form Handling**: React Hook Form with Zod validation resolvers
+- **Data Fetching**: Centralized API layer (`client/src/lib/api.ts`) with React Query hooks
+
+### Backend Architecture
+
+**Technology Stack:**
+- **Runtime**: Node.js with TypeScript (ESM modules)
+- **Framework**: Express.js for HTTP server
+- **Database**: PostgreSQL with Drizzle ORM
+- **Session Management**: Express-session with connect-pg-simple for PostgreSQL-backed sessions
+
+**API Design:**
+- **Pattern**: RESTful API with JSON responses
+- **Structure**: Resource-based endpoints (`/api/services`, `/api/appointments`, etc.)
+- **Authentication**: Demo user system (currently using a default "demo" user)
+
+**Data Layer:**
+- **ORM**: Drizzle ORM for type-safe database queries
+- **Schema Location**: `shared/schema.ts` - shared between client and server
+- **Storage Abstraction**: `server/storage.ts` provides an interface for all database operations
+
+**Key Architectural Decisions:**
+- **Monolithic Structure**: Single repository with client/server/shared code organization
+- **Type Safety**: Shared TypeScript types between frontend and backend via `@shared` namespace
+- **Build Process**: Custom build script (`script/build.ts`) bundles server with esbuild and client with Vite
+- **Development Mode**: Vite middleware integration for hot module replacement
+
+### Database Schema
+
+**Core Tables:**
+- **users**: Business owner profiles with credentials and business information
+- **services**: Service catalog with pricing, duration, and images (stored as base64)
+- **appointments**: Booking records with client info, datetime, status, and payment tracking
+- **availability**: Weekly schedule configuration (day of week, time ranges)
+- **breaks**: Break periods within working hours
+- **blockedDates**: Specific dates marked as unavailable
+- **clients**: Client contact information and history
+
+**Schema Management:**
+- **Migrations**: Drizzle Kit for schema migrations (stored in `migrations/`)
+- **Validation**: Zod schemas generated from Drizzle schema for runtime validation
+
+**Key Design Decisions:**
+- **UUID Primary Keys**: Using PostgreSQL's `gen_random_uuid()` for all primary keys
+- **Cascade Deletes**: Foreign key constraints with cascade deletes for data integrity
+- **Soft Deletes**: Not implemented; using status fields for appointment states
+- **Denormalization**: Client info duplicated in appointments for historical accuracy
+
+### External Dependencies
+
+**Core Dependencies:**
+- **@tanstack/react-query**: Server state management and caching
+- **drizzle-orm**: Type-safe ORM for PostgreSQL
+- **express**: Web server framework
+- **pg**: PostgreSQL client driver
+- **wouter**: Lightweight routing library
+- **zod**: Schema validation library
+
+**UI Component Libraries:**
+- **@radix-ui/***: Headless UI components (dialogs, dropdowns, tooltips, etc.)
+- **lucide-react**: Icon library
+- **recharts**: Charting library for dashboard visualizations
+- **embla-carousel-react**: Carousel/slider component
+
+**Development Tools:**
+- **vite**: Frontend build tool and dev server
+- **tsx**: TypeScript execution engine for development
+- **esbuild**: Fast JavaScript/TypeScript bundler for production server
+- **drizzle-kit**: Database migration tool
+
+**Replit-Specific Integrations:**
+- **@replit/vite-plugin-runtime-error-modal**: Error overlay for development
+- **@replit/vite-plugin-cartographer**: Development tool integration
+- **@replit/vite-plugin-dev-banner**: Development environment banner
+
+**Database:**
+- **PostgreSQL**: Primary database (configured via `DATABASE_URL` environment variable)
+- **connect-pg-simple**: PostgreSQL session store for Express sessions
+
+**Styling:**
+- **@tailwindcss/vite**: Tailwind CSS integration
+- **tailwindcss**: Utility-first CSS framework
+- **autoprefixer**: CSS vendor prefixing
+
+**Key Integration Decisions:**
+- **Environment-Based Configuration**: Development plugins conditionally loaded based on `NODE_ENV` and `REPL_ID`
+- **Meta Image Plugin**: Custom Vite plugin (`vite-plugin-meta-images.ts`) for dynamic OpenGraph image URLs
+- **Session Persistence**: PostgreSQL-backed sessions for production reliability
+- **Asset Management**: Public assets served from `client/public/`, with special handling for OpenGraph images
