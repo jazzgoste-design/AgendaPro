@@ -9,7 +9,7 @@ async function throwIfResNotOk(res: Response) {
 
 function handleUnauthorized() {
   if (window.location.pathname !== "/" && !window.location.pathname.startsWith("/agendar")) {
-    window.location.href = "/api/login";
+    window.location.href = "/login";
   }
 }
 
