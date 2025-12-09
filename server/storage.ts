@@ -336,11 +336,28 @@ export class DatabaseStorage implements IStorage {
       .filter(apt => apt.paymentStatus === 'paid')
       .reduce((sum, apt) => sum + apt.price, 0);
 
-    const newClientsThisMonth = allClients.filter(client => {
-      if (!client.lastVisit) return false;
-      const visitDate = new Date(client.lastVisit);
-      return visitDate.getMonth() === currentMonth && visitDate.getFullYear() === currentYear && client.totalVisits === 1;
-    }).length;
+    // Count new clients: clients whose first appointment was this month
+    // Only consider appointments BEFORE the current month (not future appointments)
+    const startOfCurrentMonth = new Date(currentYear, currentMonth, 1);
+    
+    const currentMonthClientPhones = new Set(
+      currentMonthAppointments.map(apt => apt.clientPhone)
+    );
+    
+    const previousAppointmentsClientPhones = new Set(
+      allAppointments
+        .filter(apt => {
+          const aptDate = new Date(apt.date);
+          // Only include appointments from BEFORE the current month
+          return aptDate < startOfCurrentMonth;
+        })
+        .map(apt => apt.clientPhone)
+    );
+    
+    // New clients are those in current month who had no appointments before this month
+    const newClientsThisMonth = [...currentMonthClientPhones].filter(
+      phone => !previousAppointmentsClientPhones.has(phone)
+    ).length;
 
     const serviceAppointmentCounts: Record<string, { count: number; revenue: number }> = {};
     currentMonthAppointments.forEach(apt => {
