@@ -192,6 +192,13 @@ export function useDashboardStats() {
   });
 }
 
+export function useDetailedMetrics() {
+  return useQuery({
+    queryKey: ["detailed-metrics"],
+    queryFn: api.getDetailedMetrics,
+  });
+}
+
 export function useAvailability() {
   return useQuery({
     queryKey: ["availability"],

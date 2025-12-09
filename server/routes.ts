@@ -315,5 +315,16 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/dashboard/metrics", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const metrics = await storage.getDetailedMetrics(userId);
+      res.json(metrics);
+    } catch (error) {
+      console.error("Failed to get detailed metrics:", error);
+      res.status(500).json({ error: "Failed to get detailed metrics" });
+    }
+  });
+
   return httpServer;
 }

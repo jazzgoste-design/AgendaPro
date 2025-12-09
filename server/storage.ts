@@ -62,6 +62,28 @@ export interface IStorage {
   getClient(id: string): Promise<Client | undefined>;
   createOrUpdateClient(userId: string, client: InsertClient): Promise<Client>;
   updateClientStats(userId: string, phone: string, amount: number): Promise<void>;
+  
+  getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
+}
+
+export interface DetailedMetrics {
+  currentMonth: {
+    revenue: number;
+    pendingPayments: number;
+    totalAppointments: number;
+    completedAppointments: number;
+    cancelledAppointments: number;
+    pendingAppointments: number;
+  };
+  previousMonth: {
+    revenue: number;
+    totalAppointments: number;
+  };
+  totalClients: number;
+  newClientsThisMonth: number;
+  popularServices: Array<{ name: string; count: number; revenue: number }>;
+  weeklyAppointments: Array<{ day: string; count: number }>;
+  revenueByMonth: Array<{ month: string; revenue: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -279,6 +301,117 @@ export class DatabaseStorage implements IStorage {
         lastVisit: new Date(),
       })
       .where(and(eq(clients.userId, userId), eq(clients.phone, phone)));
+  }
+
+  async getDetailedMetrics(userId: string): Promise<DetailedMetrics> {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const previousMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+    const previousMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+
+    const allAppointments = await db.select().from(appointments).where(eq(appointments.userId, userId));
+    const allClients = await db.select().from(clients).where(eq(clients.userId, userId));
+    const allServices = await db.select().from(services).where(eq(services.userId, userId));
+
+    const currentMonthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === currentMonth && aptDate.getFullYear() === currentYear;
+    });
+
+    const previousMonthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === previousMonth && aptDate.getFullYear() === previousMonthYear;
+    });
+
+    const currentMonthRevenue = currentMonthAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const currentMonthPending = currentMonthAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const previousMonthRevenue = previousMonthAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const newClientsThisMonth = allClients.filter(client => {
+      if (!client.lastVisit) return false;
+      const visitDate = new Date(client.lastVisit);
+      return visitDate.getMonth() === currentMonth && visitDate.getFullYear() === currentYear && client.totalVisits === 1;
+    }).length;
+
+    const serviceAppointmentCounts: Record<string, { count: number; revenue: number }> = {};
+    currentMonthAppointments.forEach(apt => {
+      if (apt.serviceId) {
+        if (!serviceAppointmentCounts[apt.serviceId]) {
+          serviceAppointmentCounts[apt.serviceId] = { count: 0, revenue: 0 };
+        }
+        serviceAppointmentCounts[apt.serviceId].count++;
+        if (apt.paymentStatus === 'paid') {
+          serviceAppointmentCounts[apt.serviceId].revenue += apt.price;
+        }
+      }
+    });
+
+    const popularServices = Object.entries(serviceAppointmentCounts)
+      .map(([serviceId, data]) => {
+        const service = allServices.find(s => s.id === serviceId);
+        return {
+          name: service?.name || 'Serviço removido',
+          count: data.count,
+          revenue: data.revenue,
+        };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const weeklyAppointments = weekDays.map((day, index) => ({
+      day,
+      count: currentMonthAppointments.filter(apt => new Date(apt.date).getDay() === index).length,
+    }));
+
+    const revenueByMonth: Array<{ month: string; revenue: number }> = [];
+    const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    
+    for (let i = 5; i >= 0; i--) {
+      const targetMonth = new Date(currentYear, currentMonth - i, 1);
+      const monthAppointments = allAppointments.filter(apt => {
+        const aptDate = new Date(apt.date);
+        return aptDate.getMonth() === targetMonth.getMonth() && aptDate.getFullYear() === targetMonth.getFullYear();
+      });
+      
+      const monthRevenue = monthAppointments
+        .filter(apt => apt.paymentStatus === 'paid')
+        .reduce((sum, apt) => sum + apt.price, 0);
+      
+      revenueByMonth.push({
+        month: monthNames[targetMonth.getMonth()],
+        revenue: monthRevenue,
+      });
+    }
+
+    return {
+      currentMonth: {
+        revenue: currentMonthRevenue,
+        pendingPayments: currentMonthPending,
+        totalAppointments: currentMonthAppointments.length,
+        completedAppointments: currentMonthAppointments.filter(apt => apt.status === 'completed').length,
+        cancelledAppointments: currentMonthAppointments.filter(apt => apt.status === 'cancelled').length,
+        pendingAppointments: currentMonthAppointments.filter(apt => apt.status === 'pending').length,
+      },
+      previousMonth: {
+        revenue: previousMonthRevenue,
+        totalAppointments: previousMonthAppointments.length,
+      },
+      totalClients: allClients.length,
+      newClientsThisMonth,
+      popularServices,
+      weeklyAppointments,
+      revenueByMonth,
+    };
   }
 }
 

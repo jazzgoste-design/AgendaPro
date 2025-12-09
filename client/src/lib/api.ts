@@ -66,4 +66,5 @@ export const api = {
 
   // Dashboard
   getDashboardStats: () => fetchAPI("/dashboard/stats"),
+  getDetailedMetrics: () => fetchAPI("/dashboard/metrics"),
 };
