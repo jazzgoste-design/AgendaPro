@@ -15,7 +15,6 @@ router.post("/signup", async (req, res) => {
 
   try {
     await db.insert(usersCustom).values({
-      id: randomUUID(),
       email,
       passwordHash: hash,
     });
@@ -65,7 +64,6 @@ router.post("/forgot-password", async (req, res) => {
   const expiresAt = new Date(Date.now() + 1000 * 60 * 15); // 15 min
 
   await db.insert(passwordResetTokens).values({
-    id: randomUUID(),
     userId: user.id,
     token,
     expiresAt,
