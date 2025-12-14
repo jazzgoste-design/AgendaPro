@@ -195,15 +195,24 @@ export async function setupLocalAuth(app: Express) {
         return res.status(400).json({ message: "Email é obrigatório" });
       }
 
-      // Check if user exists (but don't reveal if they don't for security)
+      // Check if user exists
       const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
       
-      if (user) {
-        // In production, send email with reset link here
-        console.log(`Password reset requested for: ${email}`);
+      if (!user) {
+        return res.status(404).json({ message: "Email não encontrado" });
       }
 
-      res.json({ message: "Se este email existir em nossa base, você receberá instruções para redefinir sua senha." });
+      // Generate reset token
+      const resetToken = jwt.sign(
+        { userId: user.id, email: user.email, type: "password_reset" },
+        JWT_SECRET,
+        { expiresIn: "1h" }
+      );
+
+      res.json({ 
+        message: "Token de recuperação gerado",
+        token: resetToken
+      });
     } catch (error) {
       console.error("Forgot password error:", error);
       res.status(500).json({ message: "Erro ao processar solicitação" });
