@@ -1,104 +1,152 @@
 import { Router } from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import { db } from "../db";
 import { usersCustom, passwordResetTokens } from "../db/schema";
 import { eq } from "drizzle-orm";
-import bcrypt from "bcrypt";
-import { randomUUID } from "crypto";
 
 const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET as string;
 
-/* ----------------------- CADASTRO ----------------------- */
-router.post("/signup", async (req, res) => {
-  const { email, password } = req.body;
-
-  const hash = await bcrypt.hash(password, 10);
-
+router.post("/register", async (req, res) => {
   try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email e senha são obrigatórios" });
+    }
+
+    const existingUser = await db
+      .select()
+      .from(usersCustom)
+      .where(eq(usersCustom.email, email));
+
+    if (existingUser.length > 0) {
+      return res.status(400).json({ error: "Usuário já existe" });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
     await db.insert(usersCustom).values({
       email,
-      passwordHash: hash,
+      passwordHash
     });
 
-    res.json({ message: "Usuário criado com sucesso!" });
+    return res.json({ message: "Usuário criado com sucesso" });
   } catch (err) {
-    res.status(400).json({ error: "Erro ao criar usuário", details: err });
+    console.error(err);
+    return res.status(500).json({ error: "Erro ao registrar usuário" });
   }
 });
 
-/* ----------------------- LOGIN ----------------------- */
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-  const [user] = await db
-    .select()
-    .from(usersCustom)
-    .where(eq(usersCustom.email, email));
+    const users = await db
+      .select()
+      .from(usersCustom)
+      .where(eq(usersCustom.email, email));
 
-  if (!user)
-    return res.status(400).json({ error: "Usuário não encontrado" });
+    if (users.length === 0) {
+      return res.status(401).json({ error: "Credenciais inválidas" });
+    }
 
-  const valid = await bcrypt.compare(password, user.passwordHash);
+    const user = users[0];
 
-  if (!valid)
-    return res.status(400).json({ error: "Senha incorreta" });
+    const passwordMatch = await bcrypt.compare(password, user.passwordHash);
 
-  res.json({
-    message: "Login bem sucedido",
-    userId: user.id,
-  });
+    if (!passwordMatch) {
+      return res.status(401).json({ error: "Credenciais inválidas" });
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, email: user.email },
+      JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    return res.json({
+      message: "Login realizado com sucesso",
+      token
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Erro no login" });
+  }
 });
 
-/* ----------------------- RESET DE SENHA ----------------------- */
 router.post("/forgot-password", async (req, res) => {
-  const { email } = req.body;
+  try {
+    const { email } = req.body;
 
-  const [user] = await db
-    .select()
-    .from(usersCustom)
-    .where(eq(usersCustom.email, email));
+    const users = await db
+      .select()
+      .from(usersCustom)
+      .where(eq(usersCustom.email, email));
 
-  if (!user)
-    return res.status(400).json({ error: "Usuário não encontrado" });
+    if (users.length === 0) {
+      return res.json({ message: "Se existir, enviaremos instruções" });
+    }
 
-  const token = randomUUID();
-  const expiresAt = new Date(Date.now() + 1000 * 60 * 15); // 15 min
+    const user = users[0];
+    const token = crypto.randomBytes(32).toString("hex");
 
-  await db.insert(passwordResetTokens).values({
-    userId: user.id,
-    token,
-    expiresAt,
-  });
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + 1);
 
-  // Aqui você envia o token por e-mail ou WhatsApp
-  res.json({
-    message: "Token criado. Envie isso ao usuário.",
-    token,
-  });
+    await db.insert(passwordResetTokens).values({
+      userId: user.id,
+      token,
+      expiresAt
+    });
+
+    return res.json({
+      message: "Token de recuperação gerado",
+      token
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Erro ao recuperar senha" });
+  }
 });
 
-/* ----------------------- USAR TOKEN PARA NOVA SENHA ----------------------- */
 router.post("/reset-password", async (req, res) => {
-  const { token, newPassword } = req.body;
+  try {
+    const { token, newPassword } = req.body;
 
-  const [entry] = await db
-    .select()
-    .from(passwordResetTokens)
-    .where(eq(passwordResetTokens.token, token));
+    const tokens = await db
+      .select()
+      .from(passwordResetTokens)
+      .where(eq(passwordResetTokens.token, token));
 
-  if (!entry)
-    return res.status(400).json({ error: "Token inválido" });
+    if (tokens.length === 0) {
+      return res.status(400).json({ error: "Token inválido" });
+    }
 
-  if (new Date(entry.expiresAt) < new Date())
-    return res.status(400).json({ error: "Token expirado" });
+    const resetToken = tokens[0];
 
-  const hash = await bcrypt.hash(newPassword, 10);
+    if (new Date() > resetToken.expiresAt) {
+      return res.status(400).json({ error: "Token expirado" });
+    }
 
-  await db
-    .update(usersCustom)
-    .set({ passwordHash: hash })
-    .where(eq(usersCustom.id, entry.userId));
+    const passwordHash = await bcrypt.hash(newPassword, 10);
 
-  res.json({ message: "Senha alterada com sucesso!" });
+    await db
+      .update(usersCustom)
+      .set({ passwordHash })
+      .where(eq(usersCustom.id, resetToken.userId));
+
+    await db
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.id, resetToken.id));
+
+    return res.json({ message: "Senha alterada com sucesso" });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Erro ao redefinir senha" });
+  }
 });
 
 export default router;
