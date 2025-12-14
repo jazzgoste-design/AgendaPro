@@ -2,11 +2,14 @@ import { randomBytes, pbkdf2Sync } from "crypto";
 import type { Express, RequestHandler } from "express";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
+import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { createClient } from "@supabase/supabase-js";
+
+const JWT_SECRET = process.env.JWT_SECRET || "dev-jwt-secret-key";
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
@@ -131,14 +134,16 @@ export async function setupLocalAuth(app: Express) {
       // Set up session
       (req.session as any).userId = user.id;
 
+      // Generate JWT token
+      const token = jwt.sign(
+        { userId: user.id, email: user.email },
+        JWT_SECRET,
+        { expiresIn: "7d" }
+      );
+
       res.json({ 
-        message: "Login realizado com sucesso!",
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-        }
+        message: "Login realizado com sucesso",
+        token
       });
     } catch (error) {
       console.error("Login error:", error);
