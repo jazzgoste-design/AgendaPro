@@ -1,8 +1,10 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
+const JWT_SECRET = process.env.JWT_SECRET || "dev-jwt-secret-key";
+
 interface JwtPayload {
-  userId: number;
+  userId: string;
   email: string;
 }
 
@@ -26,7 +28,7 @@ export function authMiddleware(
   try {
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET as string
+      JWT_SECRET
     ) as JwtPayload;
 
     // anexamos o usuário à requisição

@@ -8,6 +8,7 @@ import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { createClient } from "@supabase/supabase-js";
+import { authMiddleware } from "./middlewares/authMiddleware";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-jwt-secret-key";
 
@@ -185,6 +186,15 @@ export async function setupLocalAuth(app: Express) {
       console.error("Get user error:", error);
       res.status(500).json({ message: "Erro ao buscar usuário" });
     }
+  });
+
+  app.get("/api/auth/me", authMiddleware, async (req, res) => {
+    const user = (req as any).user;
+
+    return res.json({
+      message: "Você está autenticado",
+      user
+    });
   });
 
   app.post("/api/auth/forgot-password", async (req, res) => {
