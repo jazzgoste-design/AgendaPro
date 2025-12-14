@@ -94,7 +94,7 @@ export async function setupLocalAuth(app: Express) {
       (req.session as any).userId = newUser.id;
 
       res.json({ 
-        message: "Cadastro realizado com sucesso!",
+        message: "Usuário criado com sucesso",
         user: {
           id: newUser.id,
           email: newUser.email,
