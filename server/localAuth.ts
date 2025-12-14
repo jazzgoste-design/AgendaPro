@@ -187,6 +187,29 @@ export async function setupLocalAuth(app: Express) {
     }
   });
 
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ message: "Email é obrigatório" });
+      }
+
+      // Check if user exists (but don't reveal if they don't for security)
+      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      
+      if (user) {
+        // In production, send email with reset link here
+        console.log(`Password reset requested for: ${email}`);
+      }
+
+      res.json({ message: "Se este email existir em nossa base, você receberá instruções para redefinir sua senha." });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Erro ao processar solicitação" });
+    }
+  });
+
   app.post("/api/auth/reset-password", async (req, res) => {
     try {
       const { email } = req.body;
