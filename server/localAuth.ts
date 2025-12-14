@@ -221,32 +221,37 @@ export async function setupLocalAuth(app: Express) {
 
   app.post("/api/auth/reset-password", async (req, res) => {
     try {
-      const { email } = req.body;
+      const { token, newPassword } = req.body;
 
-      if (!email) {
-        return res.status(400).json({ message: "Email é obrigatório" });
+      if (!token || !newPassword) {
+        return res.status(400).json({ message: "Token e nova senha são obrigatórios" });
       }
 
-      const supabase = getSupabaseClient();
-      if (!supabase) {
-        return res.status(500).json({ message: "Serviço de recuperação de senha não configurado" });
+      // Verify token
+      let decoded: any;
+      try {
+        decoded = jwt.verify(token, JWT_SECRET);
+      } catch (err) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
       }
 
-      const redirectUrl = `${req.protocol}://${req.get('host')}/reset-password`;
-      
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: redirectUrl,
-      });
-
-      if (error) {
-        console.error("Supabase reset password error:", error);
-        return res.status(400).json({ message: error.message });
+      if (decoded.type !== "password_reset") {
+        return res.status(401).json({ message: "Token inválido" });
       }
 
-      res.json({ message: "Se este email existir em nossa base, você receberá instruções para redefinir sua senha." });
+      // Update password
+      const salt = generateSalt();
+      const passwordHash = hashPassword(newPassword, salt);
+      const fullHash = `${salt}:${passwordHash}`;
+
+      await db.update(users)
+        .set({ passwordHash: fullHash })
+        .where(eq(users.id, decoded.userId));
+
+      res.json({ message: "Senha alterada com sucesso" });
     } catch (error) {
       console.error("Reset password error:", error);
-      res.status(500).json({ message: "Erro ao enviar email de recuperação" });
+      res.status(500).json({ message: "Erro ao redefinir senha" });
     }
   });
 
