@@ -64,6 +64,7 @@ export interface IStorage {
   updateClientStats(userId: string, phone: string, amount: number): Promise<void>;
   
   getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
+  getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string }>>;
 }
 
 export interface DetailedMetrics {
@@ -432,6 +433,67 @@ export class DatabaseStorage implements IStorage {
       weeklyAppointments,
       revenueByMonth,
     };
+  }
+
+  async getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string }>> {
+    const targetDate = new Date(date + 'T00:00:00');
+    const dayOfWeek = targetDate.getDay();
+
+    const [availabilityRecords, breakRecords, blockedRecords, bookedAppointments] = await Promise.all([
+      db.select().from(availability).where(and(eq(availability.userId, userId), eq(availability.dayOfWeek, dayOfWeek))),
+      db.select().from(breaks).where(eq(breaks.userId, userId)),
+      db.select().from(blockedDates).where(and(eq(blockedDates.userId, userId), eq(blockedDates.date, date))),
+      db.select().from(appointments).where(
+        and(
+          eq(appointments.userId, userId),
+          eq(appointments.date, date),
+          sql`${appointments.status} != 'cancelled'`
+        )
+      )
+    ]);
+
+    const availabilityRecord = availabilityRecords[0];
+    const isBlocked = blockedRecords.length > 0;
+
+    if (isBlocked || !availabilityRecord || !availabilityRecord.isActive) {
+      return [];
+    }
+
+    const slots: Array<{ time: string; status: string }> = [];
+    const slotDuration = 30;
+
+    const [startH, startM] = availabilityRecord.startTime.split(':').map(Number);
+    const [endH, endM] = availabilityRecord.endTime.split(':').map(Number);
+    const startMinutes = startH * 60 + startM;
+    const endMinutes = endH * 60 + endM;
+
+    for (let mins = startMinutes; mins < endMinutes; mins += slotDuration) {
+      const h = Math.floor(mins / 60).toString().padStart(2, '0');
+      const m = (mins % 60).toString().padStart(2, '0');
+      const timeStr = `${h}:${m}`;
+
+      let status = 'Livre';
+
+      const isBooked = bookedAppointments.some(apt => apt.time === timeStr);
+      if (isBooked) {
+        status = 'Ocupado';
+      }
+
+      const isBreak = breakRecords.some(brk => {
+        const [bStartH, bStartM] = brk.startTime.split(':').map(Number);
+        const [bEndH, bEndM] = brk.endTime.split(':').map(Number);
+        const bStart = bStartH * 60 + bStartM;
+        const bEnd = bEndH * 60 + bEndM;
+        return mins >= bStart && mins < bEnd;
+      });
+      if (isBreak) {
+        status = 'Intervalo';
+      }
+
+      slots.push({ time: timeStr, status });
+    }
+
+    return slots;
   }
 }
 
