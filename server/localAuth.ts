@@ -9,7 +9,7 @@ import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { createClient } from "@supabase/supabase-js";
 import { authMiddleware } from "./middlewares/authMiddleware";
-import { sendPasswordResetEmail } from "./email";
+import { sendPasswordResetEmail, sendEmailVerification } from "./email";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-jwt-secret-key";
 
@@ -87,19 +87,29 @@ export async function setupLocalAuth(app: Express) {
       const passwordHash = hashPassword(password, salt);
       const fullHash = `${salt}:${passwordHash}`;
 
-      // Create user
+      // Create user (not verified yet)
       const [newUser] = await db.insert(users).values({
         email,
         passwordHash: fullHash,
+        emailVerified: false,
         firstName: firstName || null,
         lastName: lastName || null,
       }).returning();
 
-      // Set up session
-      (req.session as any).userId = newUser.id;
+      // Generate verification token
+      const verificationToken = jwt.sign(
+        { userId: newUser.id, email: newUser.email, type: "email_verification" },
+        JWT_SECRET,
+        { expiresIn: "24h" }
+      );
+
+      // Send verification email
+      const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
+      await sendEmailVerification(email, verifyLink);
 
       res.json({ 
-        message: "Usuário criado com sucesso",
+        message: "Conta criada! Verifique seu email para ativar.",
+        requiresVerification: true,
         user: {
           id: newUser.id,
           email: newUser.email,
@@ -125,6 +135,11 @@ export async function setupLocalAuth(app: Express) {
       const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
       if (!user || !user.passwordHash) {
         return res.status(401).json({ message: "Email ou senha inválidos" });
+      }
+
+      // Check if email is verified
+      if (!user.emailVerified) {
+        return res.status(403).json({ message: "Por favor, confirme seu email antes de fazer login" });
       }
 
       // Verify password
@@ -196,6 +211,73 @@ export async function setupLocalAuth(app: Express) {
       message: "Você está autenticado",
       user
     });
+  });
+
+  app.post("/api/auth/verify-email", async (req, res) => {
+    try {
+      const { token } = req.body;
+
+      if (!token) {
+        return res.status(400).json({ message: "Token é obrigatório" });
+      }
+
+      // Verify token
+      let decoded: any;
+      try {
+        decoded = jwt.verify(token, JWT_SECRET);
+      } catch (err) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      if (decoded.type !== "email_verification") {
+        return res.status(401).json({ message: "Token inválido" });
+      }
+
+      // Update user as verified
+      await db.update(users)
+        .set({ emailVerified: true })
+        .where(eq(users.id, decoded.userId));
+
+      res.json({ message: "Email verificado com sucesso! Agora você pode fazer login." });
+    } catch (error) {
+      console.error("Verify email error:", error);
+      res.status(500).json({ message: "Erro ao verificar email" });
+    }
+  });
+
+  app.post("/api/auth/resend-verification", async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ message: "Email é obrigatório" });
+      }
+
+      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      
+      if (!user) {
+        return res.json({ message: "Se o email existir, você receberá um novo link de verificação" });
+      }
+
+      if (user.emailVerified) {
+        return res.status(400).json({ message: "Este email já foi verificado" });
+      }
+
+      // Generate new verification token
+      const verificationToken = jwt.sign(
+        { userId: user.id, email: user.email, type: "email_verification" },
+        JWT_SECRET,
+        { expiresIn: "24h" }
+      );
+
+      const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
+      await sendEmailVerification(email, verifyLink);
+
+      res.json({ message: "Email de verificação reenviado com sucesso" });
+    } catch (error) {
+      console.error("Resend verification error:", error);
+      res.status(500).json({ message: "Erro ao reenviar verificação" });
+    }
   });
 
   app.post("/api/auth/forgot-password", async (req, res) => {
