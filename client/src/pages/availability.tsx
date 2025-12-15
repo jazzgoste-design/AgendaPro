@@ -188,8 +188,10 @@ export default function Availability() {
     if (lastSlot) {
         const [hours, mins] = lastSlot.time.split(':').map(Number);
         const d = new Date();
-        d.setHours(hours, mins + 30);
-        defaultTime = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        d.setHours(hours, mins + 30, 0, 0);
+        const h = d.getHours().toString().padStart(2, '0');
+        const m = d.getMinutes().toString().padStart(2, '0');
+        defaultTime = `${h}:${m}`;
     }
     setSlotForm({ time: defaultTime, status: "Livre" });
     setIsDialogOpen(true);
