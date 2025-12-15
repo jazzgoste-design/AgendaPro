@@ -345,9 +345,11 @@ export async function setupLocalAuth(app: Express) {
       }
 
       const supabase = getSupabaseClient();
+      console.log("Supabase client available:", !!supabase, "URL:", !!supabaseUrl, "Key:", !!supabaseAnonKey);
       
       if (supabase) {
         const redirectUrl = `${process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`}/reset-password`;
+        console.log("Using Supabase for password reset, redirect:", redirectUrl);
         
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: redirectUrl,
@@ -362,30 +364,8 @@ export async function setupLocalAuth(app: Express) {
           message: "Email de recuperação enviado com sucesso"
         });
       } else {
-        const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-        
-        if (!user) {
-          return res.json({ message: "Se o email existir, você receberá um link de recuperação" });
-        }
-
-        const resetToken = jwt.sign(
-          { userId: user.id, email: user.email, type: "password_reset" },
-          JWT_SECRET,
-          { expiresIn: "1h" }
-        );
-
-        const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
-
-        try {
-          await sendPasswordResetEmail(email, resetLink);
-        } catch (emailError) {
-          console.error("Email send error:", emailError);
-          return res.status(500).json({ message: "Erro ao enviar email. Tente novamente." });
-        }
-
-        res.json({ 
-          message: "Email de recuperação enviado com sucesso"
-        });
+        console.log("Supabase not available, cannot send password reset email");
+        res.status(500).json({ message: "Serviço de email não configurado. Entre em contato com o suporte." });
       }
     } catch (error) {
       console.error("Forgot password error:", error);
