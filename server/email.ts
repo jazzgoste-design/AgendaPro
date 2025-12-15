@@ -1,27 +1,59 @@
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false,
+  service: "gmail",
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
 });
 
-export function sendPasswordResetEmail(email: string, token: string) {
-  const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-    ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-    : "http://localhost:5000";
-  const resetUrl = `${baseUrl}/auth/reset-password?token=${token}`;
+export async function sendPasswordResetEmail(
+  to: string,
+  resetLink: string
+) {
+  const html = `
+    <div style="font-family: Arial, sans-serif; background:#f4f6f8; padding:30px;">
+      <div style="max-width:520px; margin:auto; background:#ffffff; padding:30px; border-radius:8px;">
+        <h2 style="color:#111827;">Redefinição de senha</h2>
 
-  const mailOptions = {
-    from: process.env.EMAIL_USER,
-    to: email,
-    subject: "Recuperação de Senha",
-    text: `Clique no link para recuperar sua senha: ${resetUrl}`,
-  };
+        <p style="color:#374151; font-size:14px;">
+          Recebemos uma solicitação para redefinir a senha da sua conta.
+        </p>
 
-  return transporter.sendMail(mailOptions);
+        <p style="color:#374151; font-size:14px;">
+          Clique no botão abaixo para criar uma nova senha:
+        </p>
+
+        <a href="${resetLink}"
+           style="
+             display:inline-block;
+             margin-top:20px;
+             background:#2563eb;
+             color:#ffffff;
+             text-decoration:none;
+             padding:12px 20px;
+             border-radius:6px;
+             font-weight:600;
+           ">
+          Redefinir senha
+        </a>
+
+        <p style="margin-top:30px; font-size:12px; color:#6b7280;">
+          Se você não solicitou a redefinição de senha, pode ignorar este email.
+        </p>
+
+        <p style="font-size:12px; color:#6b7280;">
+          Este link expira em 1 hora.
+        </p>
+      </div>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from: `"Suporte" <${process.env.EMAIL_USER}>`,
+    to,
+    subject: "Redefinição de senha",
+    html,
+  });
 }
