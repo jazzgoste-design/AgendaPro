@@ -46,4 +46,4 @@ integrations = ["javascript_database:1.0.0"]
 [userenv]
 
 [userenv.shared]
-FRONTEND_URL = "http://localhost:3000"
+FRONTEND_URL = "https://427a545f-9911-4cdf-ab46-15c3c31aa1db-00-1thn1eaxppwkl.kirk.replit.dev"

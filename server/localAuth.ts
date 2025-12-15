@@ -221,10 +221,7 @@ export async function setupLocalAuth(app: Express) {
       );
 
       // Build reset link
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : "http://localhost:5000";
-      const resetLink = `${baseUrl}/auth/reset-password?token=${resetToken}`;
+      const resetLink = `${process.env.FRONTEND_URL}/reset-password.html?token=${resetToken}`;
 
       // Send password reset email
       await sendPasswordResetEmail(email, resetLink);
