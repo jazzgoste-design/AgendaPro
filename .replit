@@ -46,3 +46,4 @@ integrations = ["javascript_database:1.0.0"]
 [userenv]
 
 [userenv.shared]
+FRONTEND_URL = "http://localhost:3000"
