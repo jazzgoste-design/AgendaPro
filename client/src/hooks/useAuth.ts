@@ -65,8 +65,17 @@ export function useAuth() {
 
   const resetPasswordMutation = useMutation({
     mutationFn: async (email: string) => {
-      const res = await apiRequest("POST", "/api/auth/reset-password", { email });
-      return res.json();
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Erro ao enviar email de recuperação");
+      }
+      return data;
     },
   });
 

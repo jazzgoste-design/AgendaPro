@@ -221,7 +221,7 @@ export async function setupLocalAuth(app: Express) {
       );
 
       // Build reset link
-      const resetLink = `${process.env.FRONTEND_URL}/reset-password.html?token=${resetToken}`;
+      const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
 
       // Send password reset email
       await sendPasswordResetEmail(email, resetLink);
