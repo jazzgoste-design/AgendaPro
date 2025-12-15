@@ -1,13 +1,13 @@
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Clock, Plus, Trash2, Ban, CalendarOff, Pencil } from "lucide-react";
+import { Clock, Plus, Trash2, Ban, CalendarOff, Pencil, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -26,29 +26,139 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const dayNames = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+
 export default function Availability() {
   const { toast } = useToast();
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   
   // Weekly Schedule State
   const [schedule, setSchedule] = useState([
-    { day: "Segunda-feira", active: true, start: "09:00", end: "18:00" },
-    { day: "Terça-feira", active: true, start: "09:00", end: "18:00" },
-    { day: "Quarta-feira", active: true, start: "09:00", end: "18:00" },
-    { day: "Quinta-feira", active: true, start: "09:00", end: "18:00" },
-    { day: "Sexta-feira", active: true, start: "09:00", end: "18:00" },
-    { day: "Sábado", active: true, start: "09:00", end: "14:00" },
-    { day: "Domingo", active: false, start: "09:00", end: "12:00" },
+    { id: null as string | null, dayOfWeek: 1, day: "Segunda-feira", active: true, start: "09:00", end: "18:00" },
+    { id: null as string | null, dayOfWeek: 2, day: "Terça-feira", active: true, start: "09:00", end: "18:00" },
+    { id: null as string | null, dayOfWeek: 3, day: "Quarta-feira", active: true, start: "09:00", end: "18:00" },
+    { id: null as string | null, dayOfWeek: 4, day: "Quinta-feira", active: true, start: "09:00", end: "18:00" },
+    { id: null as string | null, dayOfWeek: 5, day: "Sexta-feira", active: true, start: "09:00", end: "18:00" },
+    { id: null as string | null, dayOfWeek: 6, day: "Sábado", active: true, start: "09:00", end: "14:00" },
+    { id: null as string | null, dayOfWeek: 0, day: "Domingo", active: false, start: "09:00", end: "12:00" },
   ]);
 
   // Breaks State
-  const [breaks, setBreaks] = useState([
-    { id: 1, name: "Almoço", start: "12:00", end: "13:00" }
-  ]);
+  const [breaks, setBreaks] = useState<Array<{ id: string; name: string; start: string; end: string }>>([]);
   const [newBreak, setNewBreak] = useState({ name: "", start: "", end: "" });
 
-  // Blocked Dates State
+  // Blocked Dates State  
   const [blockedDates, setBlockedDates] = useState<Date[]>([]);
+  const [blockedDateIds, setBlockedDateIds] = useState<Record<string, string>>({});
+
+  // Load data from API
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    setIsLoading(true);
+    try {
+      const [availRes, breaksRes, blockedRes] = await Promise.all([
+        fetch('/api/availability', { credentials: 'include' }),
+        fetch('/api/breaks', { credentials: 'include' }),
+        fetch('/api/blocked-dates', { credentials: 'include' })
+      ]);
+
+      if (availRes.ok) {
+        const availData = await availRes.json();
+        if (availData.length > 0) {
+          const newSchedule = schedule.map(s => {
+            const found = availData.find((a: any) => a.dayOfWeek === s.dayOfWeek);
+            if (found) {
+              return {
+                ...s,
+                id: found.id,
+                active: found.isActive,
+                start: found.startTime,
+                end: found.endTime
+              };
+            }
+            return s;
+          });
+          setSchedule(newSchedule);
+        }
+      }
+
+      if (breaksRes.ok) {
+        const breaksData = await breaksRes.json();
+        setBreaks(breaksData.map((b: any) => ({
+          id: b.id,
+          name: b.name,
+          start: b.startTime,
+          end: b.endTime
+        })));
+      }
+
+      if (blockedRes.ok) {
+        const blockedData = await blockedRes.json();
+        const dates: Date[] = [];
+        const ids: Record<string, string> = {};
+        blockedData.forEach((b: any) => {
+          const d = new Date(b.date);
+          dates.push(d);
+          ids[d.toDateString()] = b.id;
+        });
+        setBlockedDates(dates);
+        setBlockedDateIds(ids);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar dados:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const saveSchedule = async () => {
+    setIsSavingSchedule(true);
+    try {
+      for (const day of schedule) {
+        if (day.id) {
+          await fetch(`/api/availability/${day.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              dayOfWeek: day.dayOfWeek,
+              startTime: day.start,
+              endTime: day.end,
+              isActive: day.active
+            })
+          });
+        } else {
+          const res = await fetch('/api/availability', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              dayOfWeek: day.dayOfWeek,
+              startTime: day.start,
+              endTime: day.end,
+              isActive: day.active
+            })
+          });
+          if (res.ok) {
+            const newAvail = await res.json();
+            setSchedule(prev => prev.map(s => 
+              s.dayOfWeek === day.dayOfWeek ? { ...s, id: newAvail.id } : s
+            ));
+          }
+        }
+      }
+      toast({ title: "Sucesso", description: "Horários salvos com sucesso!" });
+    } catch (error) {
+      toast({ title: "Erro", description: "Falha ao salvar horários.", variant: "destructive" });
+    } finally {
+      setIsSavingSchedule(false);
+    }
+  };
 
   // Daily Slots State
   const [dailySlots, setDailySlots] = useState([
@@ -123,31 +233,92 @@ export default function Availability() {
     setSchedule(newSchedule);
   };
 
-  const addBreak = () => {
+  const addBreak = async () => {
     if (!newBreak.name || !newBreak.start || !newBreak.end) {
       toast({ title: "Erro", description: "Preencha todos os campos da pausa.", variant: "destructive" });
       return;
     }
-    setBreaks([...breaks, { id: Math.random(), ...newBreak }]);
-    setNewBreak({ name: "", start: "", end: "" });
-    toast({ title: "Pausa adicionada", description: "Horário de pausa configurado com sucesso." });
+    try {
+      const res = await fetch('/api/breaks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: newBreak.name,
+          startTime: newBreak.start,
+          endTime: newBreak.end
+        })
+      });
+      if (res.ok) {
+        const newBreakData = await res.json();
+        setBreaks([...breaks, { 
+          id: newBreakData.id, 
+          name: newBreakData.name,
+          start: newBreakData.startTime,
+          end: newBreakData.endTime
+        }]);
+        setNewBreak({ name: "", start: "", end: "" });
+        toast({ title: "Pausa adicionada", description: "Horário de pausa configurado com sucesso." });
+      }
+    } catch (error) {
+      toast({ title: "Erro", description: "Falha ao adicionar pausa.", variant: "destructive" });
+    }
   };
 
-  const removeBreak = (id: number) => {
-    setBreaks(breaks.filter(b => b.id !== id));
+  const removeBreak = async (id: string) => {
+    try {
+      await fetch(`/api/breaks/${id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      setBreaks(breaks.filter(b => b.id !== id));
+      toast({ title: "Pausa removida", description: "A pausa foi excluída." });
+    } catch (error) {
+      toast({ title: "Erro", description: "Falha ao remover pausa.", variant: "destructive" });
+    }
   };
 
-  const toggleBlockDate = () => {
+  const toggleBlockDate = async () => {
     if (!date) return;
     
     const isBlocked = blockedDates.some(d => d.toDateString() === date.toDateString());
     
     if (isBlocked) {
-      setBlockedDates(blockedDates.filter(d => d.toDateString() !== date.toDateString()));
-      toast({ title: "Data desbloqueada", description: `${date.toLocaleDateString()} está disponível novamente.` });
+      const blockId = blockedDateIds[date.toDateString()];
+      if (blockId) {
+        try {
+          await fetch(`/api/blocked-dates/${blockId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+          });
+          setBlockedDates(blockedDates.filter(d => d.toDateString() !== date.toDateString()));
+          const newIds = { ...blockedDateIds };
+          delete newIds[date.toDateString()];
+          setBlockedDateIds(newIds);
+          toast({ title: "Data desbloqueada", description: `${date.toLocaleDateString()} está disponível novamente.` });
+        } catch (error) {
+          toast({ title: "Erro", description: "Falha ao desbloquear data.", variant: "destructive" });
+        }
+      }
     } else {
-      setBlockedDates([...blockedDates, date]);
-      toast({ title: "Data bloqueada", description: `Nenhum agendamento será permitido em ${date.toLocaleDateString()}.` });
+      try {
+        const res = await fetch('/api/blocked-dates', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            date: date.toISOString().split('T')[0]
+          })
+        });
+        if (res.ok) {
+          const newBlock = await res.json();
+          setBlockedDates([...blockedDates, date]);
+          setBlockedDateIds({ ...blockedDateIds, [date.toDateString()]: newBlock.id });
+          toast({ title: "Data bloqueada", description: `Nenhum agendamento será permitido em ${date.toLocaleDateString()}.` });
+        }
+      } catch (error) {
+        toast({ title: "Erro", description: "Falha ao bloquear data.", variant: "destructive" });
+      }
     }
   };
 
@@ -298,7 +469,17 @@ export default function Availability() {
                   </div>
                 ))}
                 <div className="flex justify-end">
-                   <Button className="bg-primary text-black font-bold hover:bg-primary/90">Salvar Alterações</Button>
+                   <Button 
+                     onClick={saveSchedule} 
+                     disabled={isSavingSchedule}
+                     className="bg-primary text-black font-bold hover:bg-primary/90"
+                   >
+                     {isSavingSchedule ? (
+                       <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</>
+                     ) : (
+                       "Salvar Alterações"
+                     )}
+                   </Button>
                 </div>
               </CardContent>
             </Card>
