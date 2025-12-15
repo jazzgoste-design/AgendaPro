@@ -658,6 +658,63 @@ export class SupabaseStorage implements IStorage {
       revenueByMonth,
     };
   }
+
+  async getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string }>> {
+    const targetDate = new Date(date + 'T00:00:00');
+    const dayOfWeek = targetDate.getDay();
+
+    const [availabilityRes, breaksRes, blockedRes, appointmentsRes] = await Promise.all([
+      supabase.from('availability').select('*').eq('user_id', userId).eq('day_of_week', dayOfWeek),
+      supabase.from('breaks').select('*').eq('user_id', userId),
+      supabase.from('blocked_dates').select('*').eq('user_id', userId).eq('date', date),
+      supabase.from('appointments').select('*').eq('user_id', userId).eq('date', date).neq('status', 'cancelled')
+    ]);
+
+    const availability = availabilityRes.data?.[0];
+    const breaks = breaksRes.data || [];
+    const isBlocked = (blockedRes.data?.length || 0) > 0;
+    const bookedAppointments = appointmentsRes.data || [];
+
+    if (isBlocked || !availability || !availability.is_active) {
+      return [];
+    }
+
+    const slots: Array<{ time: string; status: string }> = [];
+    const slotDuration = 30;
+
+    const [startH, startM] = availability.start_time.split(':').map(Number);
+    const [endH, endM] = availability.end_time.split(':').map(Number);
+    const startMinutes = startH * 60 + startM;
+    const endMinutes = endH * 60 + endM;
+
+    for (let mins = startMinutes; mins < endMinutes; mins += slotDuration) {
+      const h = Math.floor(mins / 60).toString().padStart(2, '0');
+      const m = (mins % 60).toString().padStart(2, '0');
+      const timeStr = `${h}:${m}`;
+
+      let status = 'Livre';
+
+      const isBooked = bookedAppointments.some((apt: any) => apt.time === timeStr);
+      if (isBooked) {
+        status = 'Ocupado';
+      }
+
+      const isBreak = breaks.some((brk: any) => {
+        const [bStartH, bStartM] = brk.start_time.split(':').map(Number);
+        const [bEndH, bEndM] = brk.end_time.split(':').map(Number);
+        const bStart = bStartH * 60 + bStartM;
+        const bEnd = bEndH * 60 + bEndM;
+        return mins >= bStart && mins < bEnd;
+      });
+      if (isBreak) {
+        status = 'Intervalo';
+      }
+
+      slots.push({ time: timeStr, status });
+    }
+
+    return slots;
+  }
 }
 
 export const supabaseStorage = new SupabaseStorage();

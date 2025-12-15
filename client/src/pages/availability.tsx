@@ -160,73 +160,30 @@ export default function Availability() {
     }
   };
 
-  // Daily Slots State
-  const [dailySlots, setDailySlots] = useState([
-    { time: '09:00', status: 'Livre' },
-    { time: '09:30', status: 'Livre' },
-    { time: '10:00', status: 'Ocupado' },
-    { time: '10:30', status: 'Livre' },
-    { time: '11:00', status: 'Livre' },
-    { time: '11:30', status: 'Ocupado' },
-    { time: '12:00', status: 'Intervalo' },
-    { time: '13:00', status: 'Livre' },
-    { time: '13:30', status: 'Livre' },
-    { time: '14:00', status: 'Livre' },
-    { time: '14:30', status: 'Livre' },
-    { time: '15:00', status: 'Livre' },
-  ]);
+  // Daily Slots State - fetched from API
+  const [dailySlots, setDailySlots] = useState<Array<{ time: string; status: string }>>([]);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
-  const [slotForm, setSlotForm] = useState({ time: "", status: "Livre" });
+  // Fetch daily slots when date changes
+  useEffect(() => {
+    loadDailySlots();
+  }, [selectedDate]);
 
-  const openAddDialog = () => {
-    setEditingSlotIndex(null);
-    // Default time suggestion
-    const lastSlot = dailySlots[dailySlots.length - 1];
-    let defaultTime = "09:00";
-    if (lastSlot) {
-        const [hours, mins] = lastSlot.time.split(':').map(Number);
-        const d = new Date();
-        d.setHours(hours, mins + 30, 0, 0);
-        const h = d.getHours().toString().padStart(2, '0');
-        const m = d.getMinutes().toString().padStart(2, '0');
-        defaultTime = `${h}:${m}`;
+  const loadDailySlots = async () => {
+    setIsLoadingSlots(true);
+    try {
+      const dateStr = selectedDate.toISOString().split('T')[0];
+      const res = await fetch(`/api/availability/daily?date=${dateStr}`, { credentials: 'include' });
+      if (res.ok) {
+        const slots = await res.json();
+        setDailySlots(slots);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar horários:', error);
+    } finally {
+      setIsLoadingSlots(false);
     }
-    setSlotForm({ time: defaultTime, status: "Livre" });
-    setIsDialogOpen(true);
-  };
-
-  const openEditDialog = (index: number, slot: { time: string, status: string }) => {
-    setEditingSlotIndex(index);
-    setSlotForm(slot);
-    setIsDialogOpen(true);
-  };
-
-  const handleSaveSlot = () => {
-    if (!slotForm.time) {
-        toast({ title: "Erro", description: "Informe o horário.", variant: "destructive" });
-        return;
-    }
-
-    if (editingSlotIndex !== null) {
-        // Edit existing
-        const newSlots = [...dailySlots];
-        newSlots[editingSlotIndex] = slotForm;
-        setDailySlots(newSlots);
-        toast({ title: "Horário atualizado", description: "As alterações foram salvas." });
-    } else {
-        // Add new
-        setDailySlots([...dailySlots, slotForm].sort((a, b) => a.time.localeCompare(b.time)));
-        toast({ title: "Horário adicionado", description: "Novo horário adicionado à agenda." });
-    }
-    setIsDialogOpen(false);
-  };
-
-  const removeSlot = (index: number) => {
-    const newSlots = dailySlots.filter((_, i) => i !== index);
-    setDailySlots(newSlots);
-    toast({ title: "Horário removido", description: "O horário foi excluído da lista." });
   };
 
   const handleScheduleChange = (index: number, field: string, value: any) => {
@@ -340,87 +297,62 @@ export default function Availability() {
             <TabsTrigger value="blocks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Bloqueios</TabsTrigger>
           </TabsList>
 
-          {/* Tab: Daily View (New Requirement) */}
+          {/* Tab: Daily View */}
           <TabsContent value="daily" className="space-y-4">
             <Card className="bg-card border-border">
-              <CardHeader className="flex flex-row items-center justify-between">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <CardTitle>Horários Disponíveis Hoje</CardTitle>
-                    <CardDescription>Visualização em tempo real da sua agenda diária.</CardDescription>
+                    <CardTitle>Horários Disponíveis</CardTitle>
+                    <CardDescription>Visualização da sua agenda baseada no horário semanal configurado.</CardDescription>
                 </div>
-                <Button onClick={openAddDialog} className="bg-primary text-black font-bold hover:bg-primary/90 gap-2">
-                    <Plus className="w-4 h-4" /> Adicionar Horário Livre
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Input 
+                    type="date" 
+                    value={selectedDate.toISOString().split('T')[0]}
+                    onChange={(e) => setSelectedDate(new Date(e.target.value + 'T00:00:00'))}
+                    className="bg-secondary border-border w-44"
+                  />
+                  <Button variant="outline" onClick={loadDailySlots} disabled={isLoadingSlots}>
+                    {isLoadingSlots ? <Loader2 className="w-4 h-4 animate-spin" /> : "Atualizar"}
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
-                 <div className="space-y-2">
-                    {dailySlots.map((slot, idx) => (
-                      <div 
-                        key={idx} 
-                        className={`flex items-center justify-between p-3 rounded-lg border border-border ${
-                          slot.status === 'Ocupado' ? 'opacity-50 bg-secondary/20' : 
-                          slot.status === 'Intervalo' ? 'bg-secondary/50 border-dashed' : 
-                          'bg-secondary/10 hover:bg-secondary/30'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                           <span className="font-bold text-lg font-mono">{slot.time}</span>
-                           <span className={`text-sm px-2 py-1 rounded-full ${
-                              slot.status === 'Livre' ? 'bg-green-500/20 text-green-500' :
-                              slot.status === 'Ocupado' ? 'bg-red-500/20 text-red-500' :
-                              'bg-yellow-500/20 text-yellow-500'
-                           }`}>
-                             {slot.status}
-                           </span>
+                 {isLoadingSlots ? (
+                   <div className="flex justify-center py-8">
+                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                   </div>
+                 ) : dailySlots.length === 0 ? (
+                   <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
+                     <CalendarOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                     <p>Nenhum horário disponível para esta data.</p>
+                     <p className="text-sm mt-1">Configure o horário semanal na aba "Horário Semanal".</p>
+                   </div>
+                 ) : (
+                   <div className="space-y-2">
+                      {dailySlots.map((slot, idx) => (
+                        <div 
+                          key={idx} 
+                          className={`flex items-center justify-between p-3 rounded-lg border border-border ${
+                            slot.status === 'Ocupado' ? 'opacity-50 bg-secondary/20' : 
+                            slot.status === 'Intervalo' ? 'bg-secondary/50 border-dashed' : 
+                            'bg-secondary/10'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                             <span className="font-bold text-lg font-mono">{slot.time}</span>
+                             <span className={`text-sm px-2 py-1 rounded-full ${
+                                slot.status === 'Livre' ? 'bg-green-500/20 text-green-500' :
+                                slot.status === 'Ocupado' ? 'bg-red-500/20 text-red-500' :
+                                'bg-yellow-500/20 text-yellow-500'
+                             }`}>
+                               {slot.status}
+                             </span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                           <Button variant="ghost" size="icon" onClick={() => openEditDialog(idx, slot)} className="hover:bg-secondary hover:text-primary">
-                              <Pencil className="w-4 h-4" />
-                           </Button>
-                           <Button variant="ghost" size="icon" onClick={() => removeSlot(idx)} className="hover:bg-destructive/20 hover:text-destructive text-muted-foreground">
-                              <Trash2 className="w-4 h-4" />
-                           </Button>
-                        </div>
-                      </div>
-                    ))}
-                 </div>
-                 
-                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                    <DialogContent className="bg-card border-border text-foreground">
-                        <DialogHeader>
-                            <DialogTitle>{editingSlotIndex !== null ? 'Editar Horário' : 'Adicionar Novo Horário'}</DialogTitle>
-                            <DialogDescription>Defina o horário e o status da disponibilidade.</DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                                <Label>Horário</Label>
-                                <Input 
-                                    type="time" 
-                                    value={slotForm.time} 
-                                    onChange={(e) => setSlotForm({...slotForm, time: e.target.value})}
-                                    className="bg-secondary border-border"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Status</Label>
-                                <Select value={slotForm.status} onValueChange={(val) => setSlotForm({...slotForm, status: val})}>
-                                    <SelectTrigger className="bg-secondary border-border">
-                                        <SelectValue placeholder="Selecione o status" />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-popover border-border text-foreground">
-                                        <SelectItem value="Livre">Livre</SelectItem>
-                                        <SelectItem value="Ocupado">Ocupado</SelectItem>
-                                        <SelectItem value="Intervalo">Intervalo</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
-                            <Button onClick={handleSaveSlot} className="bg-primary text-black font-bold">Salvar</Button>
-                        </DialogFooter>
-                    </DialogContent>
-                 </Dialog>
+                      ))}
+                   </div>
+                 )}
               </CardContent>
             </Card>
           </TabsContent>

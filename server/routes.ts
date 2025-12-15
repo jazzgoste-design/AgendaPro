@@ -326,5 +326,20 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/availability/daily", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { date } = req.query;
+      if (!date || typeof date !== 'string') {
+        return res.status(400).json({ error: "Date parameter is required" });
+      }
+      const slots = await storage.getDailySlots(userId, date);
+      res.json(slots);
+    } catch (error) {
+      console.error("Failed to get daily slots:", error);
+      res.status(500).json({ error: "Failed to get daily slots" });
+    }
+  });
+
   return httpServer;
 }
