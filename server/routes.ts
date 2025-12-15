@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { setupLocalAuth, isAuthenticated } from "./localAuth";
+import { supabaseStorage as storage } from "./supabaseStorage";
+import { setupSupabaseAuth, isAuthenticated } from "./supabaseAuth";
 import {
   insertServiceSchema,
   insertAppointmentSchema,
@@ -15,7 +15,7 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  await setupLocalAuth(app);
+  await setupSupabaseAuth(app);
 
   app.get("/api/user", isAuthenticated, async (req: any, res) => {
     try {
