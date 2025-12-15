@@ -11,7 +11,10 @@ const transporter = nodemailer.createTransport({
 });
 
 export function sendPasswordResetEmail(email: string, token: string) {
-  const resetUrl = `http://localhost:3000/auth/reset-password?token=${token}`;
+  const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+    ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+    : "http://localhost:5000";
+  const resetUrl = `${baseUrl}/auth/reset-password?token=${token}`;
 
   const mailOptions = {
     from: process.env.EMAIL_USER,

@@ -9,6 +9,7 @@ import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { createClient } from "@supabase/supabase-js";
 import { authMiddleware } from "./middlewares/authMiddleware";
+import { sendPasswordResetEmail } from "./email";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-jwt-secret-key";
 
@@ -219,9 +220,11 @@ export async function setupLocalAuth(app: Express) {
         { expiresIn: "1h" }
       );
 
+      // Send password reset email
+      await sendPasswordResetEmail(email, resetToken);
+
       res.json({ 
-        message: "Token de recuperação gerado",
-        token: resetToken
+        message: "Email de recuperação enviado com sucesso"
       });
     } catch (error) {
       console.error("Forgot password error:", error);
