@@ -7,14 +7,13 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Clock, Plus, Trash2, Ban, CalendarOff, Pencil, Loader2 } from "lucide-react";
+import { Clock, Plus, Trash2, Ban, CalendarOff, Pencil, Loader2, X, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
   DialogDescription
 } from "@/components/ui/dialog";
@@ -28,22 +27,42 @@ import {
 
 const dayNames = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 
+interface TimeSlot {
+  id: string | null;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActive: boolean;
+}
+
+interface DaySchedule {
+  dayOfWeek: number;
+  dayName: string;
+  slots: TimeSlot[];
+  isOpen: boolean;
+}
+
 export default function Availability() {
   const { toast } = useToast();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [isLoading, setIsLoading] = useState(true);
-  const [isSavingSchedule, setIsSavingSchedule] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   
-  // Weekly Schedule State
-  const [schedule, setSchedule] = useState([
-    { id: null as string | null, dayOfWeek: 1, day: "Segunda-feira", active: true, start: "09:00", end: "18:00" },
-    { id: null as string | null, dayOfWeek: 2, day: "Terça-feira", active: true, start: "09:00", end: "18:00" },
-    { id: null as string | null, dayOfWeek: 3, day: "Quarta-feira", active: true, start: "09:00", end: "18:00" },
-    { id: null as string | null, dayOfWeek: 4, day: "Quinta-feira", active: true, start: "09:00", end: "18:00" },
-    { id: null as string | null, dayOfWeek: 5, day: "Sexta-feira", active: true, start: "09:00", end: "18:00" },
-    { id: null as string | null, dayOfWeek: 6, day: "Sábado", active: true, start: "09:00", end: "14:00" },
-    { id: null as string | null, dayOfWeek: 0, day: "Domingo", active: false, start: "09:00", end: "12:00" },
+  // Weekly Schedule State - now supports multiple slots per day
+  const [weeklySchedule, setWeeklySchedule] = useState<DaySchedule[]>([
+    { dayOfWeek: 1, dayName: "Segunda-feira", slots: [], isOpen: true },
+    { dayOfWeek: 2, dayName: "Terça-feira", slots: [], isOpen: true },
+    { dayOfWeek: 3, dayName: "Quarta-feira", slots: [], isOpen: true },
+    { dayOfWeek: 4, dayName: "Quinta-feira", slots: [], isOpen: true },
+    { dayOfWeek: 5, dayName: "Sexta-feira", slots: [], isOpen: true },
+    { dayOfWeek: 6, dayName: "Sábado", slots: [], isOpen: true },
+    { dayOfWeek: 0, dayName: "Domingo", slots: [], isOpen: false },
   ]);
+
+  // Dialog for adding/editing slots
+  const [isSlotDialogOpen, setIsSlotDialogOpen] = useState(false);
+  const [editingSlot, setEditingSlot] = useState<{ dayOfWeek: number; slot: TimeSlot | null }>({ dayOfWeek: 0, slot: null });
+  const [slotForm, setSlotForm] = useState({ startTime: "09:00", endTime: "18:00" });
 
   // Breaks State
   const [breaks, setBreaks] = useState<Array<{ id: string; name: string; start: string; end: string }>>([]);
@@ -53,10 +72,20 @@ export default function Availability() {
   const [blockedDates, setBlockedDates] = useState<Date[]>([]);
   const [blockedDateIds, setBlockedDateIds] = useState<Record<string, string>>({});
 
+  // Daily Slots State
+  const [dailySlots, setDailySlots] = useState<Array<{ time: string; status: string }>>([]);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+
   // Load data from API
   useEffect(() => {
     loadData();
   }, []);
+
+  // Fetch daily slots when date changes
+  useEffect(() => {
+    loadDailySlots();
+  }, [selectedDate]);
 
   const loadData = async () => {
     setIsLoading(true);
@@ -69,22 +98,32 @@ export default function Availability() {
 
       if (availRes.ok) {
         const availData = await availRes.json();
-        if (availData.length > 0) {
-          const newSchedule = schedule.map(s => {
-            const found = availData.find((a: any) => a.dayOfWeek === s.dayOfWeek);
-            if (found) {
-              return {
-                ...s,
-                id: found.id,
-                active: found.isActive,
-                start: found.startTime,
-                end: found.endTime
-              };
-            }
-            return s;
+        
+        // Group slots by day of week
+        const slotsByDay: Record<number, TimeSlot[]> = {};
+        availData.forEach((a: any) => {
+          if (!slotsByDay[a.dayOfWeek]) {
+            slotsByDay[a.dayOfWeek] = [];
+          }
+          slotsByDay[a.dayOfWeek].push({
+            id: a.id,
+            dayOfWeek: a.dayOfWeek,
+            startTime: a.startTime,
+            endTime: a.endTime,
+            isActive: a.isActive
           });
-          setSchedule(newSchedule);
-        }
+        });
+
+        // Update weekly schedule with loaded slots
+        setWeeklySchedule(prev => prev.map(day => {
+          const daySlots = slotsByDay[day.dayOfWeek] || [];
+          const hasActiveSlots = daySlots.some(s => s.isActive);
+          return {
+            ...day,
+            slots: daySlots.sort((a, b) => a.startTime.localeCompare(b.startTime)),
+            isOpen: daySlots.length > 0 ? hasActiveSlots : day.isOpen
+          };
+        }));
       }
 
       if (breaksRes.ok) {
@@ -116,60 +155,6 @@ export default function Availability() {
     }
   };
 
-  const saveSchedule = async () => {
-    setIsSavingSchedule(true);
-    try {
-      for (const day of schedule) {
-        if (day.id) {
-          await fetch(`/api/availability/${day.id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-              dayOfWeek: day.dayOfWeek,
-              startTime: day.start,
-              endTime: day.end,
-              isActive: day.active
-            })
-          });
-        } else {
-          const res = await fetch('/api/availability', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-              dayOfWeek: day.dayOfWeek,
-              startTime: day.start,
-              endTime: day.end,
-              isActive: day.active
-            })
-          });
-          if (res.ok) {
-            const newAvail = await res.json();
-            setSchedule(prev => prev.map(s => 
-              s.dayOfWeek === day.dayOfWeek ? { ...s, id: newAvail.id } : s
-            ));
-          }
-        }
-      }
-      toast({ title: "Sucesso", description: "Horários salvos com sucesso!" });
-    } catch (error) {
-      toast({ title: "Erro", description: "Falha ao salvar horários.", variant: "destructive" });
-    } finally {
-      setIsSavingSchedule(false);
-    }
-  };
-
-  // Daily Slots State - fetched from API
-  const [dailySlots, setDailySlots] = useState<Array<{ time: string; status: string }>>([]);
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
-
-  // Fetch daily slots when date changes
-  useEffect(() => {
-    loadDailySlots();
-  }, [selectedDate]);
-
   const loadDailySlots = async () => {
     setIsLoadingSlots(true);
     try {
@@ -186,12 +171,205 @@ export default function Availability() {
     }
   };
 
-  const handleScheduleChange = (index: number, field: string, value: any) => {
-    const newSchedule = [...schedule];
-    newSchedule[index] = { ...newSchedule[index], [field]: value };
-    setSchedule(newSchedule);
+  // Open dialog to add new slot
+  const openAddSlotDialog = (dayOfWeek: number) => {
+    setEditingSlot({ dayOfWeek, slot: null });
+    setSlotForm({ startTime: "09:00", endTime: "18:00" });
+    setIsSlotDialogOpen(true);
   };
 
+  // Open dialog to edit existing slot
+  const openEditSlotDialog = (dayOfWeek: number, slot: TimeSlot) => {
+    setEditingSlot({ dayOfWeek, slot });
+    setSlotForm({ startTime: slot.startTime, endTime: slot.endTime });
+    setIsSlotDialogOpen(true);
+  };
+
+  // Save slot (create or update)
+  const saveSlot = async () => {
+    if (!slotForm.startTime || !slotForm.endTime) {
+      toast({ title: "Erro", description: "Preencha os horários de início e fim.", variant: "destructive" });
+      return;
+    }
+
+    if (slotForm.startTime >= slotForm.endTime) {
+      toast({ title: "Erro", description: "O horário de início deve ser anterior ao horário de fim.", variant: "destructive" });
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      if (editingSlot.slot?.id) {
+        // Update existing slot
+        const res = await fetch(`/api/availability/${editingSlot.slot.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            startTime: slotForm.startTime,
+            endTime: slotForm.endTime,
+            isActive: true
+          })
+        });
+
+        if (res.ok) {
+          const updated = await res.json();
+          setWeeklySchedule(prev => prev.map(day => {
+            if (day.dayOfWeek === editingSlot.dayOfWeek) {
+              return {
+                ...day,
+                slots: day.slots.map(s => 
+                  s.id === editingSlot.slot?.id 
+                    ? { ...s, startTime: updated.startTime, endTime: updated.endTime }
+                    : s
+                ).sort((a, b) => a.startTime.localeCompare(b.startTime))
+              };
+            }
+            return day;
+          }));
+          toast({ title: "Sucesso", description: "Horário atualizado!" });
+        }
+      } else {
+        // Create new slot
+        const res = await fetch('/api/availability', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            dayOfWeek: editingSlot.dayOfWeek,
+            startTime: slotForm.startTime,
+            endTime: slotForm.endTime,
+            isActive: true
+          })
+        });
+
+        if (res.ok) {
+          const newSlot = await res.json();
+          setWeeklySchedule(prev => prev.map(day => {
+            if (day.dayOfWeek === editingSlot.dayOfWeek) {
+              const newSlots = [...day.slots, {
+                id: newSlot.id,
+                dayOfWeek: newSlot.dayOfWeek,
+                startTime: newSlot.startTime,
+                endTime: newSlot.endTime,
+                isActive: newSlot.isActive
+              }].sort((a, b) => a.startTime.localeCompare(b.startTime));
+              return { ...day, slots: newSlots, isOpen: true };
+            }
+            return day;
+          }));
+          toast({ title: "Sucesso", description: "Horário adicionado!" });
+        }
+      }
+      setIsSlotDialogOpen(false);
+    } catch (error) {
+      toast({ title: "Erro", description: "Falha ao salvar horário.", variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Delete slot
+  const deleteSlot = async (dayOfWeek: number, slotId: string) => {
+    try {
+      await fetch(`/api/availability/${slotId}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      
+      setWeeklySchedule(prev => prev.map(day => {
+        if (day.dayOfWeek === dayOfWeek) {
+          const remainingSlots = day.slots.filter(s => s.id !== slotId);
+          return { 
+            ...day, 
+            slots: remainingSlots,
+            isOpen: remainingSlots.some(s => s.isActive)
+          };
+        }
+        return day;
+      }));
+      toast({ title: "Removido", description: "Horário excluído." });
+    } catch (error) {
+      toast({ title: "Erro", description: "Falha ao remover horário.", variant: "destructive" });
+    }
+  };
+
+  // Toggle slot active status
+  const toggleSlotActive = async (dayOfWeek: number, slot: TimeSlot) => {
+    if (!slot.id) return;
+    
+    try {
+      const res = await fetch(`/api/availability/${slot.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ isActive: !slot.isActive })
+      });
+
+      if (res.ok) {
+        setWeeklySchedule(prev => prev.map(day => {
+          if (day.dayOfWeek === dayOfWeek) {
+            const updatedSlots = day.slots.map(s => 
+              s.id === slot.id ? { ...s, isActive: !s.isActive } : s
+            );
+            return { 
+              ...day, 
+              slots: updatedSlots,
+              isOpen: updatedSlots.some(s => s.isActive)
+            };
+          }
+          return day;
+        }));
+      }
+    } catch (error) {
+      toast({ title: "Erro", description: "Falha ao atualizar status.", variant: "destructive" });
+    }
+  };
+
+  // Add quick default slot for a day
+  const addDefaultSlot = async (dayOfWeek: number) => {
+    setIsSaving(true);
+    try {
+      const res = await fetch('/api/availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          dayOfWeek,
+          startTime: "09:00",
+          endTime: "18:00",
+          isActive: true
+        })
+      });
+
+      if (res.ok) {
+        const newSlot = await res.json();
+        setWeeklySchedule(prev => prev.map(day => {
+          if (day.dayOfWeek === dayOfWeek) {
+            return {
+              ...day,
+              slots: [...day.slots, {
+                id: newSlot.id,
+                dayOfWeek: newSlot.dayOfWeek,
+                startTime: newSlot.startTime,
+                endTime: newSlot.endTime,
+                isActive: newSlot.isActive
+              }].sort((a, b) => a.startTime.localeCompare(b.startTime)),
+              isOpen: true
+            };
+          }
+          return day;
+        }));
+        toast({ title: "Sucesso", description: "Horário padrão adicionado!" });
+      }
+    } catch (error) {
+      toast({ title: "Erro", description: "Falha ao adicionar horário.", variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Breaks functions
   const addBreak = async () => {
     if (!newBreak.name || !newBreak.start || !newBreak.end) {
       toast({ title: "Erro", description: "Preencha todos os campos da pausa.", variant: "destructive" });
@@ -237,6 +415,7 @@ export default function Availability() {
     }
   };
 
+  // Blocked dates functions
   const toggleBlockDate = async () => {
     if (!date) return;
     
@@ -281,6 +460,16 @@ export default function Availability() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <div className="space-y-6 animate-in fade-in duration-500">
@@ -289,21 +478,120 @@ export default function Availability() {
           <p className="text-muted-foreground">Defina seus horários de atendimento, pausas e dias de folga.</p>
         </div>
 
-        <Tabs defaultValue="daily" className="space-y-4">
+        <Tabs defaultValue="weekly" className="space-y-4">
           <TabsList className="bg-card border border-border">
-            <TabsTrigger value="daily" className="data-[state=active]:bg-primary data-[state=active]:text-black">Visão do Dia</TabsTrigger>
-            <TabsTrigger value="weekly" className="data-[state=active]:bg-primary data-[state=active]:text-black">Horário Semanal</TabsTrigger>
-            <TabsTrigger value="breaks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Pausas & Intervalos</TabsTrigger>
-            <TabsTrigger value="blocks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Bloqueios</TabsTrigger>
+            <TabsTrigger value="weekly" data-testid="tab-weekly" className="data-[state=active]:bg-primary data-[state=active]:text-black">Horário Semanal</TabsTrigger>
+            <TabsTrigger value="daily" data-testid="tab-daily" className="data-[state=active]:bg-primary data-[state=active]:text-black">Visão do Dia</TabsTrigger>
+            <TabsTrigger value="breaks" data-testid="tab-breaks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Pausas & Intervalos</TabsTrigger>
+            <TabsTrigger value="blocks" data-testid="tab-blocks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Bloqueios</TabsTrigger>
           </TabsList>
+
+          {/* Tab: Weekly Schedule - Multiple slots per day */}
+          <TabsContent value="weekly" className="space-y-4">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-primary" /> Horário de Funcionamento
+                </CardTitle>
+                <CardDescription>Configure múltiplos horários por dia. Adicione, edite ou remova horários conforme necessário.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {weeklySchedule.map((day) => (
+                  <div key={day.dayOfWeek} className="p-4 rounded-lg border border-border bg-secondary/20">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full ${day.slots.some(s => s.isActive) ? 'bg-green-500' : 'bg-gray-500'}`} />
+                        <span className="font-bold text-lg">{day.dayName}</span>
+                        <span className="text-sm text-muted-foreground">
+                          ({day.slots.filter(s => s.isActive).length} horário{day.slots.filter(s => s.isActive).length !== 1 ? 's' : ''} ativo{day.slots.filter(s => s.isActive).length !== 1 ? 's' : ''})
+                        </span>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => openAddSlotDialog(day.dayOfWeek)}
+                        data-testid={`btn-add-slot-${day.dayOfWeek}`}
+                        className="gap-1"
+                      >
+                        <Plus className="w-4 h-4" /> Adicionar Horário
+                      </Button>
+                    </div>
+
+                    {day.slots.length === 0 ? (
+                      <div className="text-center py-6 border border-dashed border-border rounded-lg bg-secondary/10">
+                        <p className="text-muted-foreground mb-3">Nenhum horário configurado para este dia.</p>
+                        <Button 
+                          variant="secondary" 
+                          size="sm" 
+                          onClick={() => addDefaultSlot(day.dayOfWeek)}
+                          disabled={isSaving}
+                        >
+                          <Plus className="w-4 h-4 mr-1" /> Adicionar horário padrão (09:00 - 18:00)
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {day.slots.map((slot, idx) => (
+                          <div 
+                            key={slot.id || idx} 
+                            className={`flex items-center justify-between p-3 rounded-lg border ${
+                              slot.isActive 
+                                ? 'border-primary/30 bg-primary/5' 
+                                : 'border-border bg-secondary/30 opacity-60'
+                            }`}
+                          >
+                            <div className="flex items-center gap-4">
+                              <Switch 
+                                checked={slot.isActive} 
+                                onCheckedChange={() => toggleSlotActive(day.dayOfWeek, slot)}
+                                data-testid={`switch-slot-${slot.id}`}
+                              />
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono font-bold text-lg">{slot.startTime}</span>
+                                <span className="text-muted-foreground">até</span>
+                                <span className="font-mono font-bold text-lg">{slot.endTime}</span>
+                              </div>
+                              {!slot.isActive && (
+                                <span className="text-xs bg-secondary px-2 py-1 rounded text-muted-foreground">Inativo</span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                onClick={() => openEditSlotDialog(day.dayOfWeek, slot)}
+                                data-testid={`btn-edit-slot-${slot.id}`}
+                                className="hover:bg-primary/10"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                onClick={() => slot.id && deleteSlot(day.dayOfWeek, slot.id)}
+                                data-testid={`btn-delete-slot-${slot.id}`}
+                                className="text-destructive hover:bg-destructive/10"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           {/* Tab: Daily View */}
           <TabsContent value="daily" className="space-y-4">
             <Card className="bg-card border-border">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <CardTitle>Horários Disponíveis</CardTitle>
-                    <CardDescription>Visualização da sua agenda baseada no horário semanal configurado.</CardDescription>
+                  <CardTitle>Horários do Dia</CardTitle>
+                  <CardDescription>Visualize todos os slots disponíveis para uma data específica.</CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
                   <Input 
@@ -311,110 +599,65 @@ export default function Availability() {
                     value={selectedDate.toISOString().split('T')[0]}
                     onChange={(e) => setSelectedDate(new Date(e.target.value + 'T00:00:00'))}
                     className="bg-secondary border-border w-44"
+                    data-testid="input-daily-date"
                   />
-                  <Button variant="outline" onClick={loadDailySlots} disabled={isLoadingSlots}>
+                  <Button variant="outline" onClick={loadDailySlots} disabled={isLoadingSlots} data-testid="btn-refresh-slots">
                     {isLoadingSlots ? <Loader2 className="w-4 h-4 animate-spin" /> : "Atualizar"}
                   </Button>
                 </div>
               </CardHeader>
               <CardContent>
-                 {isLoadingSlots ? (
-                   <div className="flex justify-center py-8">
-                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                   </div>
-                 ) : dailySlots.length === 0 ? (
-                   <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
-                     <CalendarOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                     <p>Nenhum horário disponível para esta data.</p>
-                     <p className="text-sm mt-1">Configure o horário semanal na aba "Horário Semanal".</p>
-                   </div>
-                 ) : (
-                   <div className="space-y-2">
-                      {dailySlots.map((slot, idx) => (
-                        <div 
-                          key={idx} 
-                          className={`flex items-center justify-between p-3 rounded-lg border border-border ${
-                            slot.status === 'Ocupado' ? 'opacity-50 bg-secondary/20' : 
-                            slot.status === 'Intervalo' ? 'bg-secondary/50 border-dashed' : 
-                            'bg-secondary/10'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                             <span className="font-bold text-lg font-mono">{slot.time}</span>
-                             <span className={`text-sm px-2 py-1 rounded-full ${
-                                slot.status === 'Livre' ? 'bg-green-500/20 text-green-500' :
-                                slot.status === 'Ocupado' ? 'bg-red-500/20 text-red-500' :
-                                'bg-yellow-500/20 text-yellow-500'
-                             }`}>
-                               {slot.status}
-                             </span>
-                          </div>
-                        </div>
-                      ))}
-                   </div>
-                 )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Tab: Weekly Schedule */}
-          <TabsContent value="weekly" className="space-y-4">
-            <Card className="bg-card border-border">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary" /> Horário de Funcionamento
-                </CardTitle>
-                <CardDescription>Ative os dias da semana e defina o horário de entrada e saída.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {schedule.map((day, index) => (
-                  <div key={day.day} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg border border-border bg-secondary/20">
-                    <div className="flex items-center gap-4 min-w-[150px]">
-                      <Switch 
-                        checked={day.active} 
-                        onCheckedChange={(checked) => handleScheduleChange(index, 'active', checked)} 
-                      />
-                      <Label className={day.active ? "font-bold" : "text-muted-foreground"}>{day.day}</Label>
-                    </div>
-                    
-                    {day.active && (
-                      <div className="flex items-center gap-2 flex-1">
-                        <Input 
-                          type="time" 
-                          value={day.start} 
-                          onChange={(e) => handleScheduleChange(index, 'start', e.target.value)}
-                          className="bg-background border-border w-32" 
-                        />
-                        <span className="text-muted-foreground">até</span>
-                        <Input 
-                          type="time" 
-                          value={day.end} 
-                          onChange={(e) => handleScheduleChange(index, 'end', e.target.value)}
-                          className="bg-background border-border w-32" 
-                        />
-                      </div>
-                    )}
-                    
-                    {!day.active && (
-                      <div className="flex-1 text-sm text-muted-foreground italic">
-                        Fechado
-                      </div>
-                    )}
-                  </div>
-                ))}
-                <div className="flex justify-end">
-                   <Button 
-                     onClick={saveSchedule} 
-                     disabled={isSavingSchedule}
-                     className="bg-primary text-black font-bold hover:bg-primary/90"
-                   >
-                     {isSavingSchedule ? (
-                       <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</>
-                     ) : (
-                       "Salvar Alterações"
-                     )}
-                   </Button>
+                <div className="mb-4 p-3 bg-secondary/30 rounded-lg border border-border">
+                  <p className="font-medium">{dayNames[selectedDate.getDay()]}, {selectedDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 </div>
+
+                {isLoadingSlots ? (
+                  <div className="flex justify-center py-8">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                  </div>
+                ) : dailySlots.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
+                    <CalendarOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                    <p>Nenhum horário disponível para esta data.</p>
+                    <p className="text-sm mt-1">Configure o horário semanal na aba "Horário Semanal".</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                    {dailySlots.map((slot, idx) => (
+                      <div 
+                        key={idx}
+                        data-testid={`daily-slot-${idx}`}
+                        className={`p-3 rounded-lg border text-center transition-all ${
+                          slot.status === 'Ocupado' 
+                            ? 'border-red-500/30 bg-red-500/10 text-red-400' 
+                            : slot.status === 'Intervalo' 
+                              ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400' 
+                              : 'border-green-500/30 bg-green-500/10 text-green-400 hover:border-green-500/50'
+                        }`}
+                      >
+                        <div className="font-mono font-bold text-lg">{slot.time}</div>
+                        <div className="text-xs mt-1 opacity-80">{slot.status}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {dailySlots.length > 0 && (
+                  <div className="mt-6 flex items-center gap-4 justify-center text-sm">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded bg-green-500/30 border border-green-500/50" />
+                      <span className="text-muted-foreground">Livre ({dailySlots.filter(s => s.status === 'Livre').length})</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded bg-red-500/30 border border-red-500/50" />
+                      <span className="text-muted-foreground">Ocupado ({dailySlots.filter(s => s.status === 'Ocupado').length})</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded bg-yellow-500/30 border border-yellow-500/50" />
+                      <span className="text-muted-foreground">Intervalo ({dailySlots.filter(s => s.status === 'Intervalo').length})</span>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -422,75 +665,78 @@ export default function Availability() {
           {/* Tab: Breaks */}
           <TabsContent value="breaks" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-6">
-               {/* Add Break Form */}
-               <Card className="bg-card border-border">
-                 <CardHeader>
-                   <CardTitle>Adicionar Pausa</CardTitle>
-                   <CardDescription>Configure intervalos de almoço ou descanso recorrentes.</CardDescription>
-                 </CardHeader>
-                 <CardContent className="space-y-4">
-                   <div className="space-y-2">
-                     <Label>Nome da Pausa</Label>
-                     <Input 
-                       placeholder="Ex: Almoço" 
-                       value={newBreak.name}
-                       onChange={(e) => setNewBreak({...newBreak, name: e.target.value})}
-                       className="bg-secondary border-border"
-                     />
-                   </div>
-                   <div className="grid grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                       <Label>Início</Label>
-                       <Input 
-                         type="time" 
-                         value={newBreak.start}
-                         onChange={(e) => setNewBreak({...newBreak, start: e.target.value})}
-                         className="bg-secondary border-border"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label>Fim</Label>
-                       <Input 
-                         type="time" 
-                         value={newBreak.end}
-                         onChange={(e) => setNewBreak({...newBreak, end: e.target.value})}
-                         className="bg-secondary border-border"
-                       />
-                     </div>
-                   </div>
-                   <Button onClick={addBreak} className="w-full bg-primary text-black font-bold hover:bg-primary/90">
-                     <Plus className="w-4 h-4 mr-2" /> Adicionar Pausa
-                   </Button>
-                 </CardContent>
-               </Card>
+              {/* Add Break Form */}
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle>Adicionar Pausa</CardTitle>
+                  <CardDescription>Configure intervalos de almoço ou descanso recorrentes.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Nome da Pausa</Label>
+                    <Input 
+                      placeholder="Ex: Almoço" 
+                      value={newBreak.name}
+                      onChange={(e) => setNewBreak({...newBreak, name: e.target.value})}
+                      className="bg-secondary border-border"
+                      data-testid="input-break-name"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Início</Label>
+                      <Input 
+                        type="time" 
+                        value={newBreak.start}
+                        onChange={(e) => setNewBreak({...newBreak, start: e.target.value})}
+                        className="bg-secondary border-border"
+                        data-testid="input-break-start"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Fim</Label>
+                      <Input 
+                        type="time" 
+                        value={newBreak.end}
+                        onChange={(e) => setNewBreak({...newBreak, end: e.target.value})}
+                        className="bg-secondary border-border"
+                        data-testid="input-break-end"
+                      />
+                    </div>
+                  </div>
+                  <Button onClick={addBreak} className="w-full bg-primary text-black font-bold hover:bg-primary/90" data-testid="btn-add-break">
+                    <Plus className="w-4 h-4 mr-2" /> Adicionar Pausa
+                  </Button>
+                </CardContent>
+              </Card>
 
-               {/* Breaks List */}
-               <Card className="bg-card border-border">
-                 <CardHeader>
-                   <CardTitle>Pausas Configuradas</CardTitle>
-                 </CardHeader>
-                 <CardContent>
-                   {breaks.length === 0 ? (
-                     <div className="text-center py-8 text-muted-foreground border border-dashed border-border rounded-lg">
-                       Nenhuma pausa configurada.
-                     </div>
-                   ) : (
-                     <div className="space-y-3">
-                       {breaks.map(item => (
-                         <div key={item.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30">
-                           <div>
-                             <p className="font-bold">{item.name}</p>
-                             <p className="text-sm text-muted-foreground">{item.start} - {item.end}</p>
-                           </div>
-                           <Button variant="ghost" size="icon" onClick={() => removeBreak(item.id)} className="text-destructive hover:bg-destructive/10">
-                             <Trash2 className="w-4 h-4" />
-                           </Button>
-                         </div>
-                       ))}
-                     </div>
-                   )}
-                 </CardContent>
-               </Card>
+              {/* Breaks List */}
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle>Pausas Configuradas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {breaks.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground border border-dashed border-border rounded-lg">
+                      Nenhuma pausa configurada.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {breaks.map(item => (
+                        <div key={item.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30" data-testid={`break-item-${item.id}`}>
+                          <div>
+                            <p className="font-bold">{item.name}</p>
+                            <p className="text-sm text-muted-foreground">{item.start} - {item.end}</p>
+                          </div>
+                          <Button variant="ghost" size="icon" onClick={() => removeBreak(item.id)} className="text-destructive hover:bg-destructive/10" data-testid={`btn-delete-break-${item.id}`}>
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
 
@@ -517,13 +763,14 @@ export default function Availability() {
                   />
                   <div className="bg-secondary/50 p-4 rounded-lg border border-border text-center">
                     <p className="mb-2 font-medium">
-                      {date ? date.toLocaleDateString() : "Selecione uma data"}
+                      {date ? date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) : "Selecione uma data"}
                     </p>
                     <Button 
                       onClick={toggleBlockDate} 
                       disabled={!date}
                       variant={date && blockedDates.some(d => d.toDateString() === date.toDateString()) ? "outline" : "destructive"}
                       className="w-full"
+                      data-testid="btn-toggle-block"
                     >
                       {date && blockedDates.some(d => d.toDateString() === date.toDateString()) ? (
                         <>Desbloquear Data</>
@@ -540,26 +787,84 @@ export default function Availability() {
                   <CardTitle>Datas Bloqueadas</CardTitle>
                 </CardHeader>
                 <CardContent>
-                   {blockedDates.length === 0 ? (
-                     <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
-                       <CalendarOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                       Nenhuma data bloqueada.
-                     </div>
-                   ) : (
-                     <div className="space-y-2">
-                       {blockedDates.map((d, i) => (
-                         <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-destructive/30 bg-destructive/10">
-                           <span className="font-medium text-destructive-foreground">{d.toLocaleDateString()}</span>
-                           <span className="text-xs bg-destructive text-white px-2 py-1 rounded-full">Bloqueado</span>
-                         </div>
-                       ))}
-                     </div>
-                   )}
+                  {blockedDates.length === 0 ? (
+                    <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
+                      <CalendarOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      Nenhuma data bloqueada.
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-80 overflow-y-auto">
+                      {blockedDates.sort((a, b) => a.getTime() - b.getTime()).map((d, i) => (
+                        <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30" data-testid={`blocked-date-${i}`}>
+                          <div className="flex items-center gap-2">
+                            <Ban className="w-4 h-4 text-destructive" />
+                            <span>{d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                          </div>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => {
+                              setDate(d);
+                              toggleBlockDate();
+                            }}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* Dialog for adding/editing slots */}
+        <Dialog open={isSlotDialogOpen} onOpenChange={setIsSlotDialogOpen}>
+          <DialogContent className="bg-card border-border">
+            <DialogHeader>
+              <DialogTitle>
+                {editingSlot.slot ? 'Editar Horário' : 'Adicionar Horário'}
+              </DialogTitle>
+              <DialogDescription>
+                {dayNames[editingSlot.dayOfWeek]}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Início</Label>
+                  <Input 
+                    type="time" 
+                    value={slotForm.startTime}
+                    onChange={(e) => setSlotForm({...slotForm, startTime: e.target.value})}
+                    className="bg-secondary border-border"
+                    data-testid="input-slot-start"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Fim</Label>
+                  <Input 
+                    type="time" 
+                    value={slotForm.endTime}
+                    onChange={(e) => setSlotForm({...slotForm, endTime: e.target.value})}
+                    className="bg-secondary border-border"
+                    data-testid="input-slot-end"
+                  />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsSlotDialogOpen(false)}>Cancelar</Button>
+              <Button onClick={saveSlot} disabled={isSaving} className="bg-primary text-black" data-testid="btn-save-slot">
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+                Salvar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Layout>
   );
