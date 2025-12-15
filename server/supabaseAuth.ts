@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { Express, RequestHandler } from "express";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
-import { storage } from "./storage";
+import { supabaseStorage as storage } from "./supabaseStorage";
 
 const supabaseUrl = process.env.SUPABASE_URL!;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY!;

@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { supabaseStorage as storage } from "./supabaseStorage";
 import { setupSupabaseAuth, isAuthenticated } from "./supabaseAuth";
 import {
   insertServiceSchema,

@@ -1,0 +1,663 @@
+import { createClient } from '@supabase/supabase-js';
+import type {
+  User,
+  UpsertUser,
+  Service,
+  InsertService,
+  Appointment,
+  InsertAppointment,
+  Availability,
+  InsertAvailability,
+  Break,
+  InsertBreak,
+  BlockedDate,
+  InsertBlockedDate,
+  Client,
+  InsertClient,
+} from "@shared/schema";
+import type { IStorage, DetailedMetrics, PublicUser } from "./storage";
+
+const supabaseUrl = process.env.SUPABASE_URL!;
+const supabaseKey = process.env.SUPABASE_ANON_KEY!;
+
+const supabase = createClient(supabaseUrl, supabaseKey);
+
+function toSnakeCase(obj: Record<string, any>): Record<string, any> {
+  const result: Record<string, any> = {};
+  for (const key in obj) {
+    const snakeKey = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+    result[snakeKey] = obj[key];
+  }
+  return result;
+}
+
+function toCamelCase(obj: Record<string, any>): Record<string, any> {
+  const result: Record<string, any> = {};
+  for (const key in obj) {
+    const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    result[camelKey] = obj[key];
+  }
+  return result;
+}
+
+function mapUser(data: any): PublicUser {
+  return {
+    id: data.id,
+    email: data.email,
+    emailVerified: data.email_verified ?? false,
+    firstName: data.first_name,
+    lastName: data.last_name,
+    profileImageUrl: data.profile_image_url,
+    businessName: data.business_name,
+    phone: data.phone,
+    location: data.location,
+    createdAt: data.created_at ? new Date(data.created_at) : null,
+    updatedAt: data.updated_at ? new Date(data.updated_at) : null,
+  };
+}
+
+function mapService(data: any): Service {
+  return {
+    id: data.id,
+    userId: data.user_id,
+    name: data.name,
+    description: data.description,
+    price: data.price,
+    duration: data.duration,
+    image: data.image,
+  };
+}
+
+function mapAppointment(data: any): Appointment {
+  return {
+    id: data.id,
+    userId: data.user_id,
+    serviceId: data.service_id,
+    clientName: data.client_name,
+    clientPhone: data.client_phone,
+    clientEmail: data.client_email,
+    date: data.date,
+    time: data.time,
+    status: data.status,
+    paymentStatus: data.payment_status,
+    price: data.price,
+    createdAt: data.created_at ? new Date(data.created_at) : null,
+  };
+}
+
+function mapAvailability(data: any): Availability {
+  return {
+    id: data.id,
+    userId: data.user_id,
+    dayOfWeek: data.day_of_week,
+    startTime: data.start_time,
+    endTime: data.end_time,
+    isActive: data.is_active,
+  };
+}
+
+function mapBreak(data: any): Break {
+  return {
+    id: data.id,
+    userId: data.user_id,
+    name: data.name,
+    startTime: data.start_time,
+    endTime: data.end_time,
+  };
+}
+
+function mapBlockedDate(data: any): BlockedDate {
+  return {
+    id: data.id,
+    userId: data.user_id,
+    date: data.date,
+  };
+}
+
+function mapClient(data: any): Client {
+  return {
+    id: data.id,
+    userId: data.user_id,
+    name: data.name,
+    phone: data.phone,
+    email: data.email,
+    totalVisits: data.total_visits,
+    totalSpent: data.total_spent,
+    lastVisit: data.last_visit ? new Date(data.last_visit) : null,
+  };
+}
+
+export class SupabaseStorage implements IStorage {
+  async getUser(id: string): Promise<PublicUser | undefined> {
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', id)
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapUser(data);
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<PublicUser> {
+    const snakeData = {
+      id: userData.id,
+      email: userData.email,
+      first_name: userData.firstName,
+      last_name: userData.lastName,
+      profile_image_url: userData.profileImageUrl,
+      business_name: userData.businessName,
+      phone: userData.phone,
+      location: userData.location,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data, error } = await supabase
+      .from('users')
+      .upsert(snakeData, { onConflict: 'id' })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return mapUser(data);
+  }
+
+  async updateUser(id: string, userData: Partial<User>): Promise<PublicUser | undefined> {
+    const snakeData: Record<string, any> = { updated_at: new Date().toISOString() };
+    if (userData.firstName !== undefined) snakeData.first_name = userData.firstName;
+    if (userData.lastName !== undefined) snakeData.last_name = userData.lastName;
+    if (userData.email !== undefined) snakeData.email = userData.email;
+    if (userData.profileImageUrl !== undefined) snakeData.profile_image_url = userData.profileImageUrl;
+    if (userData.businessName !== undefined) snakeData.business_name = userData.businessName;
+    if (userData.phone !== undefined) snakeData.phone = userData.phone;
+    if (userData.location !== undefined) snakeData.location = userData.location;
+
+    const { data, error } = await supabase
+      .from('users')
+      .update(snakeData)
+      .eq('id', id)
+      .select()
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapUser(data);
+  }
+
+  async getServices(userId: string): Promise<Service[]> {
+    const { data, error } = await supabase
+      .from('services')
+      .select('*')
+      .eq('user_id', userId);
+    
+    if (error || !data) return [];
+    return data.map(mapService);
+  }
+
+  async getService(id: string): Promise<Service | undefined> {
+    const { data, error } = await supabase
+      .from('services')
+      .select('*')
+      .eq('id', id)
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapService(data);
+  }
+
+  async createService(userId: string, service: InsertService): Promise<Service> {
+    const { data, error } = await supabase
+      .from('services')
+      .insert({
+        user_id: userId,
+        name: service.name,
+        description: service.description,
+        price: service.price,
+        duration: service.duration,
+        image: service.image,
+      })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return mapService(data);
+  }
+
+  async updateService(id: string, service: Partial<InsertService>): Promise<Service | undefined> {
+    const snakeData: Record<string, any> = {};
+    if (service.name !== undefined) snakeData.name = service.name;
+    if (service.description !== undefined) snakeData.description = service.description;
+    if (service.price !== undefined) snakeData.price = service.price;
+    if (service.duration !== undefined) snakeData.duration = service.duration;
+    if (service.image !== undefined) snakeData.image = service.image;
+
+    const { data, error } = await supabase
+      .from('services')
+      .update(snakeData)
+      .eq('id', id)
+      .select()
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapService(data);
+  }
+
+  async deleteService(id: string): Promise<void> {
+    await supabase.from('services').delete().eq('id', id);
+  }
+
+  async getAppointments(userId: string): Promise<Appointment[]> {
+    const { data, error } = await supabase
+      .from('appointments')
+      .select('*')
+      .eq('user_id', userId);
+    
+    if (error || !data) return [];
+    return data.map(mapAppointment);
+  }
+
+  async getAppointment(id: string): Promise<Appointment | undefined> {
+    const { data, error } = await supabase
+      .from('appointments')
+      .select('*')
+      .eq('id', id)
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapAppointment(data);
+  }
+
+  async getBookedTimeSlots(userId: string, date: string): Promise<string[]> {
+    const { data, error } = await supabase
+      .from('appointments')
+      .select('time')
+      .eq('user_id', userId)
+      .eq('date', date)
+      .neq('status', 'cancelled');
+    
+    if (error || !data) return [];
+    return data.map(apt => apt.time);
+  }
+
+  async isTimeSlotAvailable(userId: string, date: string, time: string, excludeAppointmentId?: string): Promise<boolean> {
+    let query = supabase
+      .from('appointments')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('date', date)
+      .eq('time', time)
+      .neq('status', 'cancelled');
+
+    const { data, error } = await query;
+    
+    if (error) return false;
+    
+    if (excludeAppointmentId) {
+      return data.filter(apt => apt.id !== excludeAppointmentId).length === 0;
+    }
+    
+    return data.length === 0;
+  }
+
+  async createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment> {
+    const { data, error } = await supabase
+      .from('appointments')
+      .insert({
+        user_id: userId,
+        service_id: appointment.serviceId,
+        client_name: appointment.clientName,
+        client_phone: appointment.clientPhone,
+        client_email: appointment.clientEmail,
+        date: appointment.date,
+        time: appointment.time,
+        status: appointment.status || 'pending',
+        payment_status: appointment.paymentStatus || 'pending',
+        price: appointment.price,
+      })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return mapAppointment(data);
+  }
+
+  async updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined> {
+    const snakeData: Record<string, any> = {};
+    if (appointment.serviceId !== undefined) snakeData.service_id = appointment.serviceId;
+    if (appointment.clientName !== undefined) snakeData.client_name = appointment.clientName;
+    if (appointment.clientPhone !== undefined) snakeData.client_phone = appointment.clientPhone;
+    if (appointment.clientEmail !== undefined) snakeData.client_email = appointment.clientEmail;
+    if (appointment.date !== undefined) snakeData.date = appointment.date;
+    if (appointment.time !== undefined) snakeData.time = appointment.time;
+    if (appointment.status !== undefined) snakeData.status = appointment.status;
+    if (appointment.paymentStatus !== undefined) snakeData.payment_status = appointment.paymentStatus;
+    if (appointment.price !== undefined) snakeData.price = appointment.price;
+
+    const { data, error } = await supabase
+      .from('appointments')
+      .update(snakeData)
+      .eq('id', id)
+      .select()
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapAppointment(data);
+  }
+
+  async deleteAppointment(id: string): Promise<void> {
+    await supabase.from('appointments').delete().eq('id', id);
+  }
+
+  async getAvailability(userId: string): Promise<Availability[]> {
+    const { data, error } = await supabase
+      .from('availability')
+      .select('*')
+      .eq('user_id', userId);
+    
+    if (error || !data) return [];
+    return data.map(mapAvailability);
+  }
+
+  async createAvailability(userId: string, avail: InsertAvailability): Promise<Availability> {
+    const { data, error } = await supabase
+      .from('availability')
+      .insert({
+        user_id: userId,
+        day_of_week: avail.dayOfWeek,
+        start_time: avail.startTime,
+        end_time: avail.endTime,
+        is_active: avail.isActive ?? true,
+      })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return mapAvailability(data);
+  }
+
+  async updateAvailability(id: string, avail: Partial<InsertAvailability>): Promise<Availability | undefined> {
+    const snakeData: Record<string, any> = {};
+    if (avail.dayOfWeek !== undefined) snakeData.day_of_week = avail.dayOfWeek;
+    if (avail.startTime !== undefined) snakeData.start_time = avail.startTime;
+    if (avail.endTime !== undefined) snakeData.end_time = avail.endTime;
+    if (avail.isActive !== undefined) snakeData.is_active = avail.isActive;
+
+    const { data, error } = await supabase
+      .from('availability')
+      .update(snakeData)
+      .eq('id', id)
+      .select()
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapAvailability(data);
+  }
+
+  async deleteAvailability(id: string): Promise<void> {
+    await supabase.from('availability').delete().eq('id', id);
+  }
+
+  async getBreaks(userId: string): Promise<Break[]> {
+    const { data, error } = await supabase
+      .from('breaks')
+      .select('*')
+      .eq('user_id', userId);
+    
+    if (error || !data) return [];
+    return data.map(mapBreak);
+  }
+
+  async createBreak(userId: string, brk: InsertBreak): Promise<Break> {
+    const { data, error } = await supabase
+      .from('breaks')
+      .insert({
+        user_id: userId,
+        name: brk.name,
+        start_time: brk.startTime,
+        end_time: brk.endTime,
+      })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return mapBreak(data);
+  }
+
+  async deleteBreak(id: string): Promise<void> {
+    await supabase.from('breaks').delete().eq('id', id);
+  }
+
+  async getBlockedDates(userId: string): Promise<BlockedDate[]> {
+    const { data, error } = await supabase
+      .from('blocked_dates')
+      .select('*')
+      .eq('user_id', userId);
+    
+    if (error || !data) return [];
+    return data.map(mapBlockedDate);
+  }
+
+  async createBlockedDate(userId: string, blocked: InsertBlockedDate): Promise<BlockedDate> {
+    const { data, error } = await supabase
+      .from('blocked_dates')
+      .insert({
+        user_id: userId,
+        date: blocked.date,
+      })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return mapBlockedDate(data);
+  }
+
+  async deleteBlockedDate(id: string): Promise<void> {
+    await supabase.from('blocked_dates').delete().eq('id', id);
+  }
+
+  async getClients(userId: string): Promise<Client[]> {
+    const { data, error } = await supabase
+      .from('clients')
+      .select('*')
+      .eq('user_id', userId);
+    
+    if (error || !data) return [];
+    return data.map(mapClient);
+  }
+
+  async getClient(id: string): Promise<Client | undefined> {
+    const { data, error } = await supabase
+      .from('clients')
+      .select('*')
+      .eq('id', id)
+      .single();
+    
+    if (error || !data) return undefined;
+    return mapClient(data);
+  }
+
+  async createOrUpdateClient(userId: string, client: InsertClient): Promise<Client> {
+    const { data: existing } = await supabase
+      .from('clients')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('phone', client.phone)
+      .single();
+
+    if (existing) {
+      const { data, error } = await supabase
+        .from('clients')
+        .update({ name: client.name, email: client.email })
+        .eq('id', existing.id)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return mapClient(data);
+    }
+
+    const { data, error } = await supabase
+      .from('clients')
+      .insert({
+        user_id: userId,
+        name: client.name,
+        phone: client.phone,
+        email: client.email,
+        total_visits: 0,
+        total_spent: 0,
+      })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return mapClient(data);
+  }
+
+  async updateClientStats(userId: string, phone: string, amount: number): Promise<void> {
+    const { data: existing } = await supabase
+      .from('clients')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('phone', phone)
+      .single();
+
+    if (existing) {
+      await supabase
+        .from('clients')
+        .update({
+          total_visits: existing.total_visits + 1,
+          total_spent: existing.total_spent + amount,
+          last_visit: new Date().toISOString(),
+        })
+        .eq('id', existing.id);
+    }
+  }
+
+  async getDetailedMetrics(userId: string): Promise<DetailedMetrics> {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const previousMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+    const previousMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+
+    const [appointmentsRes, clientsRes, servicesRes] = await Promise.all([
+      supabase.from('appointments').select('*').eq('user_id', userId),
+      supabase.from('clients').select('*').eq('user_id', userId),
+      supabase.from('services').select('*').eq('user_id', userId),
+    ]);
+
+    const allAppointments = (appointmentsRes.data || []).map(mapAppointment);
+    const allClients = (clientsRes.data || []).map(mapClient);
+    const allServices = (servicesRes.data || []).map(mapService);
+
+    const currentMonthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === currentMonth && aptDate.getFullYear() === currentYear;
+    });
+
+    const previousMonthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === previousMonth && aptDate.getFullYear() === previousMonthYear;
+    });
+
+    const currentMonthRevenue = currentMonthAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const currentMonthPending = currentMonthAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const previousMonthRevenue = previousMonthAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const startOfCurrentMonth = new Date(currentYear, currentMonth, 1);
+    
+    const currentMonthClientPhones = new Set(
+      currentMonthAppointments.map(apt => apt.clientPhone)
+    );
+    
+    const previousAppointmentsClientPhones = new Set(
+      allAppointments
+        .filter(apt => new Date(apt.date) < startOfCurrentMonth)
+        .map(apt => apt.clientPhone)
+    );
+    
+    const newClientsThisMonth = Array.from(currentMonthClientPhones).filter(
+      phone => !previousAppointmentsClientPhones.has(phone)
+    ).length;
+
+    const serviceAppointmentCounts: Record<string, { count: number; revenue: number }> = {};
+    currentMonthAppointments.forEach(apt => {
+      if (apt.serviceId) {
+        if (!serviceAppointmentCounts[apt.serviceId]) {
+          serviceAppointmentCounts[apt.serviceId] = { count: 0, revenue: 0 };
+        }
+        serviceAppointmentCounts[apt.serviceId].count++;
+        if (apt.paymentStatus === 'paid') {
+          serviceAppointmentCounts[apt.serviceId].revenue += apt.price;
+        }
+      }
+    });
+
+    const popularServices = Object.entries(serviceAppointmentCounts)
+      .map(([serviceId, data]) => {
+        const service = allServices.find(s => s.id === serviceId);
+        return {
+          name: service?.name || 'Serviço removido',
+          count: data.count,
+          revenue: data.revenue,
+        };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const weeklyAppointments = weekDays.map((day, index) => ({
+      day,
+      count: currentMonthAppointments.filter(apt => new Date(apt.date).getDay() === index).length,
+    }));
+
+    const revenueByMonth: Array<{ month: string; revenue: number }> = [];
+    const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    
+    for (let i = 5; i >= 0; i--) {
+      const targetMonth = new Date(currentYear, currentMonth - i, 1);
+      const monthAppointments = allAppointments.filter(apt => {
+        const aptDate = new Date(apt.date);
+        return aptDate.getMonth() === targetMonth.getMonth() && aptDate.getFullYear() === targetMonth.getFullYear();
+      });
+      
+      const monthRevenue = monthAppointments
+        .filter(apt => apt.paymentStatus === 'paid')
+        .reduce((sum, apt) => sum + apt.price, 0);
+      
+      revenueByMonth.push({
+        month: monthNames[targetMonth.getMonth()],
+        revenue: monthRevenue,
+      });
+    }
+
+    return {
+      currentMonth: {
+        revenue: currentMonthRevenue,
+        pendingPayments: currentMonthPending,
+        totalAppointments: currentMonthAppointments.length,
+        completedAppointments: currentMonthAppointments.filter(apt => apt.status === 'completed').length,
+        cancelledAppointments: currentMonthAppointments.filter(apt => apt.status === 'cancelled').length,
+        pendingAppointments: currentMonthAppointments.filter(apt => apt.status === 'pending').length,
+      },
+      previousMonth: {
+        revenue: previousMonthRevenue,
+        totalAppointments: previousMonthAppointments.length,
+      },
+      totalClients: allClients.length,
+      newClientsThisMonth,
+      popularServices,
+      weeklyAppointments,
+      revenueByMonth,
+    };
+  }
+}
+
+export const supabaseStorage = new SupabaseStorage();
