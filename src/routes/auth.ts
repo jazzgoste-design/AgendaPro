@@ -5,6 +5,7 @@ import crypto from "crypto";
 import { db } from "../db";
 import { usersCustom, passwordResetTokens } from "../db/schema";
 import { eq } from "drizzle-orm";
+import { sendPasswordResetEmail } from "../services/email";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET as string;
@@ -101,6 +102,10 @@ router.post("/forgot-password", async (req, res) => {
       token,
       expiresAt
     });
+
+    const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+
+    await sendPasswordResetEmail(email, resetLink);
 
     return res.json({
       message: "Token de recuperação gerado",
