@@ -41,41 +41,35 @@ router.post("/register", async (req, res) => {
   }
 });
 
-router.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
+router.post("/signin", async (req, res) => {
+  const { email, password } = req.body;
 
-    const users = await db
-      .select()
-      .from(usersCustom)
-      .where(eq(usersCustom.email, email));
+  const user = await db
+    .select()
+    .from(usersCustom)
+    .where(eq(usersCustom.email, email))
+    .limit(1);
 
-    if (users.length === 0) {
-      return res.status(401).json({ error: "Credenciais inválidas" });
-    }
-
-    const user = users[0];
-
-    const passwordMatch = await bcrypt.compare(password, user.passwordHash);
-
-    if (!passwordMatch) {
-      return res.status(401).json({ error: "Credenciais inválidas" });
-    }
-
-    const token = jwt.sign(
-      { userId: user.id, email: user.email },
-      JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    return res.json({
-      message: "Login realizado com sucesso",
-      token
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Erro no login" });
+  if (user.length === 0) {
+    return res.status(401).json({ message: "Credenciais inválidas" });
   }
+
+  const validPassword = await bcrypt.compare(
+    password,
+    user[0].passwordHash
+  );
+
+  if (!validPassword) {
+    return res.status(401).json({ message: "Credenciais inválidas" });
+  }
+
+  const token = jwt.sign(
+    { userId: user[0].id },
+    process.env.JWT_SECRET!,
+    { expiresIn: "7d" }
+  );
+
+  res.json({ token });
 });
 
 router.post("/forgot-password", async (req, res) => {
