@@ -58,8 +58,17 @@ export function useAuth() {
 
   const signupMutation = useMutation({
     mutationFn: async (credentials: SignupCredentials) => {
-      const res = await apiRequest("POST", "/api/auth/signup", credentials);
-      return res.json();
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credentials),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Erro ao criar conta");
+      }
+      return data;
     },
   });
 
