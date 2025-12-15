@@ -91,6 +91,7 @@ export class DatabaseStorage implements IStorage {
     const [user] = await db.select({
       id: users.id,
       email: users.email,
+      emailVerified: users.emailVerified,
       firstName: users.firstName,
       lastName: users.lastName,
       profileImageUrl: users.profileImageUrl,
@@ -117,6 +118,7 @@ export class DatabaseStorage implements IStorage {
       .returning({
         id: users.id,
         email: users.email,
+        emailVerified: users.emailVerified,
         firstName: users.firstName,
         lastName: users.lastName,
         profileImageUrl: users.profileImageUrl,
@@ -133,6 +135,7 @@ export class DatabaseStorage implements IStorage {
     const [user] = await db.update(users).set({ ...data, updatedAt: new Date() }).where(eq(users.id, id)).returning({
       id: users.id,
       email: users.email,
+      emailVerified: users.emailVerified,
       firstName: users.firstName,
       lastName: users.lastName,
       profileImageUrl: users.profileImageUrl,
@@ -355,7 +358,7 @@ export class DatabaseStorage implements IStorage {
     );
     
     // New clients are those in current month who had no appointments before this month
-    const newClientsThisMonth = [...currentMonthClientPhones].filter(
+    const newClientsThisMonth = Array.from(currentMonthClientPhones).filter(
       phone => !previousAppointmentsClientPhones.has(phone)
     ).length;
 
