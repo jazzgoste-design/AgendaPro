@@ -76,47 +76,69 @@ export async function setupLocalAuth(app: Express) {
         return res.status(400).json({ message: "Email e senha são obrigatórios" });
       }
 
-      // Check if user already exists
-      const existingUsers = await db.select().from(users).where(eq(users.email, email)).limit(1);
-      if (existingUsers.length > 0) {
-        return res.status(400).json({ message: "Este email já está em uso" });
-      }
+      const supabase = getSupabaseClient();
+      
+      if (supabase) {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              first_name: firstName,
+              last_name: lastName,
+            },
+          },
+        });
 
-      // Create password hash
-      const salt = generateSalt();
-      const passwordHash = hashPassword(password, salt);
-      const fullHash = `${salt}:${passwordHash}`;
-
-      // Create user (not verified yet)
-      const [newUser] = await db.insert(users).values({
-        email,
-        passwordHash: fullHash,
-        emailVerified: false,
-        firstName: firstName || null,
-        lastName: lastName || null,
-      }).returning();
-
-      // Generate verification token
-      const verificationToken = jwt.sign(
-        { userId: newUser.id, email: newUser.email, type: "email_verification" },
-        JWT_SECRET,
-        { expiresIn: "24h" }
-      );
-
-      // Send verification email
-      const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
-      await sendEmailVerification(email, verifyLink);
-
-      res.json({ 
-        message: "Conta criada! Verifique seu email para ativar.",
-        requiresVerification: true,
-        user: {
-          id: newUser.id,
-          email: newUser.email,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
+        if (error) {
+          return res.status(400).json({ message: error.message });
         }
-      });
+
+        if (data.user) {
+          await db.insert(users).values({
+            id: data.user.id,
+            email: data.user.email || email,
+            emailVerified: false,
+            firstName: firstName || null,
+            lastName: lastName || null,
+          }).onConflictDoNothing();
+        }
+
+        res.json({ 
+          message: "Conta criada! Verifique seu email para ativar.",
+          requiresVerification: true,
+          user: data.user
+        });
+      } else {
+        const existingUsers = await db.select().from(users).where(eq(users.email, email)).limit(1);
+        if (existingUsers.length > 0) {
+          return res.status(400).json({ message: "Este email já está em uso" });
+        }
+
+        const salt = generateSalt();
+        const passwordHash = hashPassword(password, salt);
+        const fullHash = `${salt}:${passwordHash}`;
+
+        const [newUser] = await db.insert(users).values({
+          email,
+          passwordHash: fullHash,
+          emailVerified: true,
+          firstName: firstName || null,
+          lastName: lastName || null,
+        }).returning();
+
+        (req.session as any).userId = newUser.id;
+
+        res.json({ 
+          message: "Conta criada com sucesso!",
+          user: {
+            id: newUser.id,
+            email: newUser.email,
+            firstName: newUser.firstName,
+            lastName: newUser.lastName,
+          }
+        });
+      }
     } catch (error) {
       console.error("Signup error:", error);
       res.status(500).json({ message: "Erro ao criar conta" });
@@ -131,37 +153,71 @@ export async function setupLocalAuth(app: Express) {
         return res.status(400).json({ message: "Email e senha são obrigatórios" });
       }
 
-      // Find user
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-      if (!user || !user.passwordHash) {
-        return res.status(401).json({ message: "Email ou senha inválidos" });
+      const supabase = getSupabaseClient();
+      
+      if (supabase) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) {
+          return res.status(401).json({ message: "Email ou senha inválidos" });
+        }
+
+        if (data.user && data.session) {
+          (req.session as any).userId = data.user.id;
+          (req.session as any).supabaseUser = {
+            id: data.user.id,
+            email: data.user.email,
+            accessToken: data.session.access_token,
+            refreshToken: data.session.refresh_token,
+            expiresAt: data.session.expires_at,
+          };
+
+          await db.insert(users).values({
+            id: data.user.id,
+            email: data.user.email || null,
+            emailVerified: true,
+            firstName: data.user.user_metadata?.first_name || null,
+            lastName: data.user.user_metadata?.last_name || null,
+          }).onConflictDoUpdate({
+            target: users.id,
+            set: {
+              emailVerified: true,
+              firstName: data.user.user_metadata?.first_name,
+              lastName: data.user.user_metadata?.last_name,
+            }
+          });
+        }
+
+        res.json({ 
+          message: "Login realizado com sucesso!",
+          user: data.user 
+        });
+      } else {
+        const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+        if (!user || !user.passwordHash) {
+          return res.status(401).json({ message: "Email ou senha inválidos" });
+        }
+
+        const [salt, hash] = user.passwordHash.split(":");
+        if (!verifyPassword(password, salt, hash)) {
+          return res.status(401).json({ message: "Email ou senha inválidos" });
+        }
+
+        (req.session as any).userId = user.id;
+
+        res.json({ 
+          message: "Login realizado com sucesso",
+          user: {
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+          }
+        });
       }
-
-      // Check if email is verified
-      if (!user.emailVerified) {
-        return res.status(403).json({ message: "Por favor, confirme seu email antes de fazer login" });
-      }
-
-      // Verify password
-      const [salt, hash] = user.passwordHash.split(":");
-      if (!verifyPassword(password, salt, hash)) {
-        return res.status(401).json({ message: "Email ou senha inválidos" });
-      }
-
-      // Set up session
-      (req.session as any).userId = user.id;
-
-      // Generate JWT token
-      const token = jwt.sign(
-        { userId: user.id, email: user.email },
-        JWT_SECRET,
-        { expiresIn: "7d" }
-      );
-
-      res.json({ 
-        message: "Login realizado com sucesso",
-        token
-      });
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Erro ao fazer login" });
@@ -288,29 +344,49 @@ export async function setupLocalAuth(app: Express) {
         return res.status(400).json({ message: "Email é obrigatório" });
       }
 
-      // Check if user exists
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      const supabase = getSupabaseClient();
       
-      if (!user) {
-        return res.status(404).json({ message: "Email não encontrado" });
+      if (supabase) {
+        const redirectUrl = `${process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`}/reset-password`;
+        
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: redirectUrl,
+        });
+
+        if (error) {
+          console.error("Supabase reset password error:", error);
+          return res.status(400).json({ message: error.message });
+        }
+
+        res.json({ 
+          message: "Email de recuperação enviado com sucesso"
+        });
+      } else {
+        const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+        
+        if (!user) {
+          return res.json({ message: "Se o email existir, você receberá um link de recuperação" });
+        }
+
+        const resetToken = jwt.sign(
+          { userId: user.id, email: user.email, type: "password_reset" },
+          JWT_SECRET,
+          { expiresIn: "1h" }
+        );
+
+        const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+
+        try {
+          await sendPasswordResetEmail(email, resetLink);
+        } catch (emailError) {
+          console.error("Email send error:", emailError);
+          return res.status(500).json({ message: "Erro ao enviar email. Tente novamente." });
+        }
+
+        res.json({ 
+          message: "Email de recuperação enviado com sucesso"
+        });
       }
-
-      // Generate reset token
-      const resetToken = jwt.sign(
-        { userId: user.id, email: user.email, type: "password_reset" },
-        JWT_SECRET,
-        { expiresIn: "1h" }
-      );
-
-      // Build reset link
-      const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
-
-      // Send password reset email
-      await sendPasswordResetEmail(email, resetLink);
-
-      res.json({ 
-        message: "Email de recuperação enviado com sucesso"
-      });
     } catch (error) {
       console.error("Forgot password error:", error);
       res.status(500).json({ message: "Erro ao processar solicitação" });
