@@ -616,4 +616,6 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+import { SupabaseStorage } from "./supabaseStorage";
+
+export const storage = new SupabaseStorage();
