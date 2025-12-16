@@ -229,25 +229,42 @@ export default function Availability() {
     }
   };
 
-  // Delete a slot from the daily view
+  // Delete or mark a slot as unavailable from the daily view
   const deleteDailySlot = async (time: string, slotId?: string) => {
     try {
       const dateStr = selectedDate.toISOString().split('T')[0];
       
       if (slotId) {
+        // Custom slot - can be deleted
         await fetch(`/api/custom-daily-slots/${slotId}`, {
           method: 'DELETE',
           credentials: 'include'
         });
+        setDailySlots(prev => prev.filter(s => s.time !== time));
+        toast({ title: "Removido", description: `Horário ${time} removido.` });
       } else {
-        await fetch(`/api/custom-daily-slots?date=${dateStr}&time=${time}`, {
-          method: 'DELETE',
-          credentials: 'include'
+        // Predefined slot - mark as "Indisponível" instead of deleting
+        const res = await fetch('/api/custom-daily-slots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            date: dateStr,
+            time: time,
+            status: 'Indisponível'
+          })
         });
+        
+        if (res.ok) {
+          const newSlot = await res.json();
+          setDailySlots(prev => prev.map(s => 
+            s.time === time ? { ...s, status: 'Indisponível', id: newSlot.id } : s
+          ));
+          toast({ title: "Bloqueado", description: `Horário ${time} marcado como indisponível.` });
+        } else {
+          throw new Error('Failed to block slot');
+        }
       }
-      
-      setDailySlots(prev => prev.filter(s => s.time !== time));
-      toast({ title: "Removido", description: `Horário ${time} removido.` });
     } catch (error) {
       console.error('Erro ao remover horário:', error);
       toast({ title: "Erro", description: "Falha ao remover horário.", variant: "destructive" });
