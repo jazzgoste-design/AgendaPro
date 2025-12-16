@@ -16,12 +16,16 @@ export default function Settings() {
   const { toast } = useToast();
   const [businessName, setBusinessName] = useState("");
   const [location, setLocation] = useState("");
+  const [autoApproval, setAutoApproval] = useState(false);
+  const [whatsappReminders, setWhatsappReminders] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (user) {
       setBusinessName(user.businessName || "");
       setLocation(user.location || "");
+      setAutoApproval(user.autoApproval ?? false);
+      setWhatsappReminders(user.whatsappReminders ?? true);
     }
   }, [user]);
 
@@ -31,6 +35,8 @@ export default function Settings() {
       await apiRequest("PATCH", "/api/user", {
         businessName,
         location,
+        autoApproval,
+        whatsappReminders,
       });
       await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
@@ -83,14 +89,6 @@ export default function Settings() {
                   data-testid="input-location"
                 />
               </div>
-              <Button 
-                onClick={handleSave}
-                disabled={isSaving}
-                className="bg-primary text-black font-bold hover:bg-primary/90"
-                data-testid="button-save-settings"
-              >
-                {isSaving ? "Salvando..." : "Salvar Alterações"}
-              </Button>
             </CardContent>
           </Card>
 
@@ -104,17 +102,34 @@ export default function Settings() {
                   <Label className="text-base">Aprovação Automática</Label>
                   <p className="text-sm text-muted-foreground">Aceitar agendamentos automaticamente sem revisão.</p>
                 </div>
-                <Switch data-testid="switch-auto-approval" />
+                <Switch 
+                  checked={autoApproval}
+                  onCheckedChange={setAutoApproval}
+                  data-testid="switch-auto-approval" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label className="text-base">Lembretes por WhatsApp</Label>
                   <p className="text-sm text-muted-foreground">Enviar lembretes automáticos 24h antes.</p>
                 </div>
-                <Switch defaultChecked data-testid="switch-whatsapp-reminders" />
+                <Switch 
+                  checked={whatsappReminders}
+                  onCheckedChange={setWhatsappReminders}
+                  data-testid="switch-whatsapp-reminders" 
+                />
               </div>
             </CardContent>
           </Card>
+
+          <Button 
+            onClick={handleSave}
+            disabled={isSaving}
+            className="bg-primary text-black font-bold hover:bg-primary/90 w-full"
+            data-testid="button-save-settings"
+          >
+            {isSaving ? "Salvando..." : "Salvar Todas as Configurações"}
+          </Button>
         </div>
       </div>
     </Layout>

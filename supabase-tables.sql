@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
   business_name TEXT,
   phone TEXT,
   location TEXT,
+  auto_approval BOOLEAN DEFAULT false,
+  whatsapp_reminders BOOLEAN DEFAULT true,
   created_at TIMESTAMP DEFAULT NOW(),
   updated_at TIMESTAMP DEFAULT NOW()
 );

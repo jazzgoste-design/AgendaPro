@@ -51,6 +51,8 @@ function mapUser(data: any): PublicUser {
     businessName: data.business_name,
     phone: data.phone,
     location: data.location,
+    autoApproval: data.auto_approval ?? false,
+    whatsappReminders: data.whatsapp_reminders ?? true,
     createdAt: data.created_at ? new Date(data.created_at) : null,
     updatedAt: data.updated_at ? new Date(data.updated_at) : null,
   };
@@ -171,6 +173,8 @@ export class SupabaseStorage implements IStorage {
     if (userData.businessName !== undefined) snakeData.business_name = userData.businessName;
     if (userData.phone !== undefined) snakeData.phone = userData.phone;
     if (userData.location !== undefined) snakeData.location = userData.location;
+    if (userData.autoApproval !== undefined) snakeData.auto_approval = userData.autoApproval;
+    if (userData.whatsappReminders !== undefined) snakeData.whatsapp_reminders = userData.whatsappReminders;
 
     const { data, error } = await supabase
       .from('users')

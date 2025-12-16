@@ -26,6 +26,8 @@ export const users = pgTable("users", {
   businessName: text("business_name"),
   phone: text("phone"),
   location: text("location"),
+  autoApproval: boolean("auto_approval").default(false),
+  whatsappReminders: boolean("whatsapp_reminders").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

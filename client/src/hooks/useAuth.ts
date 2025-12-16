@@ -11,6 +11,8 @@ interface AuthUser {
   businessName: string | null;
   phone: string | null;
   location: string | null;
+  autoApproval: boolean | null;
+  whatsappReminders: boolean | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
