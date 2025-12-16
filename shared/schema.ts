@@ -89,6 +89,14 @@ export const clients = pgTable("clients", {
   lastVisit: timestamp("last_visit"),
 });
 
+export const customDailySlots = pgTable("custom_daily_slots", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  date: date("date").notNull(),
+  time: text("time").notNull(),
+  status: text("status").notNull().default('Livre'),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -131,6 +139,11 @@ export const insertClientSchema = createInsertSchema(clients).omit({
   lastVisit: true,
 });
 
+export const insertCustomDailySlotSchema = createInsertSchema(customDailySlots).omit({
+  id: true,
+  userId: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Service = typeof services.$inferSelect;
@@ -145,3 +158,5 @@ export type BlockedDate = typeof blockedDates.$inferSelect;
 export type InsertBlockedDate = z.infer<typeof insertBlockedDateSchema>;
 export type Client = typeof clients.$inferSelect;
 export type InsertClient = z.infer<typeof insertClientSchema>;
+export type CustomDailySlot = typeof customDailySlots.$inferSelect;
+export type InsertCustomDailySlot = z.infer<typeof insertCustomDailySlotSchema>;

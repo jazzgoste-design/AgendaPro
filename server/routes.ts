@@ -341,5 +341,59 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/custom-daily-slots", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { date, time, status } = req.body;
+      if (!date || !time) {
+        return res.status(400).json({ error: "Date and time are required" });
+      }
+      const slot = await storage.createCustomDailySlot(userId, date, time, status || 'Livre');
+      res.json(slot);
+    } catch (error) {
+      console.error("Failed to create custom daily slot:", error);
+      res.status(500).json({ error: "Failed to create custom daily slot" });
+    }
+  });
+
+  app.patch("/api/custom-daily-slots/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { status } = req.body;
+      if (!status) {
+        return res.status(400).json({ error: "Status is required" });
+      }
+      const slot = await storage.updateCustomDailySlot(req.params.id, status);
+      res.json(slot);
+    } catch (error) {
+      console.error("Failed to update custom daily slot:", error);
+      res.status(500).json({ error: "Failed to update custom daily slot" });
+    }
+  });
+
+  app.delete("/api/custom-daily-slots/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteCustomDailySlot(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Failed to delete custom daily slot:", error);
+      res.status(500).json({ error: "Failed to delete custom daily slot" });
+    }
+  });
+
+  app.delete("/api/custom-daily-slots", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { date, time } = req.query;
+      if (!date || !time || typeof date !== 'string' || typeof time !== 'string') {
+        return res.status(400).json({ error: "Date and time are required" });
+      }
+      await storage.deleteCustomDailySlotByTime(userId, date, time);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Failed to delete custom daily slot:", error);
+      res.status(500).json({ error: "Failed to delete custom daily slot" });
+    }
+  });
+
   return httpServer;
 }

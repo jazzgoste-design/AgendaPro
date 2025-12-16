@@ -73,14 +73,14 @@ export default function Availability() {
   const [blockedDateIds, setBlockedDateIds] = useState<Record<string, string>>({});
 
   // Daily Slots State
-  const [dailySlots, setDailySlots] = useState<Array<{ time: string; status: string }>>([]);
+  const [dailySlots, setDailySlots] = useState<Array<{ time: string; status: string; id?: string }>>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [isSelectedDayBlocked, setIsSelectedDayBlocked] = useState(false);
   
   // Daily Slot Edit State
   const [isDailySlotDialogOpen, setIsDailySlotDialogOpen] = useState(false);
-  const [editingDailySlot, setEditingDailySlot] = useState<{ time: string; status: string } | null>(null);
+  const [editingDailySlot, setEditingDailySlot] = useState<{ time: string; status: string; id?: string } | null>(null);
   
   // Add New Daily Slot State
   const [isAddDailySlotDialogOpen, setIsAddDailySlotDialogOpen] = useState(false);
@@ -185,7 +185,7 @@ export default function Availability() {
   };
 
   // Add a new slot to the daily view
-  const addDailySlot = () => {
+  const addDailySlot = async () => {
     if (!newDailySlotForm.time) {
       toast({ title: "Erro", description: "Selecione um horário.", variant: "destructive" });
       return;
@@ -197,45 +197,112 @@ export default function Availability() {
       return;
     }
 
-    const newSlots = [...dailySlots, { time: newDailySlotForm.time, status: newDailySlotForm.status }]
-      .sort((a, b) => a.time.localeCompare(b.time));
-    
-    setDailySlots(newSlots);
-    setIsAddDailySlotDialogOpen(false);
-    setNewDailySlotForm({ time: "09:00", status: "Livre" });
-    
-    toast({ title: "Sucesso", description: `Horário ${newDailySlotForm.time} adicionado.` });
+    try {
+      const dateStr = selectedDate.toISOString().split('T')[0];
+      const res = await fetch('/api/custom-daily-slots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          date: dateStr,
+          time: newDailySlotForm.time,
+          status: newDailySlotForm.status
+        })
+      });
+
+      if (res.ok) {
+        const newSlot = await res.json();
+        const newSlots = [...dailySlots, { time: newSlot.time, status: newSlot.status, id: newSlot.id }]
+          .sort((a, b) => a.time.localeCompare(b.time));
+        
+        setDailySlots(newSlots);
+        setIsAddDailySlotDialogOpen(false);
+        setNewDailySlotForm({ time: "09:00", status: "Livre" });
+        
+        toast({ title: "Sucesso", description: `Horário ${newDailySlotForm.time} adicionado.` });
+      } else {
+        toast({ title: "Erro", description: "Falha ao adicionar horário.", variant: "destructive" });
+      }
+    } catch (error) {
+      console.error('Erro ao adicionar horário:', error);
+      toast({ title: "Erro", description: "Falha ao adicionar horário.", variant: "destructive" });
+    }
   };
 
   // Delete a slot from the daily view
-  const deleteDailySlot = (time: string) => {
-    setDailySlots(prev => prev.filter(s => s.time !== time));
-    toast({ title: "Removido", description: `Horário ${time} removido.` });
+  const deleteDailySlot = async (time: string, slotId?: string) => {
+    try {
+      const dateStr = selectedDate.toISOString().split('T')[0];
+      
+      if (slotId) {
+        await fetch(`/api/custom-daily-slots/${slotId}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+      } else {
+        await fetch(`/api/custom-daily-slots?date=${dateStr}&time=${time}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+      }
+      
+      setDailySlots(prev => prev.filter(s => s.time !== time));
+      toast({ title: "Removido", description: `Horário ${time} removido.` });
+    } catch (error) {
+      console.error('Erro ao remover horário:', error);
+      toast({ title: "Erro", description: "Falha ao remover horário.", variant: "destructive" });
+    }
   };
 
   // Open dialog to edit daily slot status
-  const openDailySlotDialog = (slot: { time: string; status: string }) => {
+  const openDailySlotDialog = (slot: { time: string; status: string; id?: string }) => {
     setEditingDailySlot(slot);
     setIsDailySlotDialogOpen(true);
   };
 
   // Update daily slot status
-  const updateDailySlotStatus = (newStatus: string) => {
+  const updateDailySlotStatus = async (newStatus: string) => {
     if (!editingDailySlot) return;
     
-    setDailySlots(prev => prev.map(slot => 
-      slot.time === editingDailySlot.time 
-        ? { ...slot, status: newStatus }
-        : slot
-    ));
-    
-    toast({ 
-      title: "Status atualizado", 
-      description: `Horário ${editingDailySlot.time} alterado para ${newStatus}.` 
-    });
-    
-    setIsDailySlotDialogOpen(false);
-    setEditingDailySlot(null);
+    try {
+      const dateStr = selectedDate.toISOString().split('T')[0];
+      
+      if ((editingDailySlot as any).id) {
+        // Update existing custom slot
+        await fetch(`/api/custom-daily-slots/${(editingDailySlot as any).id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ status: newStatus })
+        });
+      } else {
+        // Create new custom slot to override the base slot
+        await fetch('/api/custom-daily-slots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            date: dateStr,
+            time: editingDailySlot.time,
+            status: newStatus
+          })
+        });
+      }
+      
+      // Reload to get updated data
+      loadDailySlots();
+      
+      toast({ 
+        title: "Status atualizado", 
+        description: `Horário ${editingDailySlot.time} alterado para ${newStatus}.` 
+      });
+      
+      setIsDailySlotDialogOpen(false);
+      setEditingDailySlot(null);
+    } catch (error) {
+      console.error('Erro ao atualizar status:', error);
+      toast({ title: "Erro", description: "Falha ao atualizar status.", variant: "destructive" });
+    }
   };
 
   // Open dialog to add new slot
@@ -749,7 +816,7 @@ export default function Availability() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => deleteDailySlot(slot.time)}
+                          onClick={() => deleteDailySlot(slot.time, slot.id)}
                           className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-destructive/90 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive"
                           data-testid={`btn-delete-daily-slot-${idx}`}
                         >

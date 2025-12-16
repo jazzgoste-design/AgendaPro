@@ -659,61 +659,123 @@ export class SupabaseStorage implements IStorage {
     };
   }
 
-  async getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string }>> {
+  async getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>> {
     const targetDate = new Date(date + 'T00:00:00');
     const dayOfWeek = targetDate.getDay();
 
-    const [availabilityRes, breaksRes, blockedRes, appointmentsRes] = await Promise.all([
+    const [availabilityRes, breaksRes, blockedRes, appointmentsRes, customSlotsRes] = await Promise.all([
       supabase.from('availability').select('*').eq('user_id', userId).eq('day_of_week', dayOfWeek),
       supabase.from('breaks').select('*').eq('user_id', userId),
       supabase.from('blocked_dates').select('*').eq('user_id', userId).eq('date', date),
-      supabase.from('appointments').select('*').eq('user_id', userId).eq('date', date).neq('status', 'cancelled')
+      supabase.from('appointments').select('*').eq('user_id', userId).eq('date', date).neq('status', 'cancelled'),
+      supabase.from('custom_daily_slots').select('*').eq('user_id', userId).eq('date', date)
     ]);
 
     const availability = availabilityRes.data?.[0];
     const breaks = breaksRes.data || [];
     const isBlocked = (blockedRes.data?.length || 0) > 0;
     const bookedAppointments = appointmentsRes.data || [];
+    const customSlots = customSlotsRes.data || [];
 
-    if (isBlocked || !availability || !availability.is_active) {
+    if (isBlocked) {
       return [];
     }
 
-    const slots: Array<{ time: string; status: string }> = [];
+    const slots: Array<{ time: string; status: string; id?: string }> = [];
     const slotDuration = 30;
 
-    const [startH, startM] = availability.start_time.split(':').map(Number);
-    const [endH, endM] = availability.end_time.split(':').map(Number);
-    const startMinutes = startH * 60 + startM;
-    const endMinutes = endH * 60 + endM;
+    // Add slots from availability schedule
+    if (availability && availability.is_active) {
+      const [startH, startM] = availability.start_time.split(':').map(Number);
+      const [endH, endM] = availability.end_time.split(':').map(Number);
+      const startMinutes = startH * 60 + startM;
+      const endMinutes = endH * 60 + endM;
 
-    for (let mins = startMinutes; mins < endMinutes; mins += slotDuration) {
-      const h = Math.floor(mins / 60).toString().padStart(2, '0');
-      const m = (mins % 60).toString().padStart(2, '0');
-      const timeStr = `${h}:${m}`;
+      for (let mins = startMinutes; mins < endMinutes; mins += slotDuration) {
+        const h = Math.floor(mins / 60).toString().padStart(2, '0');
+        const m = (mins % 60).toString().padStart(2, '0');
+        const timeStr = `${h}:${m}`;
 
-      let status = 'Livre';
+        let status = 'Livre';
 
-      const isBooked = bookedAppointments.some((apt: any) => apt.time === timeStr);
-      if (isBooked) {
-        status = 'Ocupado';
+        const isBooked = bookedAppointments.some((apt: any) => apt.time === timeStr);
+        if (isBooked) {
+          status = 'Ocupado';
+        }
+
+        const isBreak = breaks.some((brk: any) => {
+          const [bStartH, bStartM] = brk.start_time.split(':').map(Number);
+          const [bEndH, bEndM] = brk.end_time.split(':').map(Number);
+          const bStart = bStartH * 60 + bStartM;
+          const bEnd = bEndH * 60 + bEndM;
+          return mins >= bStart && mins < bEnd;
+        });
+        if (isBreak) {
+          status = 'Intervalo';
+        }
+
+        slots.push({ time: timeStr, status });
       }
-
-      const isBreak = breaks.some((brk: any) => {
-        const [bStartH, bStartM] = brk.start_time.split(':').map(Number);
-        const [bEndH, bEndM] = brk.end_time.split(':').map(Number);
-        const bStart = bStartH * 60 + bStartM;
-        const bEnd = bEndH * 60 + bEndM;
-        return mins >= bStart && mins < bEnd;
-      });
-      if (isBreak) {
-        status = 'Intervalo';
-      }
-
-      slots.push({ time: timeStr, status });
     }
 
+    // Add custom slots that are not already in the list
+    for (const customSlot of customSlots) {
+      const existingIndex = slots.findIndex(s => s.time === customSlot.time);
+      if (existingIndex >= 0) {
+        // Update status if custom slot exists
+        slots[existingIndex].status = customSlot.status;
+        slots[existingIndex].id = customSlot.id;
+      } else {
+        // Add new custom slot
+        slots.push({ time: customSlot.time, status: customSlot.status, id: customSlot.id });
+      }
+    }
+
+    // Sort by time
+    slots.sort((a, b) => a.time.localeCompare(b.time));
+
     return slots;
+  }
+
+  async createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }> {
+    const { data, error } = await supabase
+      .from('custom_daily_slots')
+      .insert({
+        user_id: userId,
+        date,
+        time,
+        status
+      })
+      .select()
+      .single();
+    
+    if (error) throw error;
+    return { id: data.id, time: data.time, status: data.status };
+  }
+
+  async updateCustomDailySlot(id: string, status: string): Promise<{ id: string; time: string; status: string } | undefined> {
+    const { data, error } = await supabase
+      .from('custom_daily_slots')
+      .update({ status })
+      .eq('id', id)
+      .select()
+      .single();
+    
+    if (error || !data) return undefined;
+    return { id: data.id, time: data.time, status: data.status };
+  }
+
+  async deleteCustomDailySlot(id: string): Promise<void> {
+    await supabase.from('custom_daily_slots').delete().eq('id', id);
+  }
+
+  async deleteCustomDailySlotByTime(userId: string, date: string, time: string): Promise<void> {
+    await supabase
+      .from('custom_daily_slots')
+      .delete()
+      .eq('user_id', userId)
+      .eq('date', date)
+      .eq('time', time);
   }
 }
 

@@ -20,6 +20,7 @@ import {
   breaks,
   blockedDates,
   clients,
+  customDailySlots,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
@@ -64,7 +65,11 @@ export interface IStorage {
   updateClientStats(userId: string, phone: string, amount: number): Promise<void>;
   
   getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
-  getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string }>>;
+  getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
+  createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }>;
+  updateCustomDailySlot(id: string, status: string): Promise<{ id: string; time: string; status: string } | undefined>;
+  deleteCustomDailySlot(id: string): Promise<void>;
+  deleteCustomDailySlotByTime(userId: string, date: string, time: string): Promise<void>;
 }
 
 export interface DetailedMetrics {
@@ -435,11 +440,11 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string }>> {
+  async getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>> {
     const targetDate = new Date(date + 'T00:00:00');
     const dayOfWeek = targetDate.getDay();
 
-    const [availabilityRecords, breakRecords, blockedRecords, bookedAppointments] = await Promise.all([
+    const [availabilityRecords, breakRecords, blockedRecords, bookedAppointments, customSlotsRecords] = await Promise.all([
       db.select().from(availability).where(and(eq(availability.userId, userId), eq(availability.dayOfWeek, dayOfWeek))),
       db.select().from(breaks).where(eq(breaks.userId, userId)),
       db.select().from(blockedDates).where(and(eq(blockedDates.userId, userId), eq(blockedDates.date, date))),
@@ -449,51 +454,95 @@ export class DatabaseStorage implements IStorage {
           eq(appointments.date, date),
           sql`${appointments.status} != 'cancelled'`
         )
-      )
+      ),
+      db.select().from(customDailySlots).where(and(eq(customDailySlots.userId, userId), eq(customDailySlots.date, date)))
     ]);
 
     const availabilityRecord = availabilityRecords[0];
     const isBlocked = blockedRecords.length > 0;
 
-    if (isBlocked || !availabilityRecord || !availabilityRecord.isActive) {
+    if (isBlocked) {
       return [];
     }
 
-    const slots: Array<{ time: string; status: string }> = [];
+    const slots: Array<{ time: string; status: string; id?: string }> = [];
     const slotDuration = 30;
 
-    const [startH, startM] = availabilityRecord.startTime.split(':').map(Number);
-    const [endH, endM] = availabilityRecord.endTime.split(':').map(Number);
-    const startMinutes = startH * 60 + startM;
-    const endMinutes = endH * 60 + endM;
+    if (availabilityRecord && availabilityRecord.isActive) {
+      const [startH, startM] = availabilityRecord.startTime.split(':').map(Number);
+      const [endH, endM] = availabilityRecord.endTime.split(':').map(Number);
+      const startMinutes = startH * 60 + startM;
+      const endMinutes = endH * 60 + endM;
 
-    for (let mins = startMinutes; mins < endMinutes; mins += slotDuration) {
-      const h = Math.floor(mins / 60).toString().padStart(2, '0');
-      const m = (mins % 60).toString().padStart(2, '0');
-      const timeStr = `${h}:${m}`;
+      for (let mins = startMinutes; mins < endMinutes; mins += slotDuration) {
+        const h = Math.floor(mins / 60).toString().padStart(2, '0');
+        const m = (mins % 60).toString().padStart(2, '0');
+        const timeStr = `${h}:${m}`;
 
-      let status = 'Livre';
+        let status = 'Livre';
 
-      const isBooked = bookedAppointments.some(apt => apt.time === timeStr);
-      if (isBooked) {
-        status = 'Ocupado';
+        const isBooked = bookedAppointments.some(apt => apt.time === timeStr);
+        if (isBooked) {
+          status = 'Ocupado';
+        }
+
+        const isBreak = breakRecords.some(brk => {
+          const [bStartH, bStartM] = brk.startTime.split(':').map(Number);
+          const [bEndH, bEndM] = brk.endTime.split(':').map(Number);
+          const bStart = bStartH * 60 + bStartM;
+          const bEnd = bEndH * 60 + bEndM;
+          return mins >= bStart && mins < bEnd;
+        });
+        if (isBreak) {
+          status = 'Intervalo';
+        }
+
+        slots.push({ time: timeStr, status });
       }
-
-      const isBreak = breakRecords.some(brk => {
-        const [bStartH, bStartM] = brk.startTime.split(':').map(Number);
-        const [bEndH, bEndM] = brk.endTime.split(':').map(Number);
-        const bStart = bStartH * 60 + bStartM;
-        const bEnd = bEndH * 60 + bEndM;
-        return mins >= bStart && mins < bEnd;
-      });
-      if (isBreak) {
-        status = 'Intervalo';
-      }
-
-      slots.push({ time: timeStr, status });
     }
 
+    for (const customSlot of customSlotsRecords) {
+      const existingIndex = slots.findIndex(s => s.time === customSlot.time);
+      if (existingIndex >= 0) {
+        slots[existingIndex].status = customSlot.status;
+        slots[existingIndex].id = customSlot.id;
+      } else {
+        slots.push({ time: customSlot.time, status: customSlot.status, id: customSlot.id });
+      }
+    }
+
+    slots.sort((a, b) => a.time.localeCompare(b.time));
     return slots;
+  }
+
+  async createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }> {
+    const [slot] = await db.insert(customDailySlots).values({
+      userId,
+      date,
+      time,
+      status
+    }).returning();
+    return { id: slot.id, time: slot.time, status: slot.status };
+  }
+
+  async updateCustomDailySlot(id: string, status: string): Promise<{ id: string; time: string; status: string } | undefined> {
+    const [slot] = await db.update(customDailySlots).set({ status }).where(eq(customDailySlots.id, id)).returning();
+    if (!slot) return undefined;
+    return { id: slot.id, time: slot.time, status: slot.status };
+  }
+
+  async deleteCustomDailySlot(id: string): Promise<void> {
+    await db.delete(customDailySlots).where(eq(customDailySlots.id, id));
+  }
+
+  async deleteCustomDailySlotByTime(userId: string, date: string, time: string): Promise<void> {
+    await db.delete(customDailySlots).where(
+      and(
+        eq(customDailySlots.userId, userId),
+        eq(customDailySlots.date, date),
+        eq(customDailySlots.time, time)
+      )
+    );
   }
 }
 
