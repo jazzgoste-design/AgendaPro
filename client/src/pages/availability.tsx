@@ -76,10 +76,15 @@ export default function Availability() {
   const [dailySlots, setDailySlots] = useState<Array<{ time: string; status: string }>>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+  const [isSelectedDayBlocked, setIsSelectedDayBlocked] = useState(false);
   
   // Daily Slot Edit State
   const [isDailySlotDialogOpen, setIsDailySlotDialogOpen] = useState(false);
   const [editingDailySlot, setEditingDailySlot] = useState<{ time: string; status: string } | null>(null);
+  
+  // Add New Daily Slot State
+  const [isAddDailySlotDialogOpen, setIsAddDailySlotDialogOpen] = useState(false);
+  const [newDailySlotForm, setNewDailySlotForm] = useState({ time: "09:00", status: "Livre" });
 
   // Load data from API
   useEffect(() => {
@@ -162,6 +167,10 @@ export default function Availability() {
   const loadDailySlots = async () => {
     setIsLoadingSlots(true);
     try {
+      // Check if the day is blocked
+      const isBlocked = blockedDates.some(d => d.toDateString() === selectedDate.toDateString());
+      setIsSelectedDayBlocked(isBlocked);
+      
       const dateStr = selectedDate.toISOString().split('T')[0];
       const res = await fetch(`/api/availability/daily?date=${dateStr}`, { credentials: 'include' });
       if (res.ok) {
@@ -173,6 +182,35 @@ export default function Availability() {
     } finally {
       setIsLoadingSlots(false);
     }
+  };
+
+  // Add a new slot to the daily view
+  const addDailySlot = () => {
+    if (!newDailySlotForm.time) {
+      toast({ title: "Erro", description: "Selecione um horário.", variant: "destructive" });
+      return;
+    }
+
+    // Check if slot already exists
+    if (dailySlots.some(s => s.time === newDailySlotForm.time)) {
+      toast({ title: "Erro", description: "Este horário já existe.", variant: "destructive" });
+      return;
+    }
+
+    const newSlots = [...dailySlots, { time: newDailySlotForm.time, status: newDailySlotForm.status }]
+      .sort((a, b) => a.time.localeCompare(b.time));
+    
+    setDailySlots(newSlots);
+    setIsAddDailySlotDialogOpen(false);
+    setNewDailySlotForm({ time: "09:00", status: "Livre" });
+    
+    toast({ title: "Sucesso", description: `Horário ${newDailySlotForm.time} adicionado.` });
+  };
+
+  // Delete a slot from the daily view
+  const deleteDailySlot = (time: string) => {
+    setDailySlots(prev => prev.filter(s => s.time !== time));
+    toast({ title: "Removido", description: `Horário ${time} removido.` });
   };
 
   // Open dialog to edit daily slot status
@@ -609,7 +647,7 @@ export default function Availability() {
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <CardTitle>Horários do Dia</CardTitle>
-                  <CardDescription>Clique em um horário para alterar seu status (Livre, Ocupado ou Indisponível).</CardDescription>
+                  <CardDescription>Visualize e organize os horários do dia. Pausas e bloqueios são aplicados automaticamente.</CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
                   <Input 
@@ -625,40 +663,92 @@ export default function Availability() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="mb-4 p-3 bg-secondary/30 rounded-lg border border-border">
-                  <p className="font-medium">{dayNames[selectedDate.getDay()]}, {selectedDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <div className="mb-4 p-3 bg-secondary/30 rounded-lg border border-border flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">{dayNames[selectedDate.getDay()]}, {selectedDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    {isSelectedDayBlocked && (
+                      <p className="text-sm text-red-400 flex items-center gap-1 mt-1">
+                        <Ban className="w-4 h-4" /> Este dia está bloqueado
+                      </p>
+                    )}
+                    {breaks.length > 0 && (
+                      <p className="text-sm text-yellow-400 flex items-center gap-1 mt-1">
+                        <Clock className="w-4 h-4" /> Pausas configuradas: {breaks.map(b => `${b.name} (${b.start}-${b.end})`).join(', ')}
+                      </p>
+                    )}
+                  </div>
+                  {!isSelectedDayBlocked && (
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setIsAddDailySlotDialogOpen(true)}
+                      className="gap-1"
+                      data-testid="btn-add-daily-slot"
+                    >
+                      <Plus className="w-4 h-4" /> Adicionar Horário
+                    </Button>
+                  )}
                 </div>
 
                 {isLoadingSlots ? (
                   <div className="flex justify-center py-8">
                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
                   </div>
+                ) : isSelectedDayBlocked ? (
+                  <div className="text-center py-12 text-red-400 border border-dashed border-red-500/30 rounded-lg bg-red-500/5">
+                    <Ban className="w-12 h-12 mx-auto mb-3 opacity-70" />
+                    <p className="font-bold text-lg">Dia Bloqueado</p>
+                    <p className="text-sm mt-2 text-muted-foreground">Este dia está marcado como indisponível.</p>
+                    <p className="text-sm text-muted-foreground">Para desbloquear, vá até a aba "Bloqueios".</p>
+                  </div>
                 ) : dailySlots.length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
                     <CalendarOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
                     <p>Nenhum horário disponível para esta data.</p>
-                    <p className="text-sm mt-1">Configure o horário semanal na aba "Horário Semanal".</p>
+                    <p className="text-sm mt-1">Configure o horário semanal na aba "Horário Semanal" ou adicione horários manualmente.</p>
+                    <Button 
+                      variant="secondary" 
+                      size="sm"
+                      onClick={() => setIsAddDailySlotDialogOpen(true)}
+                      className="mt-4 gap-1"
+                    >
+                      <Plus className="w-4 h-4" /> Adicionar Horário
+                    </Button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                     {dailySlots.map((slot, idx) => (
-                      <button 
+                      <div 
                         key={idx}
                         data-testid={`daily-slot-${idx}`}
-                        onClick={() => openDailySlotDialog(slot)}
-                        className={`p-3 rounded-lg border text-center transition-all cursor-pointer hover:scale-105 hover:shadow-lg ${
+                        className={`relative group p-3 rounded-lg border text-center transition-all ${
                           slot.status === 'Ocupado' 
-                            ? 'border-red-500/30 bg-red-500/10 text-red-400 hover:border-red-500/60' 
+                            ? 'border-red-500/30 bg-red-500/10 text-red-400' 
                             : slot.status === 'Intervalo' 
-                              ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400 hover:border-yellow-500/60' 
+                              ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400' 
                               : slot.status === 'Indisponível'
-                                ? 'border-gray-500/30 bg-gray-500/10 text-gray-400 hover:border-gray-500/60'
-                                : 'border-green-500/30 bg-green-500/10 text-green-400 hover:border-green-500/60'
+                                ? 'border-gray-500/30 bg-gray-500/10 text-gray-400'
+                                : 'border-green-500/30 bg-green-500/10 text-green-400'
                         }`}
                       >
-                        <div className="font-mono font-bold text-lg">{slot.time}</div>
-                        <div className="text-xs mt-1 opacity-80">{slot.status}</div>
-                      </button>
+                        <button
+                          onClick={() => openDailySlotDialog(slot)}
+                          className="w-full cursor-pointer hover:opacity-80"
+                          data-testid={`btn-edit-daily-slot-${idx}`}
+                        >
+                          <div className="font-mono font-bold text-lg">{slot.time}</div>
+                          <div className="text-xs mt-1 opacity-80">{slot.status}</div>
+                        </button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => deleteDailySlot(slot.time)}
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-destructive/90 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive"
+                          data-testid={`btn-delete-daily-slot-${idx}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -939,6 +1029,68 @@ export default function Availability() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsDailySlotDialogOpen(false)}>Cancelar</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog for adding new daily slot */}
+        <Dialog open={isAddDailySlotDialogOpen} onOpenChange={setIsAddDailySlotDialogOpen}>
+          <DialogContent className="bg-card border-border sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Adicionar Novo Horário</DialogTitle>
+              <DialogDescription>
+                {selectedDate.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>Horário</Label>
+                <Input 
+                  type="time" 
+                  value={newDailySlotForm.time}
+                  onChange={(e) => setNewDailySlotForm({...newDailySlotForm, time: e.target.value})}
+                  className="bg-secondary border-border"
+                  data-testid="input-new-daily-slot-time"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Status Inicial</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setNewDailySlotForm({...newDailySlotForm, status: 'Livre'})}
+                    className={`flex-col h-16 ${newDailySlotForm.status === 'Livre' ? 'border-green-500 bg-green-500/10' : ''}`}
+                    data-testid="btn-new-slot-livre"
+                  >
+                    <div className="w-3 h-3 rounded-full bg-green-500 mb-1" />
+                    <span className="text-xs">Livre</span>
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setNewDailySlotForm({...newDailySlotForm, status: 'Ocupado'})}
+                    className={`flex-col h-16 ${newDailySlotForm.status === 'Ocupado' ? 'border-red-500 bg-red-500/10' : ''}`}
+                    data-testid="btn-new-slot-ocupado"
+                  >
+                    <div className="w-3 h-3 rounded-full bg-red-500 mb-1" />
+                    <span className="text-xs">Ocupado</span>
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setNewDailySlotForm({...newDailySlotForm, status: 'Indisponível'})}
+                    className={`flex-col h-16 ${newDailySlotForm.status === 'Indisponível' ? 'border-gray-500 bg-gray-500/10' : ''}`}
+                    data-testid="btn-new-slot-indisponivel"
+                  >
+                    <div className="w-3 h-3 rounded-full bg-gray-500 mb-1" />
+                    <span className="text-xs">Indisponível</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsAddDailySlotDialogOpen(false)}>Cancelar</Button>
+              <Button onClick={addDailySlot} className="bg-primary text-black" data-testid="btn-confirm-add-daily-slot">
+                <Plus className="w-4 h-4 mr-2" /> Adicionar
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
