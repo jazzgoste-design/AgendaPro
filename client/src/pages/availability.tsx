@@ -295,6 +295,7 @@ export default function Availability() {
             return day;
           }));
           toast({ title: "Sucesso", description: "Horário atualizado!" });
+          loadDailySlots();
         }
       } else {
         // Create new slot
@@ -326,6 +327,7 @@ export default function Availability() {
             return day;
           }));
           toast({ title: "Sucesso", description: "Horário adicionado!" });
+          loadDailySlots();
         }
       }
       setIsSlotDialogOpen(false);
@@ -356,6 +358,7 @@ export default function Availability() {
         return day;
       }));
       toast({ title: "Removido", description: "Horário excluído." });
+      loadDailySlots();
     } catch (error) {
       toast({ title: "Erro", description: "Falha ao remover horário.", variant: "destructive" });
     }
@@ -387,6 +390,7 @@ export default function Availability() {
           }
           return day;
         }));
+        loadDailySlots();
       }
     } catch (error) {
       toast({ title: "Erro", description: "Falha ao atualizar status.", variant: "destructive" });
@@ -428,6 +432,7 @@ export default function Availability() {
           return day;
         }));
         toast({ title: "Sucesso", description: "Horário padrão adicionado!" });
+        loadDailySlots();
       }
     } catch (error) {
       toast({ title: "Erro", description: "Falha ao adicionar horário.", variant: "destructive" });
@@ -463,6 +468,7 @@ export default function Availability() {
         }]);
         setNewBreak({ name: "", start: "", end: "" });
         toast({ title: "Pausa adicionada", description: "Horário de pausa configurado com sucesso." });
+        loadDailySlots();
       }
     } catch (error) {
       toast({ title: "Erro", description: "Falha ao adicionar pausa.", variant: "destructive" });
@@ -477,6 +483,7 @@ export default function Availability() {
       });
       setBreaks(breaks.filter(b => b.id !== id));
       toast({ title: "Pausa removida", description: "A pausa foi excluída." });
+      loadDailySlots();
     } catch (error) {
       toast({ title: "Erro", description: "Falha ao remover pausa.", variant: "destructive" });
     }
