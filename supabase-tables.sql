@@ -83,6 +83,15 @@ CREATE TABLE IF NOT EXISTS clients (
   last_visit TIMESTAMP
 );
 
+-- Horários personalizados por dia
+CREATE TABLE IF NOT EXISTS custom_daily_slots (
+  id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date DATE NOT NULL,
+  time TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Livre'
+);
+
 -- Sessões de autenticação
 CREATE TABLE IF NOT EXISTS sessions (
   sid VARCHAR PRIMARY KEY,
