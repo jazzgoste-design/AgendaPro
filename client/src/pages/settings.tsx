@@ -1,11 +1,53 @@
+import { useState, useEffect } from "react";
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function Settings() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [businessName, setBusinessName] = useState("");
+  const [location, setLocation] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setBusinessName(user.businessName || "");
+      setLocation(user.location || "");
+    }
+  }, [user]);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await apiRequest("PATCH", "/api/user", {
+        businessName,
+        location,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Sucesso",
+        description: "Configurações salvas com sucesso!",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Falha ao salvar configurações.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <Layout>
       <div className="space-y-6 animate-in fade-in duration-500">
@@ -23,13 +65,32 @@ export default function Settings() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label>Nome do Negócio</Label>
-                <Input defaultValue="Minha Barbearia" className="bg-secondary border-border" />
+                <Input 
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="Nome do seu negócio"
+                  className="bg-secondary border-border"
+                  data-testid="input-business-name"
+                />
               </div>
               <div className="space-y-2">
                 <Label>Endereço</Label>
-                <Input defaultValue="Rua Exemplo, 123" className="bg-secondary border-border" />
+                <Input 
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Endereço do seu negócio"
+                  className="bg-secondary border-border"
+                  data-testid="input-location"
+                />
               </div>
-              <Button className="bg-primary text-black font-bold hover:bg-primary/90">Salvar Alterações</Button>
+              <Button 
+                onClick={handleSave}
+                disabled={isSaving}
+                className="bg-primary text-black font-bold hover:bg-primary/90"
+                data-testid="button-save-settings"
+              >
+                {isSaving ? "Salvando..." : "Salvar Alterações"}
+              </Button>
             </CardContent>
           </Card>
 
@@ -43,14 +104,14 @@ export default function Settings() {
                   <Label className="text-base">Aprovação Automática</Label>
                   <p className="text-sm text-muted-foreground">Aceitar agendamentos automaticamente sem revisão.</p>
                 </div>
-                <Switch />
+                <Switch data-testid="switch-auto-approval" />
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label className="text-base">Lembretes por WhatsApp</Label>
                   <p className="text-sm text-muted-foreground">Enviar lembretes automáticos 24h antes.</p>
                 </div>
-                <Switch defaultChecked />
+                <Switch defaultChecked data-testid="switch-whatsapp-reminders" />
               </div>
             </CardContent>
           </Card>
