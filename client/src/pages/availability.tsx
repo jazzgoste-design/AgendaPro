@@ -76,6 +76,10 @@ export default function Availability() {
   const [dailySlots, setDailySlots] = useState<Array<{ time: string; status: string }>>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+  
+  // Daily Slot Edit State
+  const [isDailySlotDialogOpen, setIsDailySlotDialogOpen] = useState(false);
+  const [editingDailySlot, setEditingDailySlot] = useState<{ time: string; status: string } | null>(null);
 
   // Load data from API
   useEffect(() => {
@@ -169,6 +173,31 @@ export default function Availability() {
     } finally {
       setIsLoadingSlots(false);
     }
+  };
+
+  // Open dialog to edit daily slot status
+  const openDailySlotDialog = (slot: { time: string; status: string }) => {
+    setEditingDailySlot(slot);
+    setIsDailySlotDialogOpen(true);
+  };
+
+  // Update daily slot status
+  const updateDailySlotStatus = (newStatus: string) => {
+    if (!editingDailySlot) return;
+    
+    setDailySlots(prev => prev.map(slot => 
+      slot.time === editingDailySlot.time 
+        ? { ...slot, status: newStatus }
+        : slot
+    ));
+    
+    toast({ 
+      title: "Status atualizado", 
+      description: `Horário ${editingDailySlot.time} alterado para ${newStatus}.` 
+    });
+    
+    setIsDailySlotDialogOpen(false);
+    setEditingDailySlot(null);
   };
 
   // Open dialog to add new slot
@@ -498,23 +527,12 @@ export default function Availability() {
               <CardContent className="space-y-4">
                 {weeklySchedule.map((day) => (
                   <div key={day.dayOfWeek} className="p-4 rounded-lg border border-border bg-secondary/20">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${day.slots.some(s => s.isActive) ? 'bg-green-500' : 'bg-gray-500'}`} />
-                        <span className="font-bold text-lg">{day.dayName}</span>
-                        <span className="text-sm text-muted-foreground">
-                          ({day.slots.filter(s => s.isActive).length} horário{day.slots.filter(s => s.isActive).length !== 1 ? 's' : ''} ativo{day.slots.filter(s => s.isActive).length !== 1 ? 's' : ''})
-                        </span>
-                      </div>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => openAddSlotDialog(day.dayOfWeek)}
-                        data-testid={`btn-add-slot-${day.dayOfWeek}`}
-                        className="gap-1"
-                      >
-                        <Plus className="w-4 h-4" /> Adicionar Horário
-                      </Button>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className={`w-3 h-3 rounded-full ${day.slots.some(s => s.isActive) ? 'bg-green-500' : 'bg-gray-500'}`} />
+                      <span className="font-bold text-lg">{day.dayName}</span>
+                      <span className="text-sm text-muted-foreground">
+                        ({day.slots.filter(s => s.isActive).length} horário{day.slots.filter(s => s.isActive).length !== 1 ? 's' : ''} ativo{day.slots.filter(s => s.isActive).length !== 1 ? 's' : ''})
+                      </span>
                     </div>
 
                     {day.slots.length === 0 ? (
@@ -591,7 +609,7 @@ export default function Availability() {
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <CardTitle>Horários do Dia</CardTitle>
-                  <CardDescription>Visualize todos os slots disponíveis para uma data específica.</CardDescription>
+                  <CardDescription>Clique em um horário para alterar seu status (Livre, Ocupado ou Indisponível).</CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
                   <Input 
@@ -624,26 +642,29 @@ export default function Availability() {
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
                     {dailySlots.map((slot, idx) => (
-                      <div 
+                      <button 
                         key={idx}
                         data-testid={`daily-slot-${idx}`}
-                        className={`p-3 rounded-lg border text-center transition-all ${
+                        onClick={() => openDailySlotDialog(slot)}
+                        className={`p-3 rounded-lg border text-center transition-all cursor-pointer hover:scale-105 hover:shadow-lg ${
                           slot.status === 'Ocupado' 
-                            ? 'border-red-500/30 bg-red-500/10 text-red-400' 
+                            ? 'border-red-500/30 bg-red-500/10 text-red-400 hover:border-red-500/60' 
                             : slot.status === 'Intervalo' 
-                              ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400' 
-                              : 'border-green-500/30 bg-green-500/10 text-green-400 hover:border-green-500/50'
+                              ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400 hover:border-yellow-500/60' 
+                              : slot.status === 'Indisponível'
+                                ? 'border-gray-500/30 bg-gray-500/10 text-gray-400 hover:border-gray-500/60'
+                                : 'border-green-500/30 bg-green-500/10 text-green-400 hover:border-green-500/60'
                         }`}
                       >
                         <div className="font-mono font-bold text-lg">{slot.time}</div>
                         <div className="text-xs mt-1 opacity-80">{slot.status}</div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}
 
                 {dailySlots.length > 0 && (
-                  <div className="mt-6 flex items-center gap-4 justify-center text-sm">
+                  <div className="mt-6 flex flex-wrap items-center gap-4 justify-center text-sm">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded bg-green-500/30 border border-green-500/50" />
                       <span className="text-muted-foreground">Livre ({dailySlots.filter(s => s.status === 'Livre').length})</span>
@@ -655,6 +676,10 @@ export default function Availability() {
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded bg-yellow-500/30 border border-yellow-500/50" />
                       <span className="text-muted-foreground">Intervalo ({dailySlots.filter(s => s.status === 'Intervalo').length})</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded bg-gray-500/30 border border-gray-500/50" />
+                      <span className="text-muted-foreground">Indisponível ({dailySlots.filter(s => s.status === 'Indisponível').length})</span>
                     </div>
                   </div>
                 )}
@@ -862,6 +887,58 @@ export default function Availability() {
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
                 Salvar
               </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog for editing daily slot status */}
+        <Dialog open={isDailySlotDialogOpen} onOpenChange={setIsDailySlotDialogOpen}>
+          <DialogContent className="bg-card border-border sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Alterar Status do Horário</DialogTitle>
+              <DialogDescription>
+                {editingDailySlot && (
+                  <span className="font-mono font-bold text-lg text-foreground">{editingDailySlot.time}</span>
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 py-4">
+              <p className="text-sm text-muted-foreground mb-4">Selecione o novo status para este horário:</p>
+              <div className="grid gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={() => updateDailySlotStatus('Livre')}
+                  className={`justify-start gap-3 h-12 ${editingDailySlot?.status === 'Livre' ? 'border-green-500 bg-green-500/10' : ''}`}
+                  data-testid="btn-status-livre"
+                >
+                  <div className="w-4 h-4 rounded-full bg-green-500" />
+                  <span>Livre</span>
+                  <span className="text-xs text-muted-foreground ml-auto">Disponível para agendamento</span>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => updateDailySlotStatus('Ocupado')}
+                  className={`justify-start gap-3 h-12 ${editingDailySlot?.status === 'Ocupado' ? 'border-red-500 bg-red-500/10' : ''}`}
+                  data-testid="btn-status-ocupado"
+                >
+                  <div className="w-4 h-4 rounded-full bg-red-500" />
+                  <span>Ocupado</span>
+                  <span className="text-xs text-muted-foreground ml-auto">Já possui agendamento</span>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => updateDailySlotStatus('Indisponível')}
+                  className={`justify-start gap-3 h-12 ${editingDailySlot?.status === 'Indisponível' ? 'border-gray-500 bg-gray-500/10' : ''}`}
+                  data-testid="btn-status-indisponivel"
+                >
+                  <div className="w-4 h-4 rounded-full bg-gray-500" />
+                  <span>Indisponível</span>
+                  <span className="text-xs text-muted-foreground ml-auto">Não disponível neste dia</span>
+                </Button>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsDailySlotDialogOpen(false)}>Cancelar</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
