@@ -199,6 +199,14 @@ export function useDetailedMetrics() {
   });
 }
 
+export function useDailyMetrics(date: string | undefined) {
+  return useQuery({
+    queryKey: ["daily-metrics", date],
+    queryFn: () => api.getDailyMetrics(date!),
+    enabled: !!date,
+  });
+}
+
 export function useAvailability() {
   return useQuery({
     queryKey: ["availability"],

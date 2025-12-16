@@ -326,6 +326,21 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/dashboard/daily-metrics", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { date } = req.query;
+      if (!date || typeof date !== 'string') {
+        return res.status(400).json({ error: "Date parameter is required" });
+      }
+      const metrics = await storage.getDailyMetrics(userId, date);
+      res.json(metrics);
+    } catch (error) {
+      console.error("Failed to get daily metrics:", error);
+      res.status(500).json({ error: "Failed to get daily metrics" });
+    }
+  });
+
   app.get("/api/availability/daily", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

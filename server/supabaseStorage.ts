@@ -781,6 +781,65 @@ export class SupabaseStorage implements IStorage {
       .eq('date', date)
       .eq('time', time);
   }
+
+  async getDailyMetrics(userId: string, date: string): Promise<{
+    date: string;
+    revenue: number;
+    pendingPayments: number;
+    totalAppointments: number;
+    completedAppointments: number;
+    cancelledAppointments: number;
+    pendingAppointments: number;
+    appointments: Array<{
+      id: string;
+      clientName: string;
+      time: string;
+      serviceName: string;
+      status: string;
+      paymentStatus: string;
+      price: number;
+    }>;
+  }> {
+    const [appointmentsRes, servicesRes] = await Promise.all([
+      supabase.from('appointments').select('*').eq('user_id', userId).eq('date', date),
+      supabase.from('services').select('*').eq('user_id', userId),
+    ]);
+
+    const dayAppointments = (appointmentsRes.data || []).map(mapAppointment);
+    const allServices = (servicesRes.data || []).map(mapService);
+
+    const revenue = dayAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const pendingPayments = dayAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const appointments = dayAppointments.map(apt => {
+      const service = allServices.find(s => s.id === apt.serviceId);
+      return {
+        id: apt.id,
+        clientName: apt.clientName,
+        time: apt.time,
+        serviceName: service?.name || 'Serviço removido',
+        status: apt.status,
+        paymentStatus: apt.paymentStatus,
+        price: apt.price,
+      };
+    }).sort((a, b) => a.time.localeCompare(b.time));
+
+    return {
+      date,
+      revenue,
+      pendingPayments,
+      totalAppointments: dayAppointments.length,
+      completedAppointments: dayAppointments.filter(apt => apt.status === 'completed').length,
+      cancelledAppointments: dayAppointments.filter(apt => apt.status === 'cancelled').length,
+      pendingAppointments: dayAppointments.filter(apt => apt.status === 'pending').length,
+      appointments,
+    };
+  }
 }
 
 export const supabaseStorage = new SupabaseStorage();
