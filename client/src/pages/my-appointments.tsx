@@ -2,18 +2,27 @@ import { useState } from "react";
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppointments, useServices, useUpdateAppointment } from "@/lib/hooks";
-import { Calendar, Clock, Search, Filter, MoreHorizontal, CheckCircle2, XCircle, Phone, Loader2 } from "lucide-react";
+import { Calendar, Clock, Search, Filter, MoreHorizontal, CheckCircle2, XCircle, Phone, Loader2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { format, parseISO, isToday, isThisWeek, isThisMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 
 type FilterType = 'all' | 'today' | 'week' | 'month';
+
+interface EditFormData {
+  clientName: string;
+  clientPhone: string;
+  date: string;
+  time: string;
+}
 
 export default function MyAppointments() {
   const { data: appointments, isLoading: appointmentsLoading } = useAppointments();
@@ -23,6 +32,14 @@ export default function MyAppointments() {
   
   const [searchTerm, setSearchTerm] = useState("");
   const [filter, setFilter] = useState<FilterType>('all');
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editingAppointment, setEditingAppointment] = useState<string | null>(null);
+  const [editFormData, setEditFormData] = useState<EditFormData>({
+    clientName: "",
+    clientPhone: "",
+    date: "",
+    time: ""
+  });
 
   const isLoading = appointmentsLoading || servicesLoading;
 
@@ -65,6 +82,39 @@ export default function MyAppointments() {
       toast({ title: "Agendamento cancelado", description: "O status foi atualizado para cancelado." });
     } catch (error) {
       toast({ title: "Erro", description: "Não foi possível cancelar o agendamento.", variant: "destructive" });
+    }
+  };
+
+  const handleEditClick = (appointment: NonNullable<typeof appointments>[0]) => {
+    setEditingAppointment(appointment.id);
+    setEditFormData({
+      clientName: appointment.clientName,
+      clientPhone: appointment.clientPhone,
+      date: appointment.date,
+      time: appointment.time
+    });
+    setEditDialogOpen(true);
+  };
+
+  const handleEditSave = async () => {
+    if (!editingAppointment) return;
+    
+    try {
+      await updateAppointment.mutateAsync({ 
+        id: editingAppointment, 
+        data: {
+          clientName: editFormData.clientName,
+          clientPhone: editFormData.clientPhone,
+          date: editFormData.date,
+          time: editFormData.time
+        }
+      });
+      toast({ title: "Agendamento atualizado!", description: "As informações foram salvas com sucesso." });
+      setEditDialogOpen(false);
+      setEditingAppointment(null);
+    } catch (error: any) {
+      const errorMessage = error?.message || "Não foi possível atualizar o agendamento.";
+      toast({ title: "Erro", description: errorMessage, variant: "destructive" });
     }
   };
 
@@ -227,6 +277,16 @@ export default function MyAppointments() {
                            </Button>
                          </DropdownMenuTrigger>
                          <DropdownMenuContent align="end" className="bg-card border-border">
+                           {appointment.status !== 'cancelled' && (
+                             <DropdownMenuItem 
+                               className="focus:bg-secondary cursor-pointer"
+                               onClick={() => handleEditClick(appointment)}
+                               data-testid={`button-edit-${appointment.id}`}
+                             >
+                               <Pencil className="w-4 h-4 mr-2" />
+                               Editar
+                             </DropdownMenuItem>
+                           )}
                            {appointment.status === 'pending' && (
                              <DropdownMenuItem 
                                className="focus:bg-secondary cursor-pointer text-green-500"
@@ -261,6 +321,75 @@ export default function MyAppointments() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="bg-card border-border">
+          <DialogHeader>
+            <DialogTitle>Editar Agendamento</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="clientName">Nome do Cliente</Label>
+              <Input
+                id="clientName"
+                value={editFormData.clientName}
+                onChange={(e) => setEditFormData(prev => ({ ...prev, clientName: e.target.value }))}
+                className="bg-secondary border-border"
+                data-testid="input-edit-client-name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="clientPhone">Telefone</Label>
+              <Input
+                id="clientPhone"
+                value={editFormData.clientPhone}
+                onChange={(e) => setEditFormData(prev => ({ ...prev, clientPhone: e.target.value }))}
+                className="bg-secondary border-border"
+                data-testid="input-edit-client-phone"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="date">Data</Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={editFormData.date}
+                  onChange={(e) => setEditFormData(prev => ({ ...prev, date: e.target.value }))}
+                  className="bg-secondary border-border"
+                  data-testid="input-edit-date"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="time">Horário</Label>
+                <Input
+                  id="time"
+                  type="time"
+                  value={editFormData.time}
+                  onChange={(e) => setEditFormData(prev => ({ ...prev, time: e.target.value }))}
+                  className="bg-secondary border-border"
+                  data-testid="input-edit-time"
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialogOpen(false)} data-testid="button-cancel-edit">
+              Cancelar
+            </Button>
+            <Button onClick={handleEditSave} disabled={updateAppointment.isPending} data-testid="button-save-edit">
+              {updateAppointment.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                "Salvar"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }
