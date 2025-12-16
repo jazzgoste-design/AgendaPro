@@ -65,6 +65,7 @@ export interface IStorage {
   updateClientStats(userId: string, phone: string, amount: number): Promise<void>;
   
   getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
+  getDailyMetrics(userId: string, date: string): Promise<DailyMetrics>;
   getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
   createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }>;
   updateCustomDailySlot(id: string, status: string): Promise<{ id: string; time: string; status: string } | undefined>;
@@ -90,6 +91,25 @@ export interface DetailedMetrics {
   popularServices: Array<{ name: string; count: number; revenue: number }>;
   weeklyAppointments: Array<{ day: string; count: number }>;
   revenueByMonth: Array<{ month: string; revenue: number }>;
+}
+
+export interface DailyMetrics {
+  date: string;
+  revenue: number;
+  pendingPayments: number;
+  totalAppointments: number;
+  completedAppointments: number;
+  cancelledAppointments: number;
+  pendingAppointments: number;
+  appointments: Array<{
+    id: string;
+    clientName: string;
+    time: string;
+    serviceName: string;
+    status: string;
+    paymentStatus: string;
+    price: number;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -549,6 +569,50 @@ export class DatabaseStorage implements IStorage {
         eq(customDailySlots.time, time)
       )
     );
+  }
+
+  async getDailyMetrics(userId: string, date: string): Promise<DailyMetrics> {
+    const [dayAppointments, allServices] = await Promise.all([
+      db.select().from(appointments).where(
+        and(
+          eq(appointments.userId, userId),
+          eq(appointments.date, date)
+        )
+      ),
+      db.select().from(services).where(eq(services.userId, userId))
+    ]);
+
+    const revenue = dayAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const pendingPayments = dayAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const appointmentsWithService = dayAppointments.map(apt => {
+      const service = allServices.find(s => s.id === apt.serviceId);
+      return {
+        id: apt.id,
+        clientName: apt.clientName,
+        time: apt.time,
+        serviceName: service?.name || 'Serviço removido',
+        status: apt.status,
+        paymentStatus: apt.paymentStatus,
+        price: apt.price,
+      };
+    }).sort((a, b) => a.time.localeCompare(b.time));
+
+    return {
+      date,
+      revenue,
+      pendingPayments,
+      totalAppointments: dayAppointments.length,
+      completedAppointments: dayAppointments.filter(apt => apt.status === 'completed').length,
+      cancelledAppointments: dayAppointments.filter(apt => apt.status === 'cancelled').length,
+      pendingAppointments: dayAppointments.filter(apt => apt.status === 'pending').length,
+      appointments: appointmentsWithService,
+    };
   }
 }
 
