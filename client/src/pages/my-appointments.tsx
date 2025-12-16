@@ -2,7 +2,7 @@ import { useState } from "react";
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppointments, useServices, useUpdateAppointment } from "@/lib/hooks";
-import { Calendar, Clock, Search, Filter, MoreHorizontal, CheckCircle2, XCircle, AlertCircle, Phone, Loader2 } from "lucide-react";
+import { Calendar, Clock, Search, Filter, MoreHorizontal, CheckCircle2, XCircle, Phone, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -50,12 +50,12 @@ export default function MyAppointments() {
     return dateB.getTime() - dateA.getTime();
   }) || [];
 
-  const handleMarkAsPaid = async (id: string) => {
+  const handleConfirm = async (id: string) => {
     try {
-      await updateAppointment.mutateAsync({ id, data: { paymentStatus: 'paid' } });
-      toast({ title: "Pagamento confirmado!", description: "O status foi atualizado para pago." });
+      await updateAppointment.mutateAsync({ id, data: { status: 'confirmed' } });
+      toast({ title: "Agendamento confirmado!", description: "O status foi atualizado." });
     } catch (error) {
-      toast({ title: "Erro", description: "Não foi possível atualizar o pagamento.", variant: "destructive" });
+      toast({ title: "Erro", description: "Não foi possível confirmar o agendamento.", variant: "destructive" });
     }
   };
 
@@ -74,13 +74,36 @@ export default function MyAppointments() {
     return service?.name || "Serviço não encontrado";
   };
 
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'confirmed':
+        return (
+          <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30 border-0">
+            <CheckCircle2 className="w-3 h-3 mr-1" /> Confirmado
+          </Badge>
+        );
+      case 'cancelled':
+        return (
+          <Badge className="bg-red-500/20 text-red-500 hover:bg-red-500/30 border-0">
+            <XCircle className="w-3 h-3 mr-1" /> Cancelado
+          </Badge>
+        );
+      default:
+        return (
+          <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30 border-0">
+            <Clock className="w-3 h-3 mr-1" /> Pendente
+          </Badge>
+        );
+    }
+  };
+
   return (
     <Layout>
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white mb-2">Gerenciar Agendamentos</h1>
-            <p className="text-muted-foreground">Acompanhe todos os clientes e status de pagamentos.</p>
+            <h1 className="text-3xl font-black tracking-tight text-white mb-2">Meus Agendamentos</h1>
+            <p className="text-muted-foreground">Acompanhe e gerencie todos os seus agendamentos.</p>
           </div>
           <div className="flex gap-2">
             <DropdownMenu>
@@ -115,16 +138,12 @@ export default function MyAppointments() {
            <div className="relative flex-1">
              <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
              <Input 
-               placeholder="Buscar por nome do cliente..." 
+               placeholder="Buscar por nome ou telefone..." 
                className="pl-10 bg-secondary border-border"
                value={searchTerm}
                onChange={(e) => setSearchTerm(e.target.value)}
                data-testid="input-search-client"
              />
-           </div>
-           <div className="flex gap-2 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-green-500"/> Pago</span>
-              <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-yellow-500"/> Pendente</span>
            </div>
         </div>
 
@@ -155,11 +174,10 @@ export default function MyAppointments() {
              <Table>
                <TableHeader>
                  <TableRow className="hover:bg-transparent border-border">
-                   <TableHead className="text-muted-foreground">Cliente / Telefone</TableHead>
+                   <TableHead className="text-muted-foreground">Cliente</TableHead>
                    <TableHead className="text-muted-foreground">Serviço</TableHead>
                    <TableHead className="text-muted-foreground">Data e Hora</TableHead>
-                   <TableHead className="text-muted-foreground">Valor</TableHead>
-                   <TableHead className="text-muted-foreground">Status Pagamento</TableHead>
+                   <TableHead className="text-muted-foreground">Status</TableHead>
                    <TableHead className="text-muted-foreground text-right">Ações</TableHead>
                  </TableRow>
                </TableHeader>
@@ -190,7 +208,7 @@ export default function MyAppointments() {
                        <div className="flex flex-col text-sm">
                          <span className="font-medium flex items-center gap-1">
                            <Calendar className="w-3 h-3 text-primary" /> 
-                           {format(parseISO(appointment.date), "dd 'de' MMM", { locale: ptBR })}
+                           {format(parseISO(appointment.date), "dd 'de' MMM, yyyy", { locale: ptBR })}
                          </span>
                          <span className="text-muted-foreground flex items-center gap-1">
                            <Clock className="w-3 h-3" />
@@ -199,24 +217,7 @@ export default function MyAppointments() {
                        </div>
                      </TableCell>
                      <TableCell>
-                       <span className="font-bold text-primary">
-                         R$ {(appointment.price / 100).toFixed(2)}
-                       </span>
-                     </TableCell>
-                     <TableCell>
-                       {appointment.status === 'cancelled' ? (
-                         <Badge className="bg-red-500/20 text-red-500 hover:bg-red-500/30 border-0">
-                           <XCircle className="w-3 h-3 mr-1" /> Cancelado
-                         </Badge>
-                       ) : appointment.paymentStatus === 'paid' ? (
-                         <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30 border-0">
-                           <CheckCircle2 className="w-3 h-3 mr-1" /> Pago
-                         </Badge>
-                       ) : (
-                         <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30 border-0">
-                           <AlertCircle className="w-3 h-3 mr-1" /> Pendente
-                         </Badge>
-                       )}
+                       {getStatusBadge(appointment.status)}
                      </TableCell>
                      <TableCell className="text-right">
                        <DropdownMenu>
@@ -226,13 +227,13 @@ export default function MyAppointments() {
                            </Button>
                          </DropdownMenuTrigger>
                          <DropdownMenuContent align="end" className="bg-card border-border">
-                           {appointment.status !== 'cancelled' && appointment.paymentStatus !== 'paid' && (
+                           {appointment.status === 'pending' && (
                              <DropdownMenuItem 
                                className="focus:bg-secondary cursor-pointer text-green-500"
-                               onClick={() => handleMarkAsPaid(appointment.id)}
+                               onClick={() => handleConfirm(appointment.id)}
                              >
                                <CheckCircle2 className="w-4 h-4 mr-2" />
-                               Marcar como Pago
+                               Confirmar
                              </DropdownMenuItem>
                            )}
                            {appointment.status !== 'cancelled' && (
