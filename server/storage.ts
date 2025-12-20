@@ -24,6 +24,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
+import type { IStorage as IStorageInterface } from "./supabaseStorage";
 
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -616,4 +617,171 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Use Supabase if credentials are available, otherwise use local database
+async function getStorage(): Promise<IStorage> {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
+    try {
+      const { SupabaseStorage } = await import("./supabaseStorage");
+      console.log('Using Supabase storage');
+      return new SupabaseStorage();
+    } catch (error) {
+      console.log('Failed to load Supabase storage, falling back to local database');
+      return new DatabaseStorage();
+    }
+  }
+  console.log('Using local database storage');
+  return new DatabaseStorage();
+}
+
+let storageInstance: IStorage;
+
+export async function initStorage(): Promise<void> {
+  storageInstance = await getStorage();
+}
+
+export const storage = {
+  async getUser(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getUser(id);
+  },
+  async upsertUser(user: UpsertUser) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.upsertUser(user);
+  },
+  async updateUser(id: string, data: Partial<User>) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.updateUser(id, data);
+  },
+  async getServices(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getServices(userId);
+  },
+  async getService(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getService(id);
+  },
+  async createService(userId: string, service: InsertService) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.createService(userId, service);
+  },
+  async updateService(id: string, service: Partial<InsertService>) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.updateService(id, service);
+  },
+  async deleteService(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.deleteService(id);
+  },
+  async getAppointments(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getAppointments(userId);
+  },
+  async getAppointment(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getAppointment(id);
+  },
+  async getBookedTimeSlots(userId: string, date: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getBookedTimeSlots(userId, date);
+  },
+  async isTimeSlotAvailable(userId: string, date: string, time: string, excludeAppointmentId?: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.isTimeSlotAvailable(userId, date, time, excludeAppointmentId);
+  },
+  async createAppointment(userId: string, appointment: InsertAppointment) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.createAppointment(userId, appointment);
+  },
+  async updateAppointment(id: string, appointment: Partial<InsertAppointment>) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.updateAppointment(id, appointment);
+  },
+  async deleteAppointment(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.deleteAppointment(id);
+  },
+  async getAvailability(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getAvailability(userId);
+  },
+  async createAvailability(userId: string, avail: InsertAvailability) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.createAvailability(userId, avail);
+  },
+  async updateAvailability(id: string, avail: Partial<InsertAvailability>) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.updateAvailability(id, avail);
+  },
+  async deleteAvailability(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.deleteAvailability(id);
+  },
+  async getBreaks(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getBreaks(userId);
+  },
+  async createBreak(userId: string, brk: InsertBreak) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.createBreak(userId, brk);
+  },
+  async deleteBreak(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.deleteBreak(id);
+  },
+  async getBlockedDates(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getBlockedDates(userId);
+  },
+  async createBlockedDate(userId: string, blocked: InsertBlockedDate) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.createBlockedDate(userId, blocked);
+  },
+  async deleteBlockedDate(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.deleteBlockedDate(id);
+  },
+  async getClients(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getClients(userId);
+  },
+  async getClient(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getClient(id);
+  },
+  async createOrUpdateClient(userId: string, client: InsertClient) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.createOrUpdateClient(userId, client);
+  },
+  async updateClientStats(userId: string, phone: string, amount: number) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.updateClientStats(userId, phone, amount);
+  },
+  async getDetailedMetrics(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getDetailedMetrics(userId);
+  },
+  async getDailyMetrics(userId: string, date: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getDailyMetrics(userId, date);
+  },
+  async getDailySlots(userId: string, date: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getDailySlots(userId, date);
+  },
+  async createCustomDailySlot(userId: string, date: string, time: string, status: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.createCustomDailySlot(userId, date, time, status);
+  },
+  async updateCustomDailySlot(id: string, status: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.updateCustomDailySlot(id, status);
+  },
+  async deleteCustomDailySlot(id: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.deleteCustomDailySlot(id);
+  },
+  async deleteCustomDailySlotByTime(userId: string, date: string, time: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.deleteCustomDailySlotByTime(userId, date, time);
+  },
+} as unknown as IStorage;
