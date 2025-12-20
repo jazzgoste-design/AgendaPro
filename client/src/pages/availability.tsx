@@ -265,11 +265,6 @@ export default function Availability() {
         });
         
         if (!updateRes.ok) throw new Error('Failed to update slot time');
-        
-        // Update local state
-        setDailySlots(prev => prev.map(s => 
-          s.time === oldTime ? { ...s, time: newTime } : s
-        ).sort((a, b) => a.time.localeCompare(b.time)));
       } else {
         // Predefined slot - create custom slot to change the time
         const dateStr = selectedDate.toISOString().split('T')[0];
@@ -299,18 +294,10 @@ export default function Availability() {
         });
         
         if (!createRes.ok) throw new Error('Failed to create new slot');
-        
-        const newSlotData = await createRes.json();
-        
-        // Update local state
-        setDailySlots(prev => {
-          const updated = prev.map(s => 
-            s.time === oldTime ? { ...s, status: 'Indisponível' } : s
-          );
-          const newSlot = { time: newTime, status: 'Livre', id: newSlotData.id };
-          return [...updated, newSlot].sort((a, b) => a.time.localeCompare(b.time));
-        });
       }
+      
+      // Reload slots to ensure data is synchronized with the server
+      await loadDailySlots();
       
       toast({ 
         title: "Atualizado", 
