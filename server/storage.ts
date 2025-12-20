@@ -792,6 +792,10 @@ export const storage = {
     if (!storageInstance) await initStorage();
     return storageInstance.getDailySlots(userId, date);
   },
+  async getAllCustomDailySlots(userId: string) {
+    if (!storageInstance) await initStorage();
+    return storageInstance.getAllCustomDailySlots(userId);
+  },
   async createCustomDailySlot(userId: string, date: string, time: string, status: string) {
     if (!storageInstance) await initStorage();
     return storageInstance.createCustomDailySlot(userId, date, time, status);
