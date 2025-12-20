@@ -327,9 +327,6 @@ export default function Availability() {
         if (!deleteRes.ok) {
           throw new Error('Failed to delete custom slot');
         }
-        
-        setDailySlots(prev => prev.filter(s => s.time !== time));
-        toast({ title: "Removido", description: `Horário ${time} foi removido.` });
       } else {
         // Predefined slot - mark as "Indisponível" 
         const blockRes = await fetch('/api/custom-daily-slots', {
@@ -346,13 +343,15 @@ export default function Availability() {
         if (!blockRes.ok) {
           throw new Error('Failed to block slot');
         }
-        
-        const newSlot = await blockRes.json();
-        setDailySlots(prev => prev.map(s => 
-          s.time === time ? { ...s, status: 'Indisponível', id: newSlot.id } : s
-        ));
-        toast({ title: "Bloqueado", description: `Horário ${time} foi marcado como indisponível.` });
       }
+      
+      // Reload slots to ensure data is synchronized with the server
+      await loadDailySlots();
+      
+      toast({ 
+        title: "Removido", 
+        description: `Horário ${time} foi removido.` 
+      });
     } catch (error) {
       console.error('Erro ao remover horário:', error);
       toast({ 
