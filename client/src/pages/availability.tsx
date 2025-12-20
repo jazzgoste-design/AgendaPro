@@ -245,7 +245,7 @@ export default function Availability() {
   const updateDailySlotTime = async (newTime: string) => {
     if (!editingDailySlotTime) return;
     
-    // Check if new time already exists
+    // Check if new time already exists (excluding current slot)
     if (dailySlots.some(s => s.time === newTime && s.time !== editingDailySlotTime.time)) {
       toast({ title: "Erro", description: "Este horário já existe.", variant: "destructive" });
       return;
@@ -253,16 +253,30 @@ export default function Availability() {
 
     try {
       const dateStr = selectedDate.toISOString().split('T')[0];
+      const oldTime = editingDailySlotTime.time;
+      const slotId = (editingDailySlotTime as any).id;
       
-      if ((editingDailySlotTime as any).id) {
-        // Custom slot - delete old and create new
-        await fetch(`/api/custom-daily-slots/${(editingDailySlotTime as any).id}`, {
+      if (slotId) {
+        // Custom slot - delete old one first
+        await fetch(`/api/custom-daily-slots/${slotId}`, {
           method: 'DELETE',
           credentials: 'include'
         });
+      } else {
+        // Predefined slot - mark old time as unavailable to hide it
+        await fetch('/api/custom-daily-slots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            date: dateStr,
+            time: oldTime,
+            status: 'Indisponível'
+          })
+        });
       }
       
-      // Create new custom slot with new time (or just mark predefined as unavailable if needed)
+      // Create new slot with new time
       const createRes = await fetch('/api/custom-daily-slots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -276,28 +290,12 @@ export default function Availability() {
       
       if (!createRes.ok) throw new Error('Failed to create new slot');
       
-      const newSlot = await createRes.json();
-      
-      // If it was a predefined slot, mark old time as unavailable
-      if (!(editingDailySlotTime as any).id) {
-        await fetch('/api/custom-daily-slots', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            date: dateStr,
-            time: editingDailySlotTime.time,
-            status: 'Indisponível'
-          })
-        });
-      }
-      
-      // Reload slots to get updated data
-      loadDailySlots();
+      // Reload slots to get updated data from API
+      await loadDailySlots();
       
       toast({ 
         title: "Atualizado", 
-        description: `Horário alterado de ${editingDailySlotTime.time} para ${newTime}.` 
+        description: `Horário alterado de ${oldTime} para ${newTime}.` 
       });
       
       setIsDailySlotTimeDialogOpen(false);
