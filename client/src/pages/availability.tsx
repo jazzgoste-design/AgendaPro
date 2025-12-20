@@ -82,6 +82,11 @@ export default function Availability() {
   const [isDailySlotDialogOpen, setIsDailySlotDialogOpen] = useState(false);
   const [editingDailySlot, setEditingDailySlot] = useState<{ time: string; status: string; id?: string } | null>(null);
   
+  // Daily Slot Time Edit State
+  const [isDailySlotTimeDialogOpen, setIsDailySlotTimeDialogOpen] = useState(false);
+  const [editingDailySlotTime, setEditingDailySlotTime] = useState<{ time: string; id?: string } | null>(null);
+  const [dailySlotTimeForm, setDailySlotTimeForm] = useState({ newTime: "09:00" });
+  
   // Add New Daily Slot State
   const [isAddDailySlotDialogOpen, setIsAddDailySlotDialogOpen] = useState(false);
   const [newDailySlotForm, setNewDailySlotForm] = useState({ time: "09:00", status: "Livre" });
@@ -226,6 +231,67 @@ export default function Availability() {
     } catch (error) {
       console.error('Erro ao adicionar horário:', error);
       toast({ title: "Erro", description: "Falha ao adicionar horário.", variant: "destructive" });
+    }
+  };
+
+  // Open dialog to edit daily slot time
+  const openDailySlotTimeDialog = (slot: { time: string; id?: string }) => {
+    setEditingDailySlotTime(slot);
+    setDailySlotTimeForm({ newTime: slot.time });
+    setIsDailySlotTimeDialogOpen(true);
+  };
+
+  // Update daily slot time
+  const updateDailySlotTime = async (newTime: string) => {
+    if (!editingDailySlotTime) return;
+    
+    // Check if new time already exists
+    if (dailySlots.some(s => s.time === newTime && s.time !== editingDailySlotTime.time)) {
+      toast({ title: "Erro", description: "Este horário já existe.", variant: "destructive" });
+      return;
+    }
+
+    try {
+      const dateStr = selectedDate.toISOString().split('T')[0];
+      
+      if ((editingDailySlotTime as any).id) {
+        // Custom slot - delete old and create new
+        await fetch(`/api/custom-daily-slots/${(editingDailySlotTime as any).id}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+        
+        const createRes = await fetch('/api/custom-daily-slots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            date: dateStr,
+            time: newTime,
+            status: editingDailySlotTime.id ? 'Livre' : 'Indisponível'
+          })
+        });
+        
+        if (!createRes.ok) throw new Error('Failed to create new slot');
+        
+        const newSlot = await createRes.json();
+        setDailySlots(prev => prev
+          .filter(s => s.time !== editingDailySlotTime.time)
+          .concat([{ time: newSlot.time, status: newSlot.status, id: newSlot.id }])
+          .sort((a, b) => a.time.localeCompare(b.time))
+        );
+      }
+      
+      toast({ 
+        title: "Atualizado", 
+        description: `Horário alterado de ${editingDailySlotTime.time} para ${newTime}.` 
+      });
+      
+      setIsDailySlotTimeDialogOpen(false);
+      setEditingDailySlotTime(null);
+    } catch (error) {
+      console.error('Erro ao atualizar horário:', error);
+      toast({ title: "Erro", description: "Falha ao atualizar horário.", variant: "destructive" });
     }
   };
 
@@ -831,14 +897,25 @@ export default function Availability() {
                                 : 'border-green-500/30 bg-green-500/10 text-green-400'
                         }`}
                       >
-                        <button
-                          onClick={() => openDailySlotDialog(slot)}
-                          className="w-full cursor-pointer hover:opacity-80"
-                          data-testid={`btn-edit-daily-slot-${idx}`}
-                        >
-                          <div className="font-mono font-bold text-lg">{slot.time}</div>
-                          <div className="text-xs mt-1 opacity-80">{slot.status}</div>
-                        </button>
+                        <div className="flex flex-col gap-1">
+                          <button
+                            onClick={() => openDailySlotDialog(slot)}
+                            className="w-full cursor-pointer hover:opacity-80"
+                            data-testid={`btn-edit-daily-slot-status-${idx}`}
+                          >
+                            <div className="font-mono font-bold text-lg">{slot.time}</div>
+                            <div className="text-xs mt-1 opacity-80">{slot.status}</div>
+                          </button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openDailySlotTimeDialog(slot)}
+                            className="w-full h-6 text-xs gap-1 opacity-70 hover:opacity-100"
+                            data-testid={`btn-edit-daily-slot-time-${idx}`}
+                          >
+                            <Pencil className="w-3 h-3" /> Editar hora
+                          </Button>
+                        </div>
                         <Button
                           variant="ghost"
                           size="icon"
@@ -1129,6 +1206,38 @@ export default function Availability() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsDailySlotDialogOpen(false)}>Cancelar</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog for editing daily slot time */}
+        <Dialog open={isDailySlotTimeDialogOpen} onOpenChange={setIsDailySlotTimeDialogOpen}>
+          <DialogContent className="bg-card border-border sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Editar Horário</DialogTitle>
+              <DialogDescription>
+                {editingDailySlotTime && (
+                  <span className="font-mono font-bold text-lg text-foreground">{editingDailySlotTime.time}</span>
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>Novo Horário</Label>
+                <Input 
+                  type="time" 
+                  value={dailySlotTimeForm.newTime}
+                  onChange={(e) => setDailySlotTimeForm({...dailySlotTimeForm, newTime: e.target.value})}
+                  className="bg-secondary border-border"
+                  data-testid="input-daily-slot-time"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsDailySlotTimeDialogOpen(false)}>Cancelar</Button>
+              <Button onClick={() => updateDailySlotTime(dailySlotTimeForm.newTime)} className="bg-primary text-black" data-testid="btn-save-daily-slot-time">
+                <Check className="w-4 h-4 mr-2" /> Salvar
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
