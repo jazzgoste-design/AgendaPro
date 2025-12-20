@@ -373,11 +373,8 @@ export async function registerRoutes(
 
   app.patch("/api/custom-daily-slots/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const { status } = req.body;
-      if (!status) {
-        return res.status(400).json({ error: "Status is required" });
-      }
-      const slot = await storage.updateCustomDailySlot(req.params.id, status);
+      const { status, time } = req.body;
+      const slot = await storage.updateCustomDailySlot(req.params.id, status, time);
       res.json(slot);
     } catch (error) {
       console.error("Failed to update custom daily slot:", error);

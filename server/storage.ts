@@ -68,7 +68,7 @@ export interface IStorage {
   getDailyMetrics(userId: string, date: string): Promise<DailyMetrics>;
   getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
   createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }>;
-  updateCustomDailySlot(id: string, status: string): Promise<{ id: string; time: string; status: string } | undefined>;
+  updateCustomDailySlot(id: string, status?: string, time?: string): Promise<{ id: string; time: string; status: string } | undefined>;
   deleteCustomDailySlot(id: string): Promise<void>;
   deleteCustomDailySlotByTime(userId: string, date: string, time: string): Promise<void>;
 }
@@ -551,8 +551,14 @@ export class DatabaseStorage implements IStorage {
     return { id: slot.id, time: slot.time, status: slot.status };
   }
 
-  async updateCustomDailySlot(id: string, status: string): Promise<{ id: string; time: string; status: string } | undefined> {
-    const [slot] = await db.update(customDailySlots).set({ status }).where(eq(customDailySlots.id, id)).returning();
+  async updateCustomDailySlot(id: string, status?: string, time?: string): Promise<{ id: string; time: string; status: string } | undefined> {
+    const updates: any = {};
+    if (status) updates.status = status;
+    if (time) updates.time = time;
+    
+    if (Object.keys(updates).length === 0) return undefined;
+    
+    const [slot] = await db.update(customDailySlots).set(updates).where(eq(customDailySlots.id, id)).returning();
     if (!slot) return undefined;
     return { id: slot.id, time: slot.time, status: slot.status };
   }
