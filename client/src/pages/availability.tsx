@@ -90,6 +90,7 @@ export default function Availability() {
   // Add New Daily Slot State
   const [isAddDailySlotDialogOpen, setIsAddDailySlotDialogOpen] = useState(false);
   const [newDailySlotForm, setNewDailySlotForm] = useState({ time: "09:00", status: "Livre" });
+  const [isRestoringSlots, setIsRestoringSlots] = useState(false);
 
   // Load data from API
   useEffect(() => {
@@ -347,6 +348,38 @@ export default function Availability() {
         description: "Falha ao remover horário. Tente novamente.", 
         variant: "destructive" 
       });
+    }
+  };
+
+  // Restore all removed slots (for testing)
+  const restoreRemovedSlots = async () => {
+    setIsRestoringSlots(true);
+    try {
+      const res = await fetch('/api/clear-removed-slots', {
+        method: 'POST',
+        credentials: 'include'
+      });
+      
+      if (!res.ok) {
+        throw new Error('Failed to restore slots');
+      }
+      
+      const data = await res.json();
+      await loadDailySlots();
+      
+      toast({
+        title: "Restaurado",
+        description: `${data.deletedCount} horário(s) removido(s) foi(ram) restaurado(s).`
+      });
+    } catch (error) {
+      console.error('Erro ao restaurar horários:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao restaurar horários.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsRestoringSlots(false);
     }
   };
 
@@ -829,6 +862,9 @@ export default function Availability() {
                   />
                   <Button variant="outline" onClick={loadDailySlots} disabled={isLoadingSlots} data-testid="btn-refresh-slots">
                     {isLoadingSlots ? <Loader2 className="w-4 h-4 animate-spin" /> : "Atualizar"}
+                  </Button>
+                  <Button variant="secondary" onClick={restoreRemovedSlots} disabled={isRestoringSlots} data-testid="btn-restore-slots" size="sm">
+                    {isRestoringSlots ? <Loader2 className="w-4 h-4 animate-spin" /> : "Restaurar"}
                   </Button>
                 </div>
               </CardHeader>

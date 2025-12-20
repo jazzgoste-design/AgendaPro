@@ -443,5 +443,25 @@ export async function registerRoutes(
     }
   });
 
+  // Clear all removed slots for testing
+  app.post("/api/clear-removed-slots", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      // Get all custom slots marked as "Removido" for this user
+      const allSlots = await storage.getAllCustomDailySlots(userId);
+      const removedSlots = allSlots.filter((slot: any) => slot.status === 'Removido');
+      
+      // Delete all removed slots
+      for (const slot of removedSlots) {
+        await storage.deleteCustomDailySlot(slot.id);
+      }
+      
+      res.json({ success: true, deletedCount: removedSlots.length });
+    } catch (error) {
+      console.error("Failed to clear removed slots:", error);
+      res.status(500).json({ error: "Failed to clear removed slots" });
+    }
+  });
+
   return httpServer;
 }

@@ -67,6 +67,7 @@ export interface IStorage {
   getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
   getDailyMetrics(userId: string, date: string): Promise<DailyMetrics>;
   getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
+  getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>>;
   createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }>;
   updateCustomDailySlot(id: string, status?: string, time?: string): Promise<{ id: string; time: string; status: string } | undefined>;
   deleteCustomDailySlot(id: string): Promise<void>;
@@ -583,6 +584,16 @@ export class DatabaseStorage implements IStorage {
         eq(customDailySlots.time, time)
       )
     );
+  }
+
+  async getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>> {
+    const slots = await db.select().from(customDailySlots).where(eq(customDailySlots.userId, userId));
+    return slots.map(slot => ({
+      id: slot.id,
+      time: slot.time,
+      status: slot.status,
+      date: slot.date
+    }));
   }
 
   async getDailyMetrics(userId: string, date: string): Promise<DailyMetrics> {

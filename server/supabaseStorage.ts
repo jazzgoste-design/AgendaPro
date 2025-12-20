@@ -795,6 +795,21 @@ export class SupabaseStorage implements IStorage {
       .eq('time', time);
   }
 
+  async getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>> {
+    const { data, error } = await supabase
+      .from('custom_daily_slots')
+      .select('*')
+      .eq('user_id', userId);
+    
+    if (error || !data) return [];
+    return data.map((slot: any) => ({
+      id: slot.id,
+      time: slot.time,
+      status: slot.status,
+      date: slot.date
+    }));
+  }
+
   async getDailyMetrics(userId: string, date: string): Promise<{
     date: string;
     revenue: number;
