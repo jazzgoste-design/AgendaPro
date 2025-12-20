@@ -757,10 +757,16 @@ export class SupabaseStorage implements IStorage {
     return { id: data.id, time: data.time, status: data.status };
   }
 
-  async updateCustomDailySlot(id: string, status: string): Promise<{ id: string; time: string; status: string } | undefined> {
+  async updateCustomDailySlot(id: string, status?: string, time?: string): Promise<{ id: string; time: string; status: string } | undefined> {
+    const updates: Record<string, string> = {};
+    if (status) updates.status = status;
+    if (time) updates.time = time;
+    
+    if (Object.keys(updates).length === 0) return undefined;
+    
     const { data, error } = await supabase
       .from('custom_daily_slots')
-      .update({ status })
+      .update(updates)
       .eq('id', id)
       .select()
       .single();
