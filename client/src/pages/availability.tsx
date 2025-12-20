@@ -922,15 +922,6 @@ export default function Availability() {
                             <div className="font-mono font-bold text-lg">{slot.time}</div>
                             <div className="text-xs mt-1 opacity-80">{slot.status}</div>
                           </button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openDailySlotTimeDialog(slot)}
-                            className="w-full h-6 text-xs gap-1 opacity-70 hover:opacity-100"
-                            data-testid={`btn-edit-daily-slot-time-${idx}`}
-                          >
-                            <Pencil className="w-3 h-3" /> Editar hora
-                          </Button>
                         </div>
                         <Button
                           variant="ghost"
