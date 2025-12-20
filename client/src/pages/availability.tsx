@@ -235,16 +235,21 @@ export default function Availability() {
       const dateStr = selectedDate.toISOString().split('T')[0];
       
       if (slotId) {
-        // Custom slot - can be deleted
-        await fetch(`/api/custom-daily-slots/${slotId}`, {
+        // Custom slot - delete it
+        const deleteRes = await fetch(`/api/custom-daily-slots/${slotId}`, {
           method: 'DELETE',
           credentials: 'include'
         });
+        
+        if (!deleteRes.ok) {
+          throw new Error('Failed to delete custom slot');
+        }
+        
         setDailySlots(prev => prev.filter(s => s.time !== time));
-        toast({ title: "Removido", description: `Horário ${time} removido.` });
+        toast({ title: "Removido", description: `Horário ${time} foi removido.` });
       } else {
-        // Predefined slot - mark as "Indisponível" instead of deleting
-        const res = await fetch('/api/custom-daily-slots', {
+        // Predefined slot - mark as "Indisponível" 
+        const blockRes = await fetch('/api/custom-daily-slots', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -255,19 +260,23 @@ export default function Availability() {
           })
         });
         
-        if (res.ok) {
-          const newSlot = await res.json();
-          setDailySlots(prev => prev.map(s => 
-            s.time === time ? { ...s, status: 'Indisponível', id: newSlot.id } : s
-          ));
-          toast({ title: "Bloqueado", description: `Horário ${time} marcado como indisponível.` });
-        } else {
+        if (!blockRes.ok) {
           throw new Error('Failed to block slot');
         }
+        
+        const newSlot = await blockRes.json();
+        setDailySlots(prev => prev.map(s => 
+          s.time === time ? { ...s, status: 'Indisponível', id: newSlot.id } : s
+        ));
+        toast({ title: "Bloqueado", description: `Horário ${time} foi marcado como indisponível.` });
       }
     } catch (error) {
       console.error('Erro ao remover horário:', error);
-      toast({ title: "Erro", description: "Falha ao remover horário.", variant: "destructive" });
+      toast({ 
+        title: "Erro", 
+        description: "Falha ao remover horário. Tente novamente.", 
+        variant: "destructive" 
+      });
     }
   };
 
