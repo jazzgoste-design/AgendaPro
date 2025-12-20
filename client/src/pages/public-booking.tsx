@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useServices, useCreateAppointment, useUser, useBookedSlots } from "@/lib/hooks";
+import { useServices, useCreateAppointment, useUser, useDailySlots } from "@/lib/hooks";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,13 +14,6 @@ import type { Service } from "@shared/schema";
 import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
 
 type Step = 'service' | 'datetime' | 'info' | 'confirm' | 'success';
-
-const TIME_SLOTS = [
-  "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
-  "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",
-  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30",
-  "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"
-];
 
 export default function PublicBookingPage() {
   const { data: services, isLoading: servicesLoading } = useServices();
@@ -39,7 +32,7 @@ export default function PublicBookingPage() {
   });
 
   const dateString = date ? format(date, 'yyyy-MM-dd') : undefined;
-  const { data: bookedSlots, isLoading: slotsLoading } = useBookedSlots(dateString);
+  const { data: dailySlots, isLoading: slotsLoading } = useDailySlots(dateString);
 
   const businessName = user?.businessName || "AgendaPro";
 
@@ -204,42 +197,47 @@ export default function PublicBookingPage() {
                     <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
                     <p className="mt-2 text-sm text-muted-foreground">Carregando horários...</p>
                   </div>
+                ) : !dailySlots || dailySlots.length === 0 ? (
+                  <div className="text-center py-8 border border-dashed border-border rounded-lg">
+                    <AlertCircle className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-muted-foreground">Nenhum horário disponível para esta data</p>
+                  </div>
                 ) : (
                   <div className="grid grid-cols-4 gap-2">
-                    {TIME_SLOTS.map((time) => {
-                      const isBooked = bookedSlots?.includes(time);
+                    {dailySlots.map((slot: any) => {
+                      const isAvailable = slot.status === 'Livre';
                       return (
                         <Button
-                          key={time}
-                          variant={selectedTime === time ? "default" : "outline"}
+                          key={slot.time}
+                          variant={selectedTime === slot.time ? "default" : "outline"}
                           size="sm"
-                          disabled={isBooked}
+                          disabled={!isAvailable}
                           className={cn(
-                            selectedTime === time 
+                            selectedTime === slot.time 
                               ? "bg-primary text-black hover:bg-primary/90" 
-                              : isBooked
+                              : !isAvailable
                                 ? "border-border bg-muted/50 text-muted-foreground cursor-not-allowed line-through"
                                 : "border-border hover:border-primary/50"
                           )}
-                          onClick={() => !isBooked && setSelectedTime(time)}
-                          data-testid={`button-time-${time}`}
+                          onClick={() => isAvailable && setSelectedTime(slot.time)}
+                          data-testid={`button-time-${slot.time}`}
                         >
-                          {isBooked ? (
+                          {!isAvailable ? (
                             <span className="flex items-center gap-1">
                               <Ban className="w-3 h-3" />
-                              {time}
+                              {slot.time}
                             </span>
-                          ) : time}
+                          ) : slot.time}
                         </Button>
                       );
                     })}
                   </div>
                 )}
                 
-                {bookedSlots && bookedSlots.length > 0 && (
+                {dailySlots && dailySlots.some((slot: any) => slot.status !== 'Livre') && (
                   <p className="text-sm text-muted-foreground flex items-center gap-2">
                     <Ban className="w-4 h-4" />
-                    Horários riscados já estão ocupados
+                    Horários riscados não estão disponíveis
                   </p>
                 )}
                 

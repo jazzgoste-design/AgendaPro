@@ -214,6 +214,14 @@ export function useAvailability() {
   });
 }
 
+export function useDailySlots(date: string | undefined) {
+  return useQuery({
+    queryKey: ["daily-slots", date],
+    queryFn: () => api.getDailySlots(date!),
+    enabled: !!date,
+  });
+}
+
 export function useCreateAvailability() {
   const queryClient = useQueryClient();
   const { toast } = useToast();

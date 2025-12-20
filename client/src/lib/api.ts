@@ -47,6 +47,7 @@ export const api = {
 
   // Availability
   getAvailability: () => fetchAPI("/availability"),
+  getDailySlots: (date: string) => fetchAPI(`/availability/daily?date=${date}`),
   createAvailability: (availability: any) => fetchAPI("/availability", { method: "POST", body: JSON.stringify(availability) }),
   updateAvailability: (id: string, availability: any) => fetchAPI(`/availability/${id}`, { method: "PATCH", body: JSON.stringify(availability) }),
   deleteAvailability: (id: string) => fetchAPI(`/availability/${id}`, { method: "DELETE" }),
