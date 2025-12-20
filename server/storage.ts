@@ -24,6 +24,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
+import { SupabaseStorage } from "./supabaseStorage";
 
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -616,4 +617,14 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Use Supabase if credentials are available, otherwise use local database
+function getStorage(): IStorage {
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
+    console.log('Using Supabase storage');
+    return new SupabaseStorage();
+  }
+  console.log('Using local database storage');
+  return new DatabaseStorage();
+}
+
+export const storage = getStorage();
