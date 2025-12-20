@@ -312,7 +312,7 @@ export default function Availability() {
     }
   };
 
-  // Delete or mark a slot as unavailable from the daily view
+  // Delete a slot from the daily view
   const deleteDailySlot = async (time: string, slotId?: string) => {
     try {
       const dateStr = selectedDate.toISOString().split('T')[0];
@@ -328,7 +328,7 @@ export default function Availability() {
           throw new Error('Failed to delete custom slot');
         }
       } else {
-        // Predefined slot - mark as "Indisponível" 
+        // Predefined slot - mark as "Removido" to hide it
         const blockRes = await fetch('/api/custom-daily-slots', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -336,12 +336,12 @@ export default function Availability() {
           body: JSON.stringify({
             date: dateStr,
             time: time,
-            status: 'Indisponível'
+            status: 'Removido'
           })
         });
         
         if (!blockRes.ok) {
-          throw new Error('Failed to block slot');
+          throw new Error('Failed to remove slot');
         }
       }
       

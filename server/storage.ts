@@ -530,10 +530,18 @@ export class DatabaseStorage implements IStorage {
     for (const customSlot of customSlotsRecords) {
       const existingIndex = slots.findIndex(s => s.time === customSlot.time);
       if (existingIndex >= 0) {
-        slots[existingIndex].status = customSlot.status;
-        slots[existingIndex].id = customSlot.id;
+        // If custom slot status is "Removido", remove the slot from display
+        if (customSlot.status === 'Removido') {
+          slots.splice(existingIndex, 1);
+        } else {
+          slots[existingIndex].status = customSlot.status;
+          slots[existingIndex].id = customSlot.id;
+        }
       } else {
-        slots.push({ time: customSlot.time, status: customSlot.status, id: customSlot.id });
+        // Only add custom slots that are not marked as "Removido"
+        if (customSlot.status !== 'Removido') {
+          slots.push({ time: customSlot.time, status: customSlot.status, id: customSlot.id });
+        }
       }
     }
 
