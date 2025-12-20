@@ -317,32 +317,20 @@ export default function Availability() {
     try {
       const dateStr = selectedDate.toISOString().split('T')[0];
       
-      if (slotId) {
-        // Custom slot - delete it
-        const deleteRes = await fetch(`/api/custom-daily-slots/${slotId}`, {
-          method: 'DELETE',
-          credentials: 'include'
-        });
-        
-        if (!deleteRes.ok) {
-          throw new Error('Failed to delete custom slot');
-        }
-      } else {
-        // Predefined slot - mark as "Removido" to hide it
-        const blockRes = await fetch('/api/custom-daily-slots', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            date: dateStr,
-            time: time,
-            status: 'Removido'
-          })
-        });
-        
-        if (!blockRes.ok) {
-          throw new Error('Failed to remove slot');
-        }
+      // Remove slot in one atomic operation
+      const removeRes = await fetch('/api/remove-daily-slot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          date: dateStr,
+          time: time,
+          slotId: slotId
+        })
+      });
+      
+      if (!removeRes.ok) {
+        throw new Error('Failed to remove slot');
       }
       
       // Reload slots to ensure data is synchronized with the server

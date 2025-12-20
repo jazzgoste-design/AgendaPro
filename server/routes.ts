@@ -419,5 +419,29 @@ export async function registerRoutes(
     }
   });
 
+  // Remove a time slot permanently (delete by ID or mark predefined slots as "Removido")
+  app.post("/api/remove-daily-slot", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { date, time, slotId } = req.body;
+      if (!date || !time) {
+        return res.status(400).json({ error: "Date and time are required" });
+      }
+      
+      if (slotId) {
+        // Custom slot - delete it
+        await storage.deleteCustomDailySlot(slotId);
+      } else {
+        // Predefined slot - mark as "Removido"
+        await storage.createCustomDailySlot(userId, date, time, 'Removido');
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Failed to remove daily slot:", error);
+      res.status(500).json({ error: "Failed to remove daily slot" });
+    }
+  });
+
   return httpServer;
 }
