@@ -112,6 +112,9 @@ export async function registerRoutes(
       
       const appointment = await storage.createAppointment(userId, validatedData);
       
+      // Automatically update daily slot status to "Ocupado" when appointment is created
+      await storage.createCustomDailySlot(userId, validatedData.date, validatedData.time, 'Ocupado');
+      
       await storage.createOrUpdateClient(userId, {
         name: validatedData.clientName,
         phone: validatedData.clientPhone,
@@ -159,9 +162,18 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/appointments/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/appointments/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const appointment = await storage.getAppointment(req.params.id);
+      
       await storage.deleteAppointment(req.params.id);
+      
+      // Remove the custom daily slot status when appointment is deleted
+      if (appointment) {
+        await storage.deleteCustomDailySlotByTime(userId, appointment.date, appointment.time);
+      }
+      
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete appointment" });
