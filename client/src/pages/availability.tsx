@@ -260,27 +260,40 @@ export default function Availability() {
           method: 'DELETE',
           credentials: 'include'
         });
-        
-        const createRes = await fetch('/api/custom-daily-slots', {
+      }
+      
+      // Create new custom slot with new time (or just mark predefined as unavailable if needed)
+      const createRes = await fetch('/api/custom-daily-slots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          date: dateStr,
+          time: newTime,
+          status: 'Livre'
+        })
+      });
+      
+      if (!createRes.ok) throw new Error('Failed to create new slot');
+      
+      const newSlot = await createRes.json();
+      
+      // If it was a predefined slot, mark old time as unavailable
+      if (!(editingDailySlotTime as any).id) {
+        await fetch('/api/custom-daily-slots', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({
             date: dateStr,
-            time: newTime,
-            status: editingDailySlotTime.id ? 'Livre' : 'Indisponível'
+            time: editingDailySlotTime.time,
+            status: 'Indisponível'
           })
         });
-        
-        if (!createRes.ok) throw new Error('Failed to create new slot');
-        
-        const newSlot = await createRes.json();
-        setDailySlots(prev => prev
-          .filter(s => s.time !== editingDailySlotTime.time)
-          .concat([{ time: newSlot.time, status: newSlot.status, id: newSlot.id }])
-          .sort((a, b) => a.time.localeCompare(b.time))
-        );
       }
+      
+      // Reload slots to get updated data
+      loadDailySlots();
       
       toast({ 
         title: "Atualizado", 
