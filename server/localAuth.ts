@@ -95,13 +95,12 @@ export async function setupLocalAuth(app: Express) {
         }
 
         if (data.user) {
-          await db.insert(users).values({
+          await storage.upsertUser({
             id: data.user.id,
             email: data.user.email || email,
-            emailVerified: false,
             firstName: firstName || null,
             lastName: lastName || null,
-          }).onConflictDoNothing();
+          });
         }
 
         res.json({ 
@@ -110,34 +109,8 @@ export async function setupLocalAuth(app: Express) {
           user: data.user
         });
       } else {
-        const existingUsers = await db.select().from(users).where(eq(users.email, email)).limit(1);
-        if (existingUsers.length > 0) {
-          return res.status(400).json({ message: "Este email já está em uso" });
-        }
-
-        const salt = generateSalt();
-        const passwordHash = hashPassword(password, salt);
-        const fullHash = `${salt}:${passwordHash}`;
-
-        const [newUser] = await db.insert(users).values({
-          email,
-          passwordHash: fullHash,
-          emailVerified: true,
-          firstName: firstName || null,
-          lastName: lastName || null,
-        }).returning();
-
-        (req.session as any).userId = newUser.id;
-
-        res.json({ 
-          message: "Conta criada com sucesso!",
-          user: {
-            id: newUser.id,
-            email: newUser.email,
-            firstName: newUser.firstName,
-            lastName: newUser.lastName,
-          }
-        });
+        // Fallback to local auth (should not reach here if Supabase is configured)
+        return res.status(500).json({ message: "Supabase não está configurado" });
       }
     } catch (error) {
       console.error("Signup error:", error);
@@ -175,19 +148,11 @@ export async function setupLocalAuth(app: Express) {
             expiresAt: data.session.expires_at,
           };
 
-          await db.insert(users).values({
+          await storage.upsertUser({
             id: data.user.id,
             email: data.user.email || null,
-            emailVerified: true,
             firstName: data.user.user_metadata?.first_name || null,
             lastName: data.user.user_metadata?.last_name || null,
-          }).onConflictDoUpdate({
-            target: users.id,
-            set: {
-              emailVerified: true,
-              firstName: data.user.user_metadata?.first_name,
-              lastName: data.user.user_metadata?.last_name,
-            }
           });
         }
 
@@ -196,27 +161,8 @@ export async function setupLocalAuth(app: Express) {
           user: data.user 
         });
       } else {
-        const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-        if (!user || !user.passwordHash) {
-          return res.status(401).json({ message: "Email ou senha inválidos" });
-        }
-
-        const [salt, hash] = user.passwordHash.split(":");
-        if (!verifyPassword(password, salt, hash)) {
-          return res.status(401).json({ message: "Email ou senha inválidos" });
-        }
-
-        (req.session as any).userId = user.id;
-
-        res.json({ 
-          message: "Login realizado com sucesso",
-          user: {
-            id: user.id,
-            email: user.email,
-            firstName: user.firstName,
-            lastName: user.lastName,
-          }
-        });
+        // Fallback to local auth (should not reach here if Supabase is configured)
+        return res.status(500).json({ message: "Supabase não está configurado" });
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -290,9 +236,7 @@ export async function setupLocalAuth(app: Express) {
       }
 
       // Update user as verified
-      await db.update(users)
-        .set({ emailVerified: true })
-        .where(eq(users.id, decoded.userId));
+      await storage.updateUser(decoded.userId, { emailVerified: true });
 
       res.json({ message: "Email verificado com sucesso! Agora você pode fazer login." });
     } catch (error) {
@@ -309,25 +253,22 @@ export async function setupLocalAuth(app: Express) {
         return res.status(400).json({ message: "Email é obrigatório" });
       }
 
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-      
-      if (!user) {
-        return res.json({ message: "Se o email existir, você receberá um novo link de verificação" });
+      // For Supabase, we can't check this without direct access, so just send the message
+      // Supabase will handle verification internally
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        return res.status(500).json({ message: "Supabase não está configurado" });
       }
 
-      if (user.emailVerified) {
-        return res.status(400).json({ message: "Este email já foi verificado" });
+      // Supabase handles resending verification emails
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+      });
+
+      if (error) {
+        return res.status(400).json({ message: error.message });
       }
-
-      // Generate new verification token
-      const verificationToken = jwt.sign(
-        { userId: user.id, email: user.email, type: "email_verification" },
-        JWT_SECRET,
-        { expiresIn: "24h" }
-      );
-
-      const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
-      await sendEmailVerification(email, verifyLink);
 
       res.json({ message: "Email de verificação reenviado com sucesso" });
     } catch (error) {
@@ -446,26 +387,20 @@ export async function setupLocalAuth(app: Express) {
         return res.status(401).json({ message: "Email não corresponde ao token" });
       }
 
-      // Update the password in local database
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      // Supabase handles password updates via updateUser
+      const { error: updateError } = await supabase.auth.updateUser({ password });
       
+      if (updateError) {
+        return res.status(400).json({ message: updateError.message });
+      }
+
+      // Also update the user in storage to sync
+      const user = await storage.getUser(supabaseUser.id);
       if (!user) {
-        // Create user if doesn't exist (first time from Supabase reset)
-        const salt = generateSalt();
-        const newPasswordHash = hashPassword(password, salt);
-        const fullHash = `${salt}:${newPasswordHash}`;
-        
-        await db.insert(users).values({
-          email,
-          passwordHash: fullHash,
+        await storage.upsertUser({
+          id: supabaseUser.id,
+          email: supabaseUser.email || null,
         });
-      } else {
-        // Update existing user's password
-        const salt = generateSalt();
-        const newPasswordHash = hashPassword(password, salt);
-        const fullHash = `${salt}:${newPasswordHash}`;
-        
-        await db.update(users).set({ passwordHash: fullHash }).where(eq(users.email, email));
       }
 
       res.json({ message: "Senha atualizada com sucesso!" });
