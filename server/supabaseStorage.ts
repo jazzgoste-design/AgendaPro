@@ -726,12 +726,19 @@ export class SupabaseStorage implements IStorage {
     for (const customSlot of customSlots) {
       const existingIndex = slots.findIndex(s => s.time === customSlot.time);
       if (existingIndex >= 0) {
-        // Update status if custom slot exists
-        slots[existingIndex].status = customSlot.status;
-        slots[existingIndex].id = customSlot.id;
+        // If custom slot status is "Removido", remove the slot from display
+        if (customSlot.status === 'Removido') {
+          slots.splice(existingIndex, 1);
+        } else {
+          // Update status if custom slot exists
+          slots[existingIndex].status = customSlot.status;
+          slots[existingIndex].id = customSlot.id;
+        }
       } else {
-        // Add new custom slot
-        slots.push({ time: customSlot.time, status: customSlot.status, id: customSlot.id });
+        // Only add custom slots that are not marked as "Removido"
+        if (customSlot.status !== 'Removido') {
+          slots.push({ time: customSlot.time, status: customSlot.status, id: customSlot.id });
+        }
       }
     }
 
