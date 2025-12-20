@@ -24,7 +24,6 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
-import type { IStorage as IStorageInterface } from "./supabaseStorage";
 
 export type PublicUser = Omit<User, 'passwordHash'>;
 
