@@ -8,6 +8,13 @@
       "when": 1765887791337,
       "tag": "0000_fluffy_red_skull",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1766295297617,
+      "tag": "0001_majestic_zuras",
+      "breakpoints": true
     }
   ]
 }

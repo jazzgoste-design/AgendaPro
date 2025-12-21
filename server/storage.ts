@@ -430,12 +430,32 @@ export class DatabaseStorage implements IStorage {
       count: currentMonthAppointments.filter(apt => new Date(apt.date).getDay() === index).length,
     }));
 
+    let appointmentsInSixMonths = allAppointments;
+    try {
+      const user = await db.select().from(users).where(eq(users.id, userId)).then(r => r[0]);
+      const resetDate = user?.lastSixMonthResetDate ? new Date(user.lastSixMonthResetDate) : new Date();
+      
+      appointmentsInSixMonths = allAppointments.filter(apt => {
+        const aptDate = new Date(apt.date);
+        return aptDate >= resetDate;
+      });
+
+      const sixMonthsAgo = new Date();
+      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+      if (resetDate < sixMonthsAgo) {
+        await db.update(users).set({ lastSixMonthResetDate: new Date() }).where(eq(users.id, userId));
+      }
+    } catch (error) {
+      console.warn('Could not apply 6-month reset logic:', error);
+      appointmentsInSixMonths = allAppointments;
+    }
+
     const revenueByMonth: Array<{ month: string; revenue: number }> = [];
     const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     
     for (let i = 5; i >= 0; i--) {
       const targetMonth = new Date(currentYear, currentMonth - i, 1);
-      const monthAppointments = allAppointments.filter(apt => {
+      const monthAppointments = appointmentsInSixMonths.filter(apt => {
         const aptDate = new Date(apt.date);
         return aptDate.getMonth() === targetMonth.getMonth() && aptDate.getFullYear() === targetMonth.getFullYear();
       });

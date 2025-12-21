@@ -64,6 +64,7 @@ function mapUser(data: any): PublicUser {
     location: data.location,
     autoApproval: data.auto_approval ?? false,
     whatsappReminders: data.whatsapp_reminders ?? true,
+    lastSixMonthResetDate: data.last_six_month_reset_date ? new Date(data.last_six_month_reset_date) : null,
     createdAt: data.created_at ? new Date(data.created_at) : null,
     updatedAt: data.updated_at ? new Date(data.updated_at) : null,
   };

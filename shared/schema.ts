@@ -28,6 +28,7 @@ export const users = pgTable("users", {
   location: text("location"),
   autoApproval: boolean("auto_approval").default(false),
   whatsappReminders: boolean("whatsapp_reminders").default(true),
+  lastSixMonthResetDate: timestamp("last_six_month_reset_date").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
