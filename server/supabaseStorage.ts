@@ -805,7 +805,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async deleteCustomDailySlotByTime(userId: string, date: string, time: string): Promise<void> {
-    await supabase
+    await getSupabaseClient()
       .from('custom_daily_slots')
       .delete()
       .eq('user_id', userId)
