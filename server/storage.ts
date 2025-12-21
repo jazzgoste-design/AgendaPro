@@ -785,16 +785,6 @@ export class DatabaseStorage implements IStorage {
 }
 
 async function getStorage(): Promise<IStorage> {
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-    try {
-      console.log('Using Supabase storage');
-      return new SupabaseStorage();
-    } catch (error) {
-      console.error('Failed to initialize Supabase storage:', error);
-      console.log('Falling back to local database');
-      return new DatabaseStorage();
-    }
-  }
   console.log('Using local database storage');
   return new DatabaseStorage();
 }
