@@ -109,22 +109,14 @@ export async function registerRoutes(
       const userId = req.user.claims.sub;
       const validatedData = insertAppointmentSchema.parse(req.body);
       
-      // Validate that appointment is for today only
+      // Validate that appointment is for today or future
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const appointmentDate = new Date(validatedData.date);
       appointmentDate.setHours(0, 0, 0, 0);
       
-      if (appointmentDate.getTime() !== today.getTime()) {
-        return res.status(400).json({ error: "Agendamentos são permitidos apenas para o dia de hoje." });
-      }
-      
-      // Validate that appointment time is not in the past
-      const currentTime = new Date();
-      const currentHourMinute = `${String(currentTime.getHours()).padStart(2, '0')}:${String(currentTime.getMinutes()).padStart(2, '0')}`;
-      
-      if (validatedData.time < currentHourMinute) {
-        return res.status(400).json({ error: "Não é possível agendar para um horário que já passou." });
+      if (appointmentDate.getTime() < today.getTime()) {
+        return res.status(400).json({ error: "Não é possível agendar para datas passadas." });
       }
       
       const isAvailable = await storage.isTimeSlotAvailable(userId, validatedData.date, validatedData.time);
