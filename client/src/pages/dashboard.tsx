@@ -266,13 +266,13 @@ export default function Dashboard() {
                     {format(selectedBillingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
                   </p>
                 </CardHeader>
-                <CardContent className="p-3">
+                <CardContent className="p-6">
                   <Calendar
                     mode="single"
                     selected={selectedBillingDate}
                     onSelect={(date) => date && setSelectedBillingDate(date)}
                     locale={ptBR}
-                    className="rounded-md justify-center scale-75 origin-top"
+                    className="rounded-md justify-center"
                     data-testid="calendar-billing-picker"
                   />
                   <Button 
