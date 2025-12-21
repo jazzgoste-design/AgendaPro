@@ -6,7 +6,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreditCard, Users, Calendar as CalendarIcon, Download, TrendingUp, TrendingDown, Clock, CheckCircle, XCircle } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Line, LineChart } from "recharts";
-import { useDetailedMetrics, useDailyMetrics, useDailyBilling, useMonthlyMetrics } from "@/lib/hooks";
+import { useDetailedMetrics, useDailyMetrics, useDailyBilling, useMonthlyMetrics, useMonthlyWeeklyAppointments } from "@/lib/hooks";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +26,7 @@ export default function Dashboard() {
   const { data: dailyMetrics, isLoading: isDailyLoading } = useDailyMetrics(dateString);
   
   const { data: monthlyMetrics, isLoading: isMonthlyLoading } = useMonthlyMetrics(selectedMonthDate.getFullYear(), selectedMonthDate.getMonth());
+  const { data: monthlyWeeklyAppointments, isLoading: isMonthlyWeeklyLoading } = useMonthlyWeeklyAppointments(selectedMonthDate.getFullYear(), selectedMonthDate.getMonth());
 
   // Reset calendar to today when day changes (midnight)
   useEffect(() => {
@@ -726,7 +727,7 @@ export default function Dashboard() {
                   </CardHeader>
                   <CardContent className="pl-2 h-[320px]">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={metrics?.weeklyAppointments || []}>
+                      <BarChart data={monthlyWeeklyAppointments || []}>
                         <XAxis
                           dataKey="day"
                           stroke="#888888"

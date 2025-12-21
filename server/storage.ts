@@ -68,6 +68,7 @@ export interface IStorage {
   getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
   getDailyMetrics(userId: string, date: string): Promise<DailyMetrics>;
   getMonthlyMetrics(userId: string, year: number, month: number): Promise<{ revenue: number; pendingPayments: number; totalAppointments: number; completedAppointments: number; pendingAppointments: number; cancelledAppointments: number; totalClients: number; month: string }>;
+  getMonthlyWeeklyAppointments(userId: string, year: number, month: number): Promise<Array<{ day: string; count: number }>>;
   getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }>;
   getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
   getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>>;

@@ -908,6 +908,27 @@ export class SupabaseStorage implements IStorage {
     };
   }
 
+  async getMonthlyWeeklyAppointments(userId: string, year: number, month: number): Promise<Array<{ day: string; count: number }>> {
+    const { data, error } = await supabase
+      .from('appointments')
+      .select('*')
+      .eq('user_id', userId);
+
+    if (error || !data) return [];
+
+    const allAppointments = data.map(mapAppointment);
+    const monthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === month && aptDate.getFullYear() === year;
+    });
+
+    const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    return weekDays.map((day, index) => ({
+      day,
+      count: monthAppointments.filter(apt => new Date(apt.date).getDay() === index).length,
+    }));
+  }
+
   async getDailyBilling(userId: string, dateString?: string): Promise<{ 
     dailyRevenue: number; 
     monthlyRevenue: number;

@@ -221,6 +221,13 @@ export function useMonthlyMetrics(year: number, month: number) {
   });
 }
 
+export function useMonthlyWeeklyAppointments(year: number, month: number) {
+  return useQuery({
+    queryKey: ["monthly-weekly-appointments", year, month],
+    queryFn: () => api.getMonthlyWeeklyAppointments(year, month),
+  });
+}
+
 export function useAvailability() {
   return useQuery({
     queryKey: ["availability"],

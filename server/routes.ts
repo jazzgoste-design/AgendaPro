@@ -455,6 +455,21 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/dashboard/monthly-weekly-appointments", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { year, month } = req.query;
+      if (!year || month === undefined || typeof year !== 'string' || typeof month !== 'string') {
+        return res.status(400).json({ error: "Year and month parameters are required" });
+      }
+      const weeklyAppointments = await storage.getMonthlyWeeklyAppointments(userId, parseInt(year), parseInt(month));
+      res.json(weeklyAppointments);
+    } catch (error) {
+      console.error("Failed to get monthly weekly appointments:", error);
+      res.status(500).json({ error: "Failed to get monthly weekly appointments" });
+    }
+  });
+
   app.get("/api/availability/daily", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
