@@ -24,7 +24,6 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
-import { SupabaseStorage } from "./supabaseStorage";
 
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -735,20 +734,26 @@ export class DatabaseStorage implements IStorage {
       month: monthName,
     };
   }
+
+  async getMonthlyWeeklyAppointments(userId: string, year: number, month: number): Promise<Array<{ day: string; count: number }>> {
+    const allAppointments = await db.select().from(appointments).where(eq(appointments.userId, userId));
+
+    const monthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === month && aptDate.getFullYear() === year;
+    });
+
+    const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const weeklyAppointments = weekDays.map((day, index) => ({
+      day,
+      count: monthAppointments.filter(apt => new Date(apt.date).getDay() === index).length,
+    }));
+
+    return weeklyAppointments;
+  }
 }
 
-// Use Supabase if credentials are available, otherwise use local database
 async function getStorage(): Promise<IStorage> {
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-    try {
-      console.log('Using Supabase storage');
-      return new SupabaseStorage();
-    } catch (error) {
-      console.error('Failed to initialize Supabase storage:', error);
-      console.log('Falling back to local database');
-      return new DatabaseStorage();
-    }
-  }
   console.log('Using local database storage');
   return new DatabaseStorage();
 }
@@ -883,6 +888,18 @@ export const storage = {
   async getDailyMetrics(userId: string, date: string) {
     if (!storageInstance) await initStorage();
     return (storageInstance as IStorage).getDailyMetrics(userId, date);
+  },
+  async getDailyBilling(userId: string, dateString?: string) {
+    if (!storageInstance) await initStorage();
+    return (storageInstance as IStorage).getDailyBilling(userId, dateString);
+  },
+  async getMonthlyMetrics(userId: string, year: number, month: number) {
+    if (!storageInstance) await initStorage();
+    return (storageInstance as IStorage).getMonthlyMetrics(userId, year, month);
+  },
+  async getMonthlyWeeklyAppointments(userId: string, year: number, month: number) {
+    if (!storageInstance) await initStorage();
+    return (storageInstance as IStorage).getMonthlyWeeklyAppointments(userId, year, month);
   },
   async getDailySlots(userId: string, date: string) {
     if (!storageInstance) await initStorage();
