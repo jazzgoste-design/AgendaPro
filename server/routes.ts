@@ -35,8 +35,12 @@ export async function registerRoutes(
     try {
       const userId = req.user.claims.sub;
       const updated = await storage.updateUser(userId, req.body);
+      if (!updated) {
+        return res.status(500).json({ error: "Failed to update user - no data returned" });
+      }
       res.json(updated);
     } catch (error) {
+      console.error("User update error:", error);
       res.status(500).json({ error: "Failed to update user" });
     }
   });
