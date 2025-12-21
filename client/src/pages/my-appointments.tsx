@@ -85,6 +85,15 @@ export default function MyAppointments() {
     }
   };
 
+  const handleMarkAsPaid = async (id: string) => {
+    try {
+      await updateAppointment.mutateAsync({ id, data: { paymentStatus: 'paid' } });
+      toast({ title: "Pagamento registrado! 💰", description: "O valor foi adicionado ao seu faturamento." });
+    } catch (error) {
+      toast({ title: "Erro", description: "Não foi possível registrar o pagamento.", variant: "destructive" });
+    }
+  };
+
   const handleEditClick = (appointment: NonNullable<typeof appointments>[0]) => {
     setEditingAppointment(appointment.id);
     setEditFormData({
@@ -142,6 +151,29 @@ export default function MyAppointments() {
         return (
           <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30 border-0">
             <Clock className="w-3 h-3 mr-1" /> Pendente
+          </Badge>
+        );
+    }
+  };
+
+  const getPaymentStatusBadge = (paymentStatus: string) => {
+    switch (paymentStatus) {
+      case 'paid':
+        return (
+          <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30 border-0">
+            ✓ Pago
+          </Badge>
+        );
+      case 'pending':
+        return (
+          <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30 border-0">
+            ⏳ Pendente
+          </Badge>
+        );
+      default:
+        return (
+          <Badge className="bg-gray-500/20 text-gray-500 hover:bg-gray-500/30 border-0">
+            {paymentStatus}
           </Badge>
         );
     }
@@ -228,6 +260,7 @@ export default function MyAppointments() {
                    <TableHead className="text-muted-foreground">Serviço</TableHead>
                    <TableHead className="text-muted-foreground">Data e Hora</TableHead>
                    <TableHead className="text-muted-foreground">Status</TableHead>
+                   <TableHead className="text-muted-foreground">Pagamento</TableHead>
                    <TableHead className="text-muted-foreground text-right">Ações</TableHead>
                  </TableRow>
                </TableHeader>
@@ -269,6 +302,9 @@ export default function MyAppointments() {
                      <TableCell>
                        {getStatusBadge(appointment.status)}
                      </TableCell>
+                     <TableCell>
+                       {getPaymentStatusBadge(appointment.paymentStatus)}
+                     </TableCell>
                      <TableCell className="text-right">
                        <DropdownMenu>
                          <DropdownMenuTrigger asChild>
@@ -285,6 +321,16 @@ export default function MyAppointments() {
                              >
                                <Pencil className="w-4 h-4 mr-2" />
                                Editar
+                             </DropdownMenuItem>
+                           )}
+                           {appointment.paymentStatus !== 'paid' && appointment.status !== 'cancelled' && (
+                             <DropdownMenuItem 
+                               className="focus:bg-secondary cursor-pointer text-green-500"
+                               onClick={() => handleMarkAsPaid(appointment.id)}
+                               data-testid={`button-mark-paid-${appointment.id}`}
+                             >
+                               <CheckCircle2 className="w-4 h-4 mr-2" />
+                               Marcar como Pago
                              </DropdownMenuItem>
                            )}
                            {appointment.status === 'pending' && (

@@ -35,6 +35,22 @@ Preferred communication style: Simple, everyday language.
   - `client/src/pages/public-booking.tsx`: Added date restriction and time filtering
   - `server/routes.ts`: Added server-side validation for date and time
 
+### Payment Tracking System (December 21, 2025)
+- **Added payment status marking for automatic revenue tracking**:
+  - New column in "Meus Agendamentos" showing payment status (Pago/Pendente)
+  - Dropdown menu option "Marcar como Pago" to mark appointments as paid
+  - Color-coded payment status badges: Green for Paid (✓ Pago), Yellow for Pending (⏳ Pendente)
+  - When marking as "Pago", the appointment value automatically updates in dashboard
+  - Dashboard automatically sums all "Pago" appointments in the monthly revenue calculation
+  - Database field: `paymentStatus` (values: 'paid', 'pending')
+- **How it works**:
+  1. Navigate to "Meus Agendamentos" (My Appointments)
+  2. Click the menu (⋮) on any appointment
+  3. Select "Marcar como Pago" (Mark as Paid)
+  4. The value is immediately added to "Faturamento (Mês)" on the dashboard
+- **Modified files**:
+  - `client/src/pages/my-appointments.tsx`: Added payment status display and "Mark as Paid" functionality
+
 ## System Architecture
 
 ### Frontend Architecture
