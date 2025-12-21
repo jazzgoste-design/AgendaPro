@@ -65,11 +65,21 @@ export default function PublicBookingPage() {
     );
   };
 
+  // Helper function to add minutes to a time string (HH:MM format)
+  const addMinutesToTime = (timeStr: string, minutes: number): string => {
+    const [hours, mins] = timeStr.split(':').map(Number);
+    let totalMinutes = hours * 60 + mins + minutes;
+    const newHours = Math.floor(totalMinutes / 60) % 24;
+    const newMins = totalMinutes % 60;
+    return `${String(newHours).padStart(2, '0')}:${String(newMins).padStart(2, '0')}`;
+  };
+
   const handleConfirm = async () => {
     if (selectedServices.length === 0 || !date || !selectedTime) return;
 
     try {
-      // Create appointments for each selected service
+      // Create appointments for each selected service with sequential times
+      let currentTime = selectedTime;
       for (const service of selectedServices) {
         await createAppointment.mutateAsync({
           serviceId: service.id,
@@ -77,11 +87,13 @@ export default function PublicBookingPage() {
           clientPhone: clientInfo.phone,
           clientEmail: clientInfo.email || undefined,
           date: format(date, 'yyyy-MM-dd'),
-          time: selectedTime,
+          time: currentTime,
           status: 'confirmed',
           paymentStatus: 'pending',
           price: service.price,
         });
+        // Move to next time slot based on current service duration
+        currentTime = addMinutesToTime(currentTime, service.duration);
       }
       setStep('success');
     } catch (error) {
@@ -199,6 +211,9 @@ export default function PublicBookingPage() {
                         {selectedServices.length} serviço{selectedServices.length > 1 ? 's' : ''} selecionado{selectedServices.length > 1 ? 's' : ''}
                       </p>
                       <p className="text-sm text-muted-foreground mt-1">
+                        Duração total: {selectedServices.reduce((sum, s) => sum + s.duration, 0)} min
+                      </p>
+                      <p className="text-sm text-muted-foreground">
                         Total: R$ {(selectedServices.reduce((sum, s) => sum + s.price, 0) / 100).toFixed(2)}
                       </p>
                     </div>
@@ -411,11 +426,19 @@ export default function PublicBookingPage() {
                   ))}
                 </div>
 
-                <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
-                  <p className="text-sm text-muted-foreground">Total</p>
-                  <p className="text-xl font-bold text-primary">
-                    R$ {(selectedServices.reduce((sum, s) => sum + s.price, 0) / 100).toFixed(2)}
-                  </p>
+                <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg space-y-2">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Duração total</p>
+                    <p className="font-bold text-primary">
+                      {selectedServices.reduce((sum, s) => sum + s.duration, 0)} minutos
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-primary/20">
+                    <p className="text-sm text-muted-foreground">Total a pagar</p>
+                    <p className="text-xl font-bold text-primary">
+                      R$ {(selectedServices.reduce((sum, s) => sum + s.price, 0) / 100).toFixed(2)}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="grid gap-3">
