@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type {
   User,
   UpsertUser,
@@ -17,10 +17,21 @@ import type {
 } from "@shared/schema";
 import type { IStorage, DetailedMetrics, PublicUser } from "./storage";
 
-const supabaseUrl = process.env.SUPABASE_URL!;
-const supabaseKey = process.env.SUPABASE_ANON_KEY!;
+let supabase: SupabaseClient | null = null;
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+function getSupabaseClient(): SupabaseClient {
+  if (!supabase) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY;
+    
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error('SUPABASE_URL and SUPABASE_ANON_KEY are required');
+    }
+    
+    supabase = createClient(supabaseUrl, supabaseKey);
+  }
+  return supabase;
+}
 
 function toSnakeCase(obj: Record<string, any>): Record<string, any> {
   const result: Record<string, any> = {};
@@ -131,7 +142,8 @@ function mapClient(data: any): Client {
 
 export class SupabaseStorage implements IStorage {
   async getUser(id: string): Promise<PublicUser | undefined> {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('users')
       .select('*')
       .eq('id', id)
@@ -154,7 +166,7 @@ export class SupabaseStorage implements IStorage {
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('users')
       .upsert(snakeData, { onConflict: 'id' })
       .select()
@@ -176,7 +188,7 @@ export class SupabaseStorage implements IStorage {
     if (userData.autoApproval !== undefined) snakeData.auto_approval = userData.autoApproval;
     if (userData.whatsappReminders !== undefined) snakeData.whatsapp_reminders = userData.whatsappReminders;
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('users')
       .update(snakeData)
       .eq('id', id)
@@ -188,7 +200,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getServices(userId: string): Promise<Service[]> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('services')
       .select('*')
       .eq('user_id', userId);
@@ -198,7 +210,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getService(id: string): Promise<Service | undefined> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('services')
       .select('*')
       .eq('id', id)
@@ -209,7 +221,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createService(userId: string, service: InsertService): Promise<Service> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('services')
       .insert({
         user_id: userId,
@@ -234,7 +246,7 @@ export class SupabaseStorage implements IStorage {
     if (service.duration !== undefined) snakeData.duration = service.duration;
     if (service.image !== undefined) snakeData.image = service.image;
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('services')
       .update(snakeData)
       .eq('id', id)
@@ -246,11 +258,11 @@ export class SupabaseStorage implements IStorage {
   }
 
   async deleteService(id: string): Promise<void> {
-    await supabase.from('services').delete().eq('id', id);
+    await getSupabaseClient().from('services').delete().eq('id', id);
   }
 
   async getAppointments(userId: string): Promise<Appointment[]> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('appointments')
       .select('*')
       .eq('user_id', userId);
@@ -260,7 +272,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getAppointment(id: string): Promise<Appointment | undefined> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('appointments')
       .select('*')
       .eq('id', id)
@@ -271,7 +283,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getBookedTimeSlots(userId: string, date: string): Promise<string[]> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('appointments')
       .select('time')
       .eq('user_id', userId)
@@ -303,7 +315,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('appointments')
       .insert({
         user_id: userId,
@@ -336,7 +348,7 @@ export class SupabaseStorage implements IStorage {
     if (appointment.paymentStatus !== undefined) snakeData.payment_status = appointment.paymentStatus;
     if (appointment.price !== undefined) snakeData.price = appointment.price;
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('appointments')
       .update(snakeData)
       .eq('id', id)
@@ -348,11 +360,11 @@ export class SupabaseStorage implements IStorage {
   }
 
   async deleteAppointment(id: string): Promise<void> {
-    await supabase.from('appointments').delete().eq('id', id);
+    await getSupabaseClient().from('appointments').delete().eq('id', id);
   }
 
   async getAvailability(userId: string): Promise<Availability[]> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('availability')
       .select('*')
       .eq('user_id', userId);
@@ -362,7 +374,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createAvailability(userId: string, avail: InsertAvailability): Promise<Availability> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('availability')
       .insert({
         user_id: userId,
@@ -385,7 +397,7 @@ export class SupabaseStorage implements IStorage {
     if (avail.endTime !== undefined) snakeData.end_time = avail.endTime;
     if (avail.isActive !== undefined) snakeData.is_active = avail.isActive;
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('availability')
       .update(snakeData)
       .eq('id', id)
@@ -397,11 +409,11 @@ export class SupabaseStorage implements IStorage {
   }
 
   async deleteAvailability(id: string): Promise<void> {
-    await supabase.from('availability').delete().eq('id', id);
+    await getSupabaseClient().from('availability').delete().eq('id', id);
   }
 
   async getBreaks(userId: string): Promise<Break[]> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('breaks')
       .select('*')
       .eq('user_id', userId);
@@ -411,7 +423,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createBreak(userId: string, brk: InsertBreak): Promise<Break> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('breaks')
       .insert({
         user_id: userId,
@@ -427,11 +439,11 @@ export class SupabaseStorage implements IStorage {
   }
 
   async deleteBreak(id: string): Promise<void> {
-    await supabase.from('breaks').delete().eq('id', id);
+    await getSupabaseClient().from('breaks').delete().eq('id', id);
   }
 
   async getBlockedDates(userId: string): Promise<BlockedDate[]> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('blocked_dates')
       .select('*')
       .eq('user_id', userId);
@@ -441,7 +453,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createBlockedDate(userId: string, blocked: InsertBlockedDate): Promise<BlockedDate> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('blocked_dates')
       .insert({
         user_id: userId,
@@ -455,11 +467,11 @@ export class SupabaseStorage implements IStorage {
   }
 
   async deleteBlockedDate(id: string): Promise<void> {
-    await supabase.from('blocked_dates').delete().eq('id', id);
+    await getSupabaseClient().from('blocked_dates').delete().eq('id', id);
   }
 
   async getClients(userId: string): Promise<Client[]> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('clients')
       .select('*')
       .eq('user_id', userId);
@@ -469,7 +481,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getClient(id: string): Promise<Client | undefined> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('clients')
       .select('*')
       .eq('id', id)
@@ -480,7 +492,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createOrUpdateClient(userId: string, client: InsertClient): Promise<Client> {
-    const { data: existing } = await supabase
+    const { data: existing } = await getSupabaseClient()
       .from('clients')
       .select('*')
       .eq('user_id', userId)
@@ -488,7 +500,7 @@ export class SupabaseStorage implements IStorage {
       .single();
 
     if (existing) {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabaseClient()
         .from('clients')
         .update({ name: client.name, email: client.email })
         .eq('id', existing.id)
@@ -499,7 +511,7 @@ export class SupabaseStorage implements IStorage {
       return mapClient(data);
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('clients')
       .insert({
         user_id: userId,
@@ -517,7 +529,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async updateClientStats(userId: string, phone: string, amount: number): Promise<void> {
-    const { data: existing } = await supabase
+    const { data: existing } = await getSupabaseClient()
       .from('clients')
       .select('*')
       .eq('user_id', userId)
@@ -749,7 +761,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('custom_daily_slots')
       .insert({
         user_id: userId,
@@ -771,7 +783,7 @@ export class SupabaseStorage implements IStorage {
     
     if (Object.keys(updates).length === 0) return undefined;
     
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('custom_daily_slots')
       .update(updates)
       .eq('id', id)
@@ -783,7 +795,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async deleteCustomDailySlot(id: string): Promise<void> {
-    await supabase.from('custom_daily_slots').delete().eq('id', id);
+    await getSupabaseClient().from('custom_daily_slots').delete().eq('id', id);
   }
 
   async deleteCustomDailySlotByTime(userId: string, date: string, time: string): Promise<void> {
@@ -796,7 +808,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('custom_daily_slots')
       .select('*')
       .eq('user_id', userId);
@@ -909,7 +921,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getMonthlyWeeklyAppointments(userId: string, year: number, month: number): Promise<Array<{ day: string; count: number }>> {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('appointments')
       .select('*')
       .eq('user_id', userId);
