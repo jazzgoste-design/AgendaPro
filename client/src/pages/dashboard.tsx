@@ -541,13 +541,7 @@ export default function Dashboard() {
 
           <div className="space-y-6">
             <Card data-testid="card-calendar">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CalendarIcon className="h-5 w-5" />
-                  Histórico de Meses
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <Button 
                     variant="outline" 
@@ -557,7 +551,7 @@ export default function Dashboard() {
                   >
                     ←
                   </Button>
-                  <p className="text-sm font-medium capitalize">
+                  <p className="text-sm font-medium capitalize flex-1 text-center">
                     {format(selectedMonthDate, "MMMM yyyy", { locale: ptBR })}
                   </p>
                   <Button 
@@ -569,23 +563,6 @@ export default function Dashboard() {
                     →
                   </Button>
                 </div>
-                <Calendar
-                  mode="single"
-                  selected={selectedMonthDate}
-                  onSelect={(date) => date && setSelectedMonthDate(date)}
-                  locale={ptBR}
-                  className="rounded-md border justify-center"
-                  data-testid="calendar-month-picker"
-                />
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="w-full"
-                  onClick={() => setSelectedMonthDate(new Date())}
-                  data-testid="button-today-month"
-                >
-                  Mês Atual
-                </Button>
               </CardContent>
             </Card>
 
