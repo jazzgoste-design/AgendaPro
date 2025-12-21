@@ -580,5 +580,20 @@ export async function registerRoutes(
     }
   });
 
+  // Serve Supabase configuration to frontend
+  app.get("/api/config/supabase", (req, res) => {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return res.status(500).json({ error: "Supabase is not configured" });
+    }
+
+    res.json({
+      url: supabaseUrl,
+      anonKey: supabaseAnonKey,
+    });
+  });
+
   return httpServer;
 }
