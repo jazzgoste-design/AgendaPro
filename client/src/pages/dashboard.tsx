@@ -92,34 +92,6 @@ export default function Dashboard() {
           </TabsList>
 
           <TabsContent value="daily-billing" className="space-y-6">
-            <Card data-testid="card-billing-calendar">
-              <CardHeader>
-                <CardTitle>Selecione a Data</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Calendar
-                  mode="single"
-                  selected={selectedBillingDate}
-                  onSelect={(date) => date && setSelectedBillingDate(date)}
-                  locale={ptBR}
-                  className="rounded-md border justify-center"
-                  data-testid="calendar-billing-picker"
-                />
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="mt-4 w-full"
-                  onClick={() => setSelectedBillingDate(new Date())}
-                  data-testid="button-today-billing"
-                >
-                  Voltar para Hoje
-                </Button>
-                <p className="text-sm text-muted-foreground mt-4 text-center">
-                  Exibindo: {format(selectedBillingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-                </p>
-              </CardContent>
-            </Card>
-
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Card data-testid="card-daily-revenue">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -282,6 +254,56 @@ export default function Dashboard() {
                 )}
               </CardContent>
             </Card>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <Card data-testid="card-billing-calendar" className="lg:col-span-2">
+                <CardHeader>
+                  <CardTitle className="text-sm">Selecione a Data</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {format(selectedBillingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                  </p>
+                </CardHeader>
+                <CardContent className="p-3">
+                  <Calendar
+                    mode="single"
+                    selected={selectedBillingDate}
+                    onSelect={(date) => date && setSelectedBillingDate(date)}
+                    locale={ptBR}
+                    className="rounded-md justify-center scale-75 origin-top"
+                    data-testid="calendar-billing-picker"
+                  />
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 w-full"
+                    onClick={() => setSelectedBillingDate(new Date())}
+                    data-testid="button-today-billing"
+                  >
+                    Hoje
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-date-summary">
+                <CardHeader>
+                  <CardTitle className="text-sm">Resumo da Data</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-xs text-muted-foreground">Dia da Semana</p>
+                    <p className="text-sm font-medium capitalize">{format(selectedBillingDate, "EEEE", { locale: ptBR })}</p>
+                  </div>
+                  <div className="border-t pt-3">
+                    <p className="text-xs text-muted-foreground">Faturamento</p>
+                    <p className="text-lg font-bold text-green-500">R$ {((billing?.dailyRevenue || 0) / 100).toFixed(2)}</p>
+                  </div>
+                  <div className="border-t pt-3">
+                    <p className="text-xs text-muted-foreground">Clientes</p>
+                    <p className="text-lg font-bold text-purple-500">{billing?.totalClients || 0}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="overview" className="space-y-6">
