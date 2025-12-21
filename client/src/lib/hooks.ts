@@ -207,10 +207,10 @@ export function useDailyMetrics(date: string | undefined) {
   });
 }
 
-export function useDailyBilling() {
+export function useDailyBilling(date?: string) {
   return useQuery({
-    queryKey: ["daily-billing"],
-    queryFn: api.getDailyBilling,
+    queryKey: ["daily-billing", date],
+    queryFn: () => api.getDailyBilling(date),
   });
 }
 

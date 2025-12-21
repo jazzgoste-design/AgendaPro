@@ -869,7 +869,7 @@ export class SupabaseStorage implements IStorage {
     };
   }
 
-  async getDailyBilling(userId: string): Promise<{ 
+  async getDailyBilling(userId: string, dateString?: string): Promise<{ 
     dailyRevenue: number; 
     monthlyRevenue: number;
     totalClients: number;
@@ -880,7 +880,7 @@ export class SupabaseStorage implements IStorage {
   }> {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const todayString = today.toISOString().split('T')[0];
+    const todayString = dateString || today.toISOString().split('T')[0];
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
 

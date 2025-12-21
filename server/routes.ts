@@ -431,7 +431,8 @@ export async function registerRoutes(
   app.get("/api/daily-billing", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const billing = await storage.getDailyBilling(userId);
+      const { date } = req.query;
+      const billing = await storage.getDailyBilling(userId, date as string | undefined);
       res.json(billing);
     } catch (error) {
       console.error("Failed to get daily billing:", error);

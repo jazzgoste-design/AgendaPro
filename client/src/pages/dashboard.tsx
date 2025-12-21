@@ -13,8 +13,11 @@ import { Badge } from "@/components/ui/badge";
 
 export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [selectedBillingDate, setSelectedBillingDate] = useState<Date>(new Date());
   const { data: metrics, isLoading } = useDetailedMetrics();
-  const { data: billing, isLoading: isBillingLoading } = useDailyBilling();
+  
+  const billingDateString = format(selectedBillingDate, "yyyy-MM-dd");
+  const { data: billing, isLoading: isBillingLoading } = useDailyBilling(billingDateString);
   
   const dateString = selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined;
   const { data: dailyMetrics, isLoading: isDailyLoading } = useDailyMetrics(dateString);
@@ -89,6 +92,34 @@ export default function Dashboard() {
           </TabsList>
 
           <TabsContent value="daily-billing" className="space-y-6">
+            <Card data-testid="card-billing-calendar">
+              <CardHeader>
+                <CardTitle>Selecione a Data</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Calendar
+                  mode="single"
+                  selected={selectedBillingDate}
+                  onSelect={(date) => date && setSelectedBillingDate(date)}
+                  locale={ptBR}
+                  className="rounded-md border justify-center"
+                  data-testid="calendar-billing-picker"
+                />
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="mt-4 w-full"
+                  onClick={() => setSelectedBillingDate(new Date())}
+                  data-testid="button-today-billing"
+                >
+                  Voltar para Hoje
+                </Button>
+                <p className="text-sm text-muted-foreground mt-4 text-center">
+                  Exibindo: {format(selectedBillingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                </p>
+              </CardContent>
+            </Card>
+
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Card data-testid="card-daily-revenue">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -199,8 +230,8 @@ export default function Dashboard() {
 
             <Card data-testid="card-daily-appointments-billing">
               <CardHeader>
-                <CardTitle>Agenda do Dia - Agendamentos</CardTitle>
-                <p className="text-sm text-muted-foreground mt-2">{format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}</p>
+                <CardTitle>Agenda - Agendamentos</CardTitle>
+                <p className="text-sm text-muted-foreground mt-2">{format(selectedBillingDate, "EEEE, d 'de' MMMM", { locale: ptBR })}</p>
               </CardHeader>
               <CardContent>
                 {isBillingLoading ? (

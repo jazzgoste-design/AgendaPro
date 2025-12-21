@@ -66,7 +66,7 @@ export interface IStorage {
   
   getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
   getDailyMetrics(userId: string, date: string): Promise<DailyMetrics>;
-  getDailyBilling(userId: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }>;
+  getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }>;
   getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
   getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>>;
   createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }>;
@@ -641,10 +641,10 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getDailyBilling(userId: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }> {
+  async getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }> {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const todayString = today.toISOString().split('T')[0];
+    const todayString = dateString || today.toISOString().split('T')[0];
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
 
@@ -661,6 +661,15 @@ export class DatabaseStorage implements IStorage {
     const monthlyRevenue = monthAppointments
       .filter(apt => apt.paymentStatus === 'paid')
       .reduce((sum, apt) => sum + apt.price, 0);
+
+    // Contar clientes únicos
+    const uniqueClients = new Set(todayAppointments.map(apt => apt.clientName));
+    const totalClients = uniqueClients.size;
+
+    // Contar status dos agendamentos
+    const completedCount = todayAppointments.filter(apt => apt.status === 'completed').length;
+    const pendingCount = todayAppointments.filter(apt => apt.status === 'pending').length;
+    const cancelledCount = todayAppointments.filter(apt => apt.status === 'cancelled').length;
 
     const appointmentsWithService = todayAppointments.map(apt => {
       const service = allServices.find(s => s.id === apt.serviceId);
@@ -679,6 +688,10 @@ export class DatabaseStorage implements IStorage {
     return {
       dailyRevenue,
       monthlyRevenue,
+      totalClients,
+      completedCount,
+      pendingCount,
+      cancelledCount,
       appointments: appointmentsWithService,
     };
   }
