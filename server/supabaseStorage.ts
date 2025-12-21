@@ -184,6 +184,11 @@ export class SupabaseStorage implements IStorage {
     if (userData.email !== undefined) snakeData.email = userData.email;
     if (userData.profileImageUrl !== undefined) snakeData.profile_image_url = userData.profileImageUrl;
     if (userData.phone !== undefined) snakeData.phone = userData.phone;
+    if (userData.businessName !== undefined) snakeData.business_name = userData.businessName;
+    if (userData.location !== undefined) snakeData.location = userData.location;
+    if (userData.autoApproval !== undefined) snakeData.auto_approval = userData.autoApproval;
+    if (userData.whatsappReminders !== undefined) snakeData.whatsapp_reminders = userData.whatsappReminders;
+    if (userData.lastSixMonthResetDate !== undefined) snakeData.last_six_month_reset_date = userData.lastSixMonthResetDate;
 
     const { data, error } = await getSupabaseClient()
       .from('users')
