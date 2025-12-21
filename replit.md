@@ -23,6 +23,18 @@ Preferred communication style: Simple, everyday language.
   - Requires Twilio credentials: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER
 - **Supabase credentials** configured: SUPABASE_URL, SUPABASE_ANON_KEY
 
+### Same-Day Booking Restriction (December 21, 2025)
+- **Implemented same-day booking only system**:
+  - Frontend: Calendar now only allows selecting today's date
+  - Frontend: Time slots that have already passed are visually disabled with strikethrough
+  - Frontend: Helpful message shows "Agendamentos disponíveis apenas para hoje"
+  - Backend: Server validates that bookings are only for today
+  - Backend: Server validates that selected time is not in the past
+  - Users see clear feedback when no slots are available after current time
+- **Modified files**:
+  - `client/src/pages/public-booking.tsx`: Added date restriction and time filtering
+  - `server/routes.ts`: Added server-side validation for date and time
+
 ## System Architecture
 
 ### Frontend Architecture

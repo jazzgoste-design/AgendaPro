@@ -42,6 +42,20 @@ export default function PublicBookingPage() {
     else if (step === 'confirm') setStep('info');
   };
 
+  // Get today's date for comparison
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Get current time for filtering past time slots
+  const currentTime = new Date();
+  const currentHourMinute = `${String(currentTime.getHours()).padStart(2, '0')}:${String(currentTime.getMinutes()).padStart(2, '0')}`;
+
+  // Filter out past time slots if today is selected
+  const isToday = date && date.getTime() === today.getTime();
+  const availableSlots = !isToday 
+    ? dailySlots
+    : dailySlots?.filter((slot: any) => slot.time >= currentHourMinute) || [];
+
   const handleConfirm = async () => {
     if (!selectedService || !date || !selectedTime) return;
 
@@ -175,13 +189,20 @@ export default function PublicBookingPage() {
             
             <Card className="border-border">
               <CardContent className="p-4">
+                <div className="mb-4 p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                  <p className="text-sm text-primary font-medium">📅 Agendamentos disponíveis apenas para hoje</p>
+                </div>
                 <Calendar
                   mode="single"
                   selected={date}
                   onSelect={setDate}
                   className="rounded-md border-0 w-full flex justify-center"
                   locale={ptBR}
-                  disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  disabled={(date) => {
+                    const dateToCheck = new Date(date);
+                    dateToCheck.setHours(0, 0, 0, 0);
+                    return dateToCheck.getTime() !== today.getTime();
+                  }}
                 />
               </CardContent>
             </Card>
@@ -197,32 +218,37 @@ export default function PublicBookingPage() {
                     <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
                     <p className="mt-2 text-sm text-muted-foreground">Carregando horários...</p>
                   </div>
-                ) : !dailySlots || dailySlots.length === 0 ? (
+                ) : !availableSlots || availableSlots.length === 0 ? (
                   <div className="text-center py-8 border border-dashed border-border rounded-lg">
                     <AlertCircle className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-muted-foreground">Nenhum horário disponível para esta data</p>
+                    <p className="text-muted-foreground">
+                      {isToday 
+                        ? "Nenhum horário disponível após a hora atual"
+                        : "Nenhum horário disponível para esta data"}
+                    </p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-4 gap-2">
-                    {dailySlots.map((slot: any) => {
+                    {availableSlots.map((slot: any) => {
                       const isAvailable = slot.status === 'Livre';
+                      const isPastTime = isToday && slot.time < currentHourMinute;
                       return (
                         <Button
                           key={slot.time}
                           variant={selectedTime === slot.time ? "default" : "outline"}
                           size="sm"
-                          disabled={!isAvailable}
+                          disabled={!isAvailable || isPastTime}
                           className={cn(
                             selectedTime === slot.time 
                               ? "bg-primary text-black hover:bg-primary/90" 
-                              : !isAvailable
+                              : !isAvailable || isPastTime
                                 ? "border-border bg-muted/50 text-muted-foreground cursor-not-allowed line-through"
                                 : "border-border hover:border-primary/50"
                           )}
-                          onClick={() => isAvailable && setSelectedTime(slot.time)}
+                          onClick={() => isAvailable && !isPastTime && setSelectedTime(slot.time)}
                           data-testid={`button-time-${slot.time}`}
                         >
-                          {!isAvailable ? (
+                          {!isAvailable || isPastTime ? (
                             <span className="flex items-center gap-1">
                               <Ban className="w-3 h-3" />
                               {slot.time}
@@ -234,7 +260,7 @@ export default function PublicBookingPage() {
                   </div>
                 )}
                 
-                {dailySlots && dailySlots.some((slot: any) => slot.status !== 'Livre') && (
+                {availableSlots && availableSlots.some((slot: any) => slot.status !== 'Livre') && (
                   <p className="text-sm text-muted-foreground flex items-center gap-2">
                     <Ban className="w-4 h-4" />
                     Horários riscados não estão disponíveis
