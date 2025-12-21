@@ -8,6 +8,21 @@ AgendaPro is a comprehensive appointment scheduling and business management plat
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (Latest Session)
+
+### SMS Integration (December 21, 2025)
+- **Added Twilio SMS functionality** for appointment notifications
+  - New module: `server/sms.ts` with functions for:
+    - Appointment confirmation SMS
+    - Appointment cancellation SMS
+    - Generic SMS sending
+  - Integrated SMS sending into appointment creation and deletion routes
+  - Added `/api/send-sms` endpoint for manual SMS messaging
+  - Automatic SMS sent to clients when appointments are booked or cancelled
+  - SMS includes service name, date/time, and business name
+  - Requires Twilio credentials: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER
+- **Supabase credentials** configured: SUPABASE_URL, SUPABASE_ANON_KEY
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -112,6 +127,11 @@ Preferred communication style: Simple, everyday language.
 - **@replit/vite-plugin-runtime-error-modal**: Error overlay for development
 - **@replit/vite-plugin-cartographer**: Development tool integration
 - **@replit/vite-plugin-dev-banner**: Development environment banner
+
+**SMS Service:**
+- **Twilio**: SMS messaging for appointment confirmations and cancellations
+  - Status: Using manual credentials (not Replit integration)
+  - Credentials needed: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER
 
 **Database:**
 - **PostgreSQL**: Primary database (configured via `DATABASE_URL` environment variable)

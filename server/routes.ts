@@ -10,6 +10,10 @@ import {
   insertBlockedDateSchema,
   insertClientSchema,
 } from "@shared/schema";
+import {
+  sendAppointmentConfirmationSMS,
+  sendCancellationSMS,
+} from "./sms";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -125,6 +129,24 @@ export async function registerRoutes(
         await storage.updateClientStats(userId, validatedData.clientPhone, validatedData.price);
       }
       
+      // Send SMS confirmation if phone number is provided
+      if (validatedData.clientPhone) {
+        try {
+          const user = await storage.getUser(userId);
+          if (user) {
+            const service = await storage.getService(validatedData.serviceId || '');
+            await sendAppointmentConfirmationSMS(validatedData.clientPhone, {
+              serviceName: service?.name || 'Consulta',
+              dateTime: `${validatedData.date} às ${validatedData.time}`,
+              businessName: user.businessName || 'AgendaPro',
+            });
+          }
+        } catch (smsError) {
+          console.error('Failed to send SMS confirmation:', smsError);
+          // Continue even if SMS fails
+        }
+      }
+      
       res.json(appointment);
     } catch (error) {
       res.status(400).json({ error: "Invalid appointment data" });
@@ -172,11 +194,46 @@ export async function registerRoutes(
       // Remove the custom daily slot status when appointment is deleted
       if (appointment) {
         await storage.deleteCustomDailySlotByTime(userId, appointment.date, appointment.time);
+        
+        // Send cancellation SMS if phone number is provided
+        if (appointment.clientPhone) {
+          try {
+            const user = await storage.getUser(userId);
+            if (user) {
+              const service = await storage.getService(appointment.serviceId || '');
+              await sendCancellationSMS(appointment.clientPhone, {
+                serviceName: service?.name || 'Consulta',
+                businessName: user.businessName || 'AgendaPro',
+              });
+            }
+          } catch (smsError) {
+            console.error('Failed to send cancellation SMS:', smsError);
+            // Continue even if SMS fails
+          }
+        }
       }
       
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete appointment" });
+    }
+  });
+
+  // SMS sending endpoint
+  app.post("/api/send-sms", isAuthenticated, async (req: any, res) => {
+    try {
+      const { phone, message } = req.body;
+      if (!phone || !message) {
+        return res.status(400).json({ error: "Phone and message are required" });
+      }
+      
+      const { sendGenericSMS } = await import("./sms");
+      await sendGenericSMS(phone, message);
+      
+      res.json({ success: true, message: "SMS sent successfully" });
+    } catch (error) {
+      console.error('Failed to send SMS:', error);
+      res.status(500).json({ error: "Failed to send SMS" });
     }
   });
 
