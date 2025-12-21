@@ -43,6 +43,17 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, [lastResetDate]);
 
+  // Reset month calendar to current month when month changes
+  useEffect(() => {
+    const currentDate = new Date();
+    const currentYearMonth = format(currentDate, "yyyy-MM");
+    const selectedYearMonth = format(selectedMonthDate, "yyyy-MM");
+    
+    if (currentYearMonth !== selectedYearMonth) {
+      setSelectedMonthDate(currentDate);
+    }
+  }, []);
+
   const revenueChange = metrics?.previousMonth?.revenue 
     ? ((metrics.currentMonth.revenue - metrics.previousMonth.revenue) / metrics.previousMonth.revenue * 100).toFixed(1)
     : 0;
