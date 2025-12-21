@@ -569,7 +569,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold" data-testid="text-revenue">
-                    {isLoading ? "..." : `R$ ${((metrics?.currentMonth?.revenue || 0) / 100).toFixed(2)}`}
+                    {isMonthlyLoading ? "..." : `R$ ${((monthlyMetrics?.revenue || 0) / 100).toFixed(2)}`}
                   </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     {Number(revenueChange) >= 0 ? (
@@ -594,7 +594,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold" data-testid="text-pending">
-                    {isLoading ? "..." : `R$ ${((metrics?.currentMonth?.pendingPayments || 0) / 100).toFixed(2)}`}
+                    {isMonthlyLoading ? "..." : `R$ ${((monthlyMetrics?.pendingPayments || 0) / 100).toFixed(2)}`}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Aguardando confirmação
@@ -609,10 +609,10 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold" data-testid="text-clients">
-                    {isLoading ? "..." : metrics?.totalClients || 0}
+                    {isMonthlyLoading ? "..." : monthlyMetrics?.totalClients || 0}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    +{metrics?.newClientsThisMonth || 0} novos este mês
+                    {monthlyMetrics?.totalClients || 0} clientes neste mês
                   </p>
                 </CardContent>
               </Card>
@@ -626,7 +626,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold" data-testid="text-appointments">
-                    {isLoading ? "..." : metrics?.currentMonth?.totalAppointments || 0}
+                    {isMonthlyLoading ? "..." : monthlyMetrics?.totalAppointments || 0}
                   </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     {Number(appointmentsChange) >= 0 ? (
@@ -651,7 +651,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-green-500" data-testid="text-completed">
-                    {isLoading ? "..." : metrics?.currentMonth?.completedAppointments || 0}
+                    {isMonthlyLoading ? "..." : monthlyMetrics?.completedAppointments || 0}
                   </div>
                 </CardContent>
               </Card>
@@ -663,7 +663,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-yellow-500" data-testid="text-pending-appointments">
-                    {isLoading ? "..." : metrics?.currentMonth?.pendingAppointments || 0}
+                    {isMonthlyLoading ? "..." : monthlyMetrics?.pendingAppointments || 0}
                   </div>
                 </CardContent>
               </Card>
@@ -675,7 +675,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-red-500" data-testid="text-cancelled">
-                    {isLoading ? "..." : metrics?.currentMonth?.cancelledAppointments || 0}
+                    {isMonthlyLoading ? "..." : monthlyMetrics?.cancelledAppointments || 0}
                   </div>
                 </CardContent>
               </Card>
