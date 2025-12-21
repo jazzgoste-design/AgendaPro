@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedBillingDate, setSelectedBillingDate] = useState<Date>(new Date());
   const [selectedMonthDate, setSelectedMonthDate] = useState<Date>(new Date());
+  const [lastResetDate, setLastResetDate] = useState<string>(format(new Date(), "yyyy-MM-dd"));
   const { data: metrics, isLoading } = useDetailedMetrics();
   
   const billingDateString = format(selectedBillingDate, "yyyy-MM-dd");
@@ -24,6 +25,23 @@ export default function Dashboard() {
   const { data: dailyMetrics, isLoading: isDailyLoading } = useDailyMetrics(dateString);
   
   const { data: monthlyMetrics, isLoading: isMonthlyLoading } = useMonthlyMetrics(selectedMonthDate.getFullYear(), selectedMonthDate.getMonth());
+
+  // Reset calendar to today when day changes (midnight)
+  useEffect(() => {
+    const checkDayChange = () => {
+      const todayString = format(new Date(), "yyyy-MM-dd");
+      if (todayString !== lastResetDate) {
+        setSelectedBillingDate(new Date());
+        setLastResetDate(todayString);
+      }
+    };
+
+    // Check immediately and then every minute
+    checkDayChange();
+    const interval = setInterval(checkDayChange, 60000);
+    
+    return () => clearInterval(interval);
+  }, [lastResetDate]);
 
   const revenueChange = metrics?.previousMonth?.revenue 
     ? ((metrics.currentMonth.revenue - metrics.previousMonth.revenue) / metrics.previousMonth.revenue * 100).toFixed(1)
