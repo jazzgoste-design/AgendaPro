@@ -69,7 +69,7 @@ export interface IStorage {
   getDailyMetrics(userId: string, date: string): Promise<DailyMetrics>;
   getMonthlyMetrics(userId: string, year: number, month: number): Promise<{ revenue: number; pendingPayments: number; totalAppointments: number; completedAppointments: number; pendingAppointments: number; cancelledAppointments: number; totalClients: number; month: string }>;
   getMonthlyWeeklyAppointments(userId: string, year: number, month: number): Promise<Array<{ day: string; count: number }>>;
-  getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }>;
+  getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; pendingPaymentsValue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }>;
   getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
   getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>>;
   createCustomDailySlot(userId: string, date: string, time: string, status: string): Promise<{ id: string; time: string; status: string }>;
@@ -664,7 +664,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }> {
+  async getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; pendingPaymentsValue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }> {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayString = dateString || today.toISOString().split('T')[0];
@@ -680,9 +680,15 @@ export class DatabaseStorage implements IStorage {
       return aptDate.getMonth() === currentMonth && aptDate.getFullYear() === currentYear;
     });
 
-    const dailyRevenue = todayAppointments.reduce((sum, apt) => sum + apt.price, 0);
+    const dailyRevenue = todayAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
     const monthlyRevenue = monthAppointments
       .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+    
+    const pendingPaymentsValue = todayAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
       .reduce((sum, apt) => sum + apt.price, 0);
 
     // Contar clientes únicos
@@ -711,6 +717,7 @@ export class DatabaseStorage implements IStorage {
     return {
       dailyRevenue,
       monthlyRevenue,
+      pendingPaymentsValue,
       totalClients,
       completedCount,
       pendingCount,
