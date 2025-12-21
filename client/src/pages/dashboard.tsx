@@ -3,9 +3,10 @@ import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreditCard, Users, Calendar as CalendarIcon, Download, TrendingUp, TrendingDown, Clock, CheckCircle, XCircle } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Line, LineChart } from "recharts";
-import { useDetailedMetrics, useDailyMetrics } from "@/lib/hooks";
+import { useDetailedMetrics, useDailyMetrics, useDailyBilling } from "@/lib/hooks";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const { data: metrics, isLoading } = useDetailedMetrics();
+  const { data: billing, isLoading: isBillingLoading } = useDailyBilling();
   
   const dateString = selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined;
   const { data: dailyMetrics, isLoading: isDailyLoading } = useDailyMetrics(dateString);
@@ -79,6 +81,106 @@ export default function Dashboard() {
              </Button>
           </div>
         </div>
+
+        <Tabs defaultValue="overview" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+            <TabsTrigger value="daily-billing">Faturamento do Dia</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="daily-billing" className="space-y-6">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card data-testid="card-daily-revenue">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Faturamento (Hoje)
+                  </CardTitle>
+                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-green-500" data-testid="text-daily-revenue">
+                    {isBillingLoading ? "..." : `R$ ${((billing?.dailyRevenue || 0) / 100).toFixed(2)}`}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Soma de todas as vendas do dia
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-monthly-revenue">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Faturamento (Mês)
+                  </CardTitle>
+                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-blue-500" data-testid="text-monthly-revenue">
+                    {isBillingLoading ? "..." : `R$ ${((billing?.monthlyRevenue || 0) / 100).toFixed(2)}`}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Pagamentos confirmados do mês
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card data-testid="card-daily-appointments-billing">
+              <CardHeader>
+                <CardTitle>Agendamentos de Hoje</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {isBillingLoading ? (
+                  <p className="text-muted-foreground text-center py-4">Carregando...</p>
+                ) : billing?.appointments && billing.appointments.length > 0 ? (
+                  <div className="space-y-3">
+                    {billing.appointments.map((apt: any) => (
+                      <div 
+                        key={apt.id} 
+                        className="bg-card border rounded-lg p-4 space-y-2 hover:border-primary/50 transition-colors"
+                        data-testid={`daily-billing-appointment-${apt.id}`}
+                      >
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <p className="font-medium text-sm">{apt.clientName}</p>
+                            <p className="text-xs text-muted-foreground">{apt.serviceName}</p>
+                          </div>
+                          <span className="text-sm font-bold text-primary">{apt.time}</span>
+                        </div>
+                        <div className="flex justify-between items-center pt-2 border-t">
+                          <div className="flex gap-2">
+                            {apt.status === 'completed' && (
+                              <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30">Concluído</Badge>
+                            )}
+                            {apt.status === 'pending' && (
+                              <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30">Pendente</Badge>
+                            )}
+                            {apt.status === 'cancelled' && (
+                              <Badge className="bg-red-500/20 text-red-500 hover:bg-red-500/30">Cancelado</Badge>
+                            )}
+                            
+                            {apt.paymentStatus === 'paid' && (
+                              <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30">Pago</Badge>
+                            )}
+                            {apt.paymentStatus === 'pending' && (
+                              <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30">Aguardando</Badge>
+                            )}
+                          </div>
+                          <span className="font-bold text-base">R$ {(apt.price / 100).toFixed(2)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-8">
+                    Nenhum agendamento para hoje
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="overview" className="space-y-6">
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
@@ -427,6 +529,8 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </Layout>
   );

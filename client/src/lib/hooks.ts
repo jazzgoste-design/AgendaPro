@@ -207,6 +207,13 @@ export function useDailyMetrics(date: string | undefined) {
   });
 }
 
+export function useDailyBilling() {
+  return useQuery({
+    queryKey: ["daily-billing"],
+    queryFn: api.getDailyBilling,
+  });
+}
+
 export function useAvailability() {
   return useQuery({
     queryKey: ["availability"],

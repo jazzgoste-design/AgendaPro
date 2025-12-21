@@ -868,6 +868,53 @@ export class SupabaseStorage implements IStorage {
       appointments,
     };
   }
+
+  async getDailyBilling(userId: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }> {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayString = today.toISOString().split('T')[0];
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    const [appointmentsRes, servicesRes] = await Promise.all([
+      supabase.from('appointments').select('*').eq('user_id', userId),
+      supabase.from('services').select('*').eq('user_id', userId)
+    ]);
+
+    const allAppointments = (appointmentsRes.data || []).map(mapAppointment);
+    const allServices = (servicesRes.data || []).map(mapService);
+
+    const todayAppointments = allAppointments.filter(apt => apt.date === todayString);
+    const monthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === currentMonth && aptDate.getFullYear() === currentYear;
+    });
+
+    const dailyRevenue = todayAppointments.reduce((sum, apt) => sum + apt.price, 0);
+    const monthlyRevenue = monthAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const appointmentsWithService = todayAppointments.map(apt => {
+      const service = allServices.find(s => s.id === apt.serviceId);
+      return {
+        id: apt.id,
+        clientName: apt.clientName,
+        time: apt.time,
+        serviceName: service?.name || 'Serviço removido',
+        status: apt.status,
+        paymentStatus: apt.paymentStatus,
+        price: apt.price,
+        date: apt.date,
+      };
+    }).sort((a, b) => a.time.localeCompare(b.time));
+
+    return {
+      dailyRevenue,
+      monthlyRevenue,
+      appointments: appointmentsWithService,
+    };
+  }
 }
 
 export const supabaseStorage = new SupabaseStorage();

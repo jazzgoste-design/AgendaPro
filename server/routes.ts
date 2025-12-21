@@ -428,6 +428,17 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/daily-billing", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const billing = await storage.getDailyBilling(userId);
+      res.json(billing);
+    } catch (error) {
+      console.error("Failed to get daily billing:", error);
+      res.status(500).json({ error: "Failed to get daily billing" });
+    }
+  });
+
   app.get("/api/availability/daily", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
