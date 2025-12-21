@@ -89,7 +89,7 @@ export default function Dashboard() {
           </TabsList>
 
           <TabsContent value="daily-billing" className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Card data-testid="card-daily-revenue">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
@@ -98,7 +98,7 @@ export default function Dashboard() {
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-green-500" data-testid="text-daily-revenue">
+                  <div className="text-2xl font-bold text-green-500" data-testid="text-daily-revenue">
                     {isBillingLoading ? "..." : `R$ ${((billing?.dailyRevenue || 0) / 100).toFixed(2)}`}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
@@ -115,7 +115,7 @@ export default function Dashboard() {
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-blue-500" data-testid="text-monthly-revenue">
+                  <div className="text-2xl font-bold text-blue-500" data-testid="text-monthly-revenue">
                     {isBillingLoading ? "..." : `R$ ${((billing?.monthlyRevenue || 0) / 100).toFixed(2)}`}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
@@ -123,11 +123,84 @@ export default function Dashboard() {
                   </p>
                 </CardContent>
               </Card>
+
+              <Card data-testid="card-daily-clients">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Clientes (Hoje)
+                  </CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-purple-500" data-testid="text-daily-clients">
+                    {isBillingLoading ? "..." : billing?.totalClients || 0}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Clientes únicos hoje
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-daily-appointments-count">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Total Agendamentos
+                  </CardTitle>
+                  <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" data-testid="text-total-appointments">
+                    {isBillingLoading ? "..." : (billing?.completedCount || 0) + (billing?.pendingCount || 0) + (billing?.cancelledCount || 0)}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Agendamentos de hoje
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              <Card data-testid="card-completed-count">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Concluídos</CardTitle>
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-green-500" data-testid="text-completed-count">
+                    {isBillingLoading ? "..." : billing?.completedCount || 0}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-pending-count">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Pendentes</CardTitle>
+                  <Clock className="h-4 w-4 text-yellow-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-yellow-500" data-testid="text-pending-count">
+                    {isBillingLoading ? "..." : billing?.pendingCount || 0}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="card-cancelled-count">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Cancelados</CardTitle>
+                  <XCircle className="h-4 w-4 text-red-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-red-500" data-testid="text-cancelled-count">
+                    {isBillingLoading ? "..." : billing?.cancelledCount || 0}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
 
             <Card data-testid="card-daily-appointments-billing">
               <CardHeader>
-                <CardTitle>Agendamentos de Hoje</CardTitle>
+                <CardTitle>Agenda do Dia - Agendamentos</CardTitle>
+                <p className="text-sm text-muted-foreground mt-2">{format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}</p>
               </CardHeader>
               <CardContent>
                 {isBillingLoading ? (

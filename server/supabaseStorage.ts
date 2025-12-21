@@ -869,7 +869,15 @@ export class SupabaseStorage implements IStorage {
     };
   }
 
-  async getDailyBilling(userId: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }> {
+  async getDailyBilling(userId: string): Promise<{ 
+    dailyRevenue: number; 
+    monthlyRevenue: number;
+    totalClients: number;
+    completedCount: number;
+    pendingCount: number;
+    cancelledCount: number;
+    appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> 
+  }> {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayString = today.toISOString().split('T')[0];
@@ -895,6 +903,15 @@ export class SupabaseStorage implements IStorage {
       .filter(apt => apt.paymentStatus === 'paid')
       .reduce((sum, apt) => sum + apt.price, 0);
 
+    // Contar clientes únicos de hoje
+    const uniqueClients = new Set(todayAppointments.map(apt => apt.clientName));
+    const totalClients = uniqueClients.size;
+
+    // Contar status dos agendamentos de hoje
+    const completedCount = todayAppointments.filter(apt => apt.status === 'completed').length;
+    const pendingCount = todayAppointments.filter(apt => apt.status === 'pending').length;
+    const cancelledCount = todayAppointments.filter(apt => apt.status === 'cancelled').length;
+
     const appointmentsWithService = todayAppointments.map(apt => {
       const service = allServices.find(s => s.id === apt.serviceId);
       return {
@@ -912,6 +929,10 @@ export class SupabaseStorage implements IStorage {
     return {
       dailyRevenue,
       monthlyRevenue,
+      totalClients,
+      completedCount,
+      pendingCount,
+      cancelledCount,
       appointments: appointmentsWithService,
     };
   }
