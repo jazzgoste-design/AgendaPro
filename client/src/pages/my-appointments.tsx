@@ -259,6 +259,7 @@ export default function MyAppointments() {
                    <TableHead className="text-muted-foreground">Cliente</TableHead>
                    <TableHead className="text-muted-foreground">Serviço</TableHead>
                    <TableHead className="text-muted-foreground">Data e Hora</TableHead>
+                   <TableHead className="text-muted-foreground">Valor</TableHead>
                    <TableHead className="text-muted-foreground">Status</TableHead>
                    <TableHead className="text-muted-foreground">Pagamento</TableHead>
                    <TableHead className="text-muted-foreground text-right">Ações</TableHead>
@@ -298,6 +299,11 @@ export default function MyAppointments() {
                            {appointment.time}
                          </span>
                        </div>
+                     </TableCell>
+                     <TableCell>
+                       <span className="font-bold text-primary" data-testid={`text-price-${appointment.id}`}>
+                         R$ {(appointment.price / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                       </span>
                      </TableCell>
                      <TableCell>
                        {getStatusBadge(appointment.status)}
