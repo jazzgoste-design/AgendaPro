@@ -682,8 +682,7 @@ export default function Dashboard() {
               </Card>
             </div>
 
-            {format(selectedMonthDate, "yyyy-MM") === format(new Date(), "yyyy-MM") && (
-              <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
                 <Card className="h-[400px]" data-testid="card-revenue-chart">
                   <CardHeader>
                     <CardTitle>Evolução de Receita (6 meses)</CardTitle>
@@ -756,7 +755,6 @@ export default function Dashboard() {
                   </CardContent>
                 </Card>
               </div>
-            )}
 
             {format(selectedMonthDate, "yyyy-MM") === format(new Date(), "yyyy-MM") && metrics?.popularServices && metrics.popularServices.length > 0 && (
               <Card data-testid="card-popular-services">
