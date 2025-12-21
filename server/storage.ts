@@ -66,6 +66,7 @@ export interface IStorage {
   
   getDetailedMetrics(userId: string): Promise<DetailedMetrics>;
   getDailyMetrics(userId: string, date: string): Promise<DailyMetrics>;
+  getMonthlyMetrics(userId: string, year: number, month: number): Promise<{ revenue: number; pendingPayments: number; totalAppointments: number; completedAppointments: number; pendingAppointments: number; cancelledAppointments: number; totalClients: number; month: string }>;
   getDailyBilling(userId: string, dateString?: string): Promise<{ dailyRevenue: number; monthlyRevenue: number; totalClients: number; completedCount: number; pendingCount: number; cancelledCount: number; appointments: Array<{ id: string; clientName: string; time: string; serviceName: string; status: string; paymentStatus: string; price: number; date: string }> }>;
   getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>>;
   getAllCustomDailySlots(userId: string): Promise<Array<{ id: string; time: string; status: string; date: string }>>;
@@ -693,6 +694,43 @@ export class DatabaseStorage implements IStorage {
       pendingCount,
       cancelledCount,
       appointments: appointmentsWithService,
+    };
+  }
+
+  async getMonthlyMetrics(userId: string, year: number, month: number): Promise<{ revenue: number; pendingPayments: number; totalAppointments: number; completedAppointments: number; pendingAppointments: number; cancelledAppointments: number; totalClients: number; month: string }> {
+    const allAppointments = await db.select().from(appointments).where(eq(appointments.userId, userId));
+    const allServices = await db.select().from(services).where(eq(services.userId, userId));
+
+    const monthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === month && aptDate.getFullYear() === year;
+    });
+
+    const revenue = monthAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const pendingPayments = monthAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const uniqueClients = new Set(monthAppointments.map(apt => apt.clientName));
+
+    const completedAppointments = monthAppointments.filter(apt => apt.status === 'completed').length;
+    const pendingAppointments = monthAppointments.filter(apt => apt.status === 'pending').length;
+    const cancelledAppointments = monthAppointments.filter(apt => apt.status === 'cancelled').length;
+
+    const monthName = new Date(year, month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+    return {
+      revenue,
+      pendingPayments,
+      totalAppointments: monthAppointments.length,
+      completedAppointments,
+      pendingAppointments,
+      cancelledAppointments,
+      totalClients: uniqueClients.size,
+      month: monthName,
     };
   }
 }

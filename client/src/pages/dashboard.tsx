@@ -6,7 +6,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreditCard, Users, Calendar as CalendarIcon, Download, TrendingUp, TrendingDown, Clock, CheckCircle, XCircle } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Line, LineChart } from "recharts";
-import { useDetailedMetrics, useDailyMetrics, useDailyBilling } from "@/lib/hooks";
+import { useDetailedMetrics, useDailyMetrics, useDailyBilling, useMonthlyMetrics } from "@/lib/hooks";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedBillingDate, setSelectedBillingDate] = useState<Date>(new Date());
+  const [selectedMonthDate, setSelectedMonthDate] = useState<Date>(new Date());
   const { data: metrics, isLoading } = useDetailedMetrics();
   
   const billingDateString = format(selectedBillingDate, "yyyy-MM-dd");
@@ -21,6 +22,8 @@ export default function Dashboard() {
   
   const dateString = selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined;
   const { data: dailyMetrics, isLoading: isDailyLoading } = useDailyMetrics(dateString);
+  
+  const { data: monthlyMetrics, isLoading: isMonthlyLoading } = useMonthlyMetrics(selectedMonthDate.getFullYear(), selectedMonthDate.getMonth());
 
   const revenueChange = metrics?.previousMonth?.revenue 
     ? ((metrics.currentMonth.revenue - metrics.previousMonth.revenue) / metrics.previousMonth.revenue * 100).toFixed(1)
@@ -541,114 +544,108 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CalendarIcon className="h-5 w-5" />
-                  Métricas por Data
+                  Histórico de Meses
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setSelectedMonthDate(new Date(selectedMonthDate.getFullYear(), selectedMonthDate.getMonth() - 1))}
+                    data-testid="button-prev-month"
+                  >
+                    ←
+                  </Button>
+                  <p className="text-sm font-medium capitalize">
+                    {format(selectedMonthDate, "MMMM yyyy", { locale: ptBR })}
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setSelectedMonthDate(new Date(selectedMonthDate.getFullYear(), selectedMonthDate.getMonth() + 1))}
+                    data-testid="button-next-month"
+                  >
+                    →
+                  </Button>
+                </div>
                 <Calendar
                   mode="single"
-                  selected={selectedDate}
-                  onSelect={setSelectedDate}
+                  selected={selectedMonthDate}
+                  onSelect={(date) => date && setSelectedMonthDate(date)}
                   locale={ptBR}
-                  className="rounded-md border"
-                  data-testid="calendar-date-picker"
+                  className="rounded-md border justify-center"
+                  data-testid="calendar-month-picker"
                 />
-                {selectedDate && (
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="mt-2 w-full"
-                    onClick={() => setSelectedDate(undefined)}
-                    data-testid="button-clear-date"
-                  >
-                    Limpar seleção
-                  </Button>
-                )}
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => setSelectedMonthDate(new Date())}
+                  data-testid="button-today-month"
+                >
+                  Mês Atual
+                </Button>
               </CardContent>
             </Card>
 
-            {selectedDate && (
-              <Card data-testid="card-daily-metrics">
+            {monthlyMetrics && (
+              <Card data-testid="card-monthly-metrics">
                 <CardHeader>
-                  <CardTitle>
-                    {format(selectedDate, "dd 'de' MMMM, yyyy", { locale: ptBR })}
+                  <CardTitle className="capitalize">
+                    {monthlyMetrics.month}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {isDailyLoading ? (
+                  {isMonthlyLoading ? (
                     <p className="text-muted-foreground text-center py-4">Carregando...</p>
-                  ) : dailyMetrics ? (
+                  ) : (
                     <>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-green-500/10 rounded-lg p-3 text-center">
                           <p className="text-xs text-muted-foreground">Faturamento</p>
                           <p className="text-lg font-bold text-green-500">
-                            R$ {(dailyMetrics.revenue / 100).toFixed(2)}
+                            R$ {(monthlyMetrics.revenue / 100).toFixed(2)}
                           </p>
                         </div>
                         <div className="bg-yellow-500/10 rounded-lg p-3 text-center">
                           <p className="text-xs text-muted-foreground">Pendente</p>
                           <p className="text-lg font-bold text-yellow-500">
-                            R$ {(dailyMetrics.pendingPayments / 100).toFixed(2)}
+                            R$ {(monthlyMetrics.pendingPayments / 100).toFixed(2)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-purple-500/10 rounded-lg p-3 text-center">
+                          <p className="text-xs text-muted-foreground">Clientes</p>
+                          <p className="text-lg font-bold text-purple-500">
+                            {monthlyMetrics.totalClients}
+                          </p>
+                        </div>
+                        <div className="bg-blue-500/10 rounded-lg p-3 text-center">
+                          <p className="text-xs text-muted-foreground">Agendamentos</p>
+                          <p className="text-lg font-bold text-blue-500">
+                            {monthlyMetrics.totalAppointments}
                           </p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="bg-card rounded-lg p-2 border">
-                          <p className="text-lg font-bold">{dailyMetrics.totalAppointments}</p>
-                          <p className="text-xs text-muted-foreground">Total</p>
-                        </div>
-                        <div className="bg-card rounded-lg p-2 border">
-                          <p className="text-lg font-bold text-green-500">{dailyMetrics.completedAppointments}</p>
+                          <p className="text-lg font-bold text-green-500">{monthlyMetrics.completedAppointments}</p>
                           <p className="text-xs text-muted-foreground">Concluídos</p>
                         </div>
                         <div className="bg-card rounded-lg p-2 border">
-                          <p className="text-lg font-bold text-yellow-500">{dailyMetrics.pendingAppointments}</p>
+                          <p className="text-lg font-bold text-yellow-500">{monthlyMetrics.pendingAppointments}</p>
                           <p className="text-xs text-muted-foreground">Pendentes</p>
                         </div>
-                      </div>
-
-                      {dailyMetrics.appointments && dailyMetrics.appointments.length > 0 ? (
-                        <div className="space-y-2 mt-4">
-                          <h4 className="font-medium text-sm">Agendamentos do dia</h4>
-                          <div className="space-y-2 max-h-[300px] overflow-y-auto">
-                            {dailyMetrics.appointments.map((apt: any) => (
-                              <div 
-                                key={apt.id} 
-                                className="bg-card border rounded-lg p-3 space-y-2"
-                                data-testid={`daily-appointment-${apt.id}`}
-                              >
-                                <div className="flex justify-between items-start">
-                                  <div>
-                                    <p className="font-medium">{apt.clientName}</p>
-                                    <p className="text-sm text-muted-foreground">{apt.serviceName}</p>
-                                  </div>
-                                  <span className="text-primary font-bold">{apt.time}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                  <div className="flex gap-2">
-                                    {getStatusBadge(apt.status)}
-                                    {getPaymentBadge(apt.paymentStatus)}
-                                  </div>
-                                  <span className="text-sm font-medium">
-                                    R$ {(apt.price / 100).toFixed(2)}
-                                  </span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
+                        <div className="bg-card rounded-lg p-2 border">
+                          <p className="text-lg font-bold text-red-500">{monthlyMetrics.cancelledAppointments}</p>
+                          <p className="text-xs text-muted-foreground">Cancelados</p>
                         </div>
-                      ) : (
-                        <p className="text-muted-foreground text-center text-sm py-4">
-                          Nenhum agendamento nesta data
-                        </p>
-                      )}
+                      </div>
                     </>
-                  ) : (
-                    <p className="text-muted-foreground text-center py-4">
-                      Selecione uma data para ver as métricas
-                    </p>
                   )}
                 </CardContent>
               </Card>

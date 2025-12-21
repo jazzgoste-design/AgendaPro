@@ -869,6 +869,45 @@ export class SupabaseStorage implements IStorage {
     };
   }
 
+  async getMonthlyMetrics(userId: string, year: number, month: number): Promise<{ revenue: number; pendingPayments: number; totalAppointments: number; completedAppointments: number; pendingAppointments: number; cancelledAppointments: number; totalClients: number; month: string }> {
+    const [appointmentsRes, servicesRes] = await Promise.all([
+      supabase.from('appointments').select('*').eq('user_id', userId),
+      supabase.from('services').select('*').eq('user_id', userId)
+    ]);
+
+    const allAppointments = (appointmentsRes.data || []).map(mapAppointment);
+    const monthAppointments = allAppointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate.getMonth() === month && aptDate.getFullYear() === year;
+    });
+
+    const revenue = monthAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const pendingPayments = monthAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
+      .reduce((sum, apt) => sum + apt.price, 0);
+
+    const uniqueClients = new Set(monthAppointments.map(apt => apt.clientName));
+    const completedAppointments = monthAppointments.filter(apt => apt.status === 'completed').length;
+    const pendingAppointments = monthAppointments.filter(apt => apt.status === 'pending').length;
+    const cancelledAppointments = monthAppointments.filter(apt => apt.status === 'cancelled').length;
+
+    const monthName = new Date(year, month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+    return {
+      revenue,
+      pendingPayments,
+      totalAppointments: monthAppointments.length,
+      completedAppointments,
+      pendingAppointments,
+      cancelledAppointments,
+      totalClients: uniqueClients.size,
+      month: monthName,
+    };
+  }
+
   async getDailyBilling(userId: string, dateString?: string): Promise<{ 
     dailyRevenue: number; 
     monthlyRevenue: number;

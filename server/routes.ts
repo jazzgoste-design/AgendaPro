@@ -440,6 +440,21 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/dashboard/monthly-metrics", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { year, month } = req.query;
+      if (!year || month === undefined || typeof year !== 'string' || typeof month !== 'string') {
+        return res.status(400).json({ error: "Year and month parameters are required" });
+      }
+      const metrics = await storage.getMonthlyMetrics(userId, parseInt(year), parseInt(month));
+      res.json(metrics);
+    } catch (error) {
+      console.error("Failed to get monthly metrics:", error);
+      res.status(500).json({ error: "Failed to get monthly metrics" });
+    }
+  });
+
   app.get("/api/availability/daily", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

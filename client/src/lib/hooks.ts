@@ -214,6 +214,13 @@ export function useDailyBilling(date?: string) {
   });
 }
 
+export function useMonthlyMetrics(year: number, month: number) {
+  return useQuery({
+    queryKey: ["monthly-metrics", year, month],
+    queryFn: () => api.getMonthlyMetrics(year, month),
+  });
+}
+
 export function useAvailability() {
   return useQuery({
     queryKey: ["availability"],

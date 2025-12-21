@@ -69,5 +69,6 @@ export const api = {
   getDashboardStats: () => fetchAPI("/dashboard/stats"),
   getDetailedMetrics: () => fetchAPI("/dashboard/metrics"),
   getDailyMetrics: (date: string) => fetchAPI(`/dashboard/daily-metrics?date=${date}`),
+  getMonthlyMetrics: (year: number, month: number) => fetchAPI(`/dashboard/monthly-metrics?year=${year}&month=${month}`),
   getDailyBilling: (date?: string) => fetchAPI(`/daily-billing${date ? `?date=${date}` : ""}`),
 };
