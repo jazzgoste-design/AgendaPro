@@ -681,81 +681,83 @@ export default function Dashboard() {
               </Card>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card className="h-[400px]" data-testid="card-revenue-chart">
-                <CardHeader>
-                  <CardTitle>Evolução de Receita (6 meses)</CardTitle>
-                </CardHeader>
-                <CardContent className="pl-2 h-[320px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={metrics?.revenueByMonth || []}>
-                      <XAxis
-                        dataKey="month"
-                        stroke="#888888"
-                        fontSize={12}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis
-                        stroke="#888888"
-                        fontSize={12}
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={(value) => `R$${(value / 100).toFixed(0)}`}
-                      />
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: '#1f1f1f', borderColor: '#333', color: '#fff' }}
-                        formatter={(value: number) => [`R$ ${(value / 100).toFixed(2)}`, 'Receita']}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="revenue"
-                        stroke="hsl(58 100% 50%)"
-                        strokeWidth={3}
-                        dot={{ fill: 'hsl(58 100% 50%)', strokeWidth: 2 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
+            {format(selectedMonthDate, "yyyy-MM") === format(new Date(), "yyyy-MM") && (
+              <div className="grid gap-6 md:grid-cols-2">
+                <Card className="h-[400px]" data-testid="card-revenue-chart">
+                  <CardHeader>
+                    <CardTitle>Evolução de Receita (6 meses)</CardTitle>
+                  </CardHeader>
+                  <CardContent className="pl-2 h-[320px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={metrics?.revenueByMonth || []}>
+                        <XAxis
+                          dataKey="month"
+                          stroke="#888888"
+                          fontSize={12}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <YAxis
+                          stroke="#888888"
+                          fontSize={12}
+                          tickLine={false}
+                          axisLine={false}
+                          tickFormatter={(value) => `R$${(value / 100).toFixed(0)}`}
+                        />
+                        <Tooltip 
+                          contentStyle={{ backgroundColor: '#1f1f1f', borderColor: '#333', color: '#fff' }}
+                          formatter={(value: number) => [`R$ ${(value / 100).toFixed(2)}`, 'Receita']}
+                        />
+                        <Line
+                          type="monotone"
+                          dataKey="revenue"
+                          stroke="hsl(58 100% 50%)"
+                          strokeWidth={3}
+                          dot={{ fill: 'hsl(58 100% 50%)', strokeWidth: 2 }}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
 
-              <Card className="h-[400px]" data-testid="card-weekly-chart">
-                <CardHeader>
-                  <CardTitle>Agendamentos por Dia da Semana</CardTitle>
-                </CardHeader>
-                <CardContent className="pl-2 h-[320px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={metrics?.weeklyAppointments || []}>
-                      <XAxis
-                        dataKey="day"
-                        stroke="#888888"
-                        fontSize={12}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis
-                        stroke="#888888"
-                        fontSize={12}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: '#1f1f1f', borderColor: '#333', color: '#fff' }}
-                        itemStyle={{ color: '#fff700' }}
-                      />
-                      <Bar
-                        dataKey="count"
-                        name="Agendamentos"
-                        fill="hsl(58 100% 50%)"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-            </div>
+                <Card className="h-[400px]" data-testid="card-weekly-chart">
+                  <CardHeader>
+                    <CardTitle>Agendamentos por Dia da Semana</CardTitle>
+                  </CardHeader>
+                  <CardContent className="pl-2 h-[320px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={metrics?.weeklyAppointments || []}>
+                        <XAxis
+                          dataKey="day"
+                          stroke="#888888"
+                          fontSize={12}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <YAxis
+                          stroke="#888888"
+                          fontSize={12}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <Tooltip 
+                          contentStyle={{ backgroundColor: '#1f1f1f', borderColor: '#333', color: '#fff' }}
+                          itemStyle={{ color: '#fff700' }}
+                        />
+                        <Bar
+                          dataKey="count"
+                          name="Agendamentos"
+                          fill="hsl(58 100% 50%)"
+                          radius={[4, 4, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
 
-            {metrics?.popularServices && metrics.popularServices.length > 0 && (
+            {format(selectedMonthDate, "yyyy-MM") === format(new Date(), "yyyy-MM") && metrics?.popularServices && metrics.popularServices.length > 0 && (
               <Card data-testid="card-popular-services">
                 <CardHeader>
                   <CardTitle>Serviços Mais Populares</CardTitle>
