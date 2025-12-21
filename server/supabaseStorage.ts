@@ -183,11 +183,7 @@ export class SupabaseStorage implements IStorage {
     if (userData.lastName !== undefined) snakeData.last_name = userData.lastName;
     if (userData.email !== undefined) snakeData.email = userData.email;
     if (userData.profileImageUrl !== undefined) snakeData.profile_image_url = userData.profileImageUrl;
-    if (userData.businessName !== undefined) snakeData.business_name = userData.businessName;
     if (userData.phone !== undefined) snakeData.phone = userData.phone;
-    if (userData.location !== undefined) snakeData.location = userData.location;
-    if (userData.autoApproval !== undefined) snakeData.auto_approval = userData.autoApproval;
-    if (userData.whatsappReminders !== undefined) snakeData.whatsapp_reminders = userData.whatsappReminders;
 
     const { data, error } = await getSupabaseClient()
       .from('users')
@@ -196,7 +192,11 @@ export class SupabaseStorage implements IStorage {
       .select()
       .single();
     
-    if (error || !data) return undefined;
+    if (error) {
+      console.error('Update user error:', error);
+      return undefined;
+    }
+    if (!data) return undefined;
     return mapUser(data);
   }
 
