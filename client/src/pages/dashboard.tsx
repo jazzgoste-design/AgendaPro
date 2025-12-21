@@ -16,6 +16,7 @@ export default function Dashboard() {
   const [selectedBillingDate, setSelectedBillingDate] = useState<Date>(new Date());
   const [selectedMonthDate, setSelectedMonthDate] = useState<Date>(new Date());
   const [lastResetDate, setLastResetDate] = useState<string>(format(new Date(), "yyyy-MM-dd"));
+  const [activeTab, setActiveTab] = useState<"overview" | "daily-billing">("overview");
   const { data: metrics, isLoading } = useDetailedMetrics();
   
   const billingDateString = format(selectedBillingDate, "yyyy-MM-dd");
@@ -63,19 +64,235 @@ export default function Dashboard() {
     : 0;
 
   const handleExport = () => {
-    if (!metrics) return;
-    
-    const csvContent = "data:text/csv;charset=utf-8," 
-        + "Mês,Faturamento\n"
-        + (metrics.revenueByMonth || []).map((e: { month: string; revenue: number }) => `${e.month},${(e.revenue / 100).toFixed(2)}`).join("\n");
-    
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "relatorio_faturamento.csv");
+    let htmlContent = `
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Relatório AgendaPro</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 20px; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+        h1 { margin: 0; color: #000; }
+        .subtitle { color: #666; font-size: 14px; margin-top: 5px; }
+        .section { margin-bottom: 25px; }
+        .section-title { font-size: 16px; font-weight: bold; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 15px; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 15px; }
+        .metric-card { background-color: #f5f5f5; padding: 15px; border-radius: 5px; border-left: 3px solid #ffd700; }
+        .metric-label { font-size: 12px; color: #666; }
+        .metric-value { font-size: 24px; font-weight: bold; color: #000; margin-top: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th { background-color: #f5f5f5; padding: 10px; text-align: left; font-weight: bold; border-bottom: 1px solid #ddd; }
+        td { padding: 10px; border-bottom: 1px solid #eee; }
+        tr:nth-child(even) { background-color: #fafafa; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+        .badge-completed { background-color: #d4edda; color: #155724; }
+        .badge-pending { background-color: #fff3cd; color: #856404; }
+        .badge-cancelled { background-color: #f8d7da; color: #721c24; }
+        .badge-paid { background-color: #d4edda; color: #155724; }
+        .badge-awaiting { background-color: #fff3cd; color: #856404; }
+        .footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid #ddd; font-size: 12px; color: #666; text-align: center; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <h1>Relatório AgendaPro</h1>
+        <p class="subtitle">Gerado em ${format(new Date(), "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}</p>
+      </div>
+    `;
+
+    if (activeTab === "daily-billing") {
+      // Relatório de Faturamento do Dia
+      const dateFormatted = format(selectedBillingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+      const dayName = format(selectedBillingDate, "EEEE", { locale: ptBR });
+      
+      htmlContent += `
+        <div class="section">
+          <div class="section-title">Faturamento do Dia</div>
+          <p><strong>${dayName.charAt(0).toUpperCase() + dayName.slice(1)}, ${dateFormatted}</strong></p>
+        </div>
+
+        <div class="section">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Faturamento (Hoje)</div>
+              <div class="metric-value">R$ ${((billing?.dailyRevenue || 0) / 100).toFixed(2)}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Faturamento (Mês)</div>
+              <div class="metric-value">R$ ${((billing?.monthlyRevenue || 0) / 100).toFixed(2)}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Clientes (Hoje)</div>
+              <div class="metric-value">${billing?.totalClients || 0}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Total de Agendamentos</div>
+              <div class="metric-value">${(billing?.completedCount || 0) + (billing?.pendingCount || 0) + (billing?.cancelledCount || 0)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Status dos Agendamentos</div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Concluídos</div>
+              <div class="metric-value" style="color: #28a745;">${billing?.completedCount || 0}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Pendentes</div>
+              <div class="metric-value" style="color: #ffc107;">${billing?.pendingCount || 0}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Cancelados</div>
+              <div class="metric-value" style="color: #dc3545;">${billing?.cancelledCount || 0}</div>
+            </div>
+          </div>
+        </div>
+
+        ${billing?.appointments && billing.appointments.length > 0 ? `
+        <div class="section">
+          <div class="section-title">Detalhes dos Agendamentos</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Horário</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Pagamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${billing.appointments.map((apt: any) => `
+              <tr>
+                <td>${apt.clientName}</td>
+                <td>${apt.serviceName}</td>
+                <td>${apt.time}</td>
+                <td>R$ ${(apt.price / 100).toFixed(2)}</td>
+                <td><span class="badge badge-${apt.status}">${apt.status === 'completed' ? 'Concluído' : apt.status === 'pending' ? 'Pendente' : 'Cancelado'}</span></td>
+                <td><span class="badge badge-${apt.paymentStatus === 'paid' ? 'paid' : 'awaiting'}">${apt.paymentStatus === 'paid' ? 'Pago' : 'Aguardando'}</span></td>
+              </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        ` : ''}
+      `;
+    } else {
+      // Relatório de Visão Geral (por mês)
+      const monthFormatted = format(selectedMonthDate, "MMMM 'de' yyyy", { locale: ptBR });
+      
+      htmlContent += `
+        <div class="section">
+          <div class="section-title">Visão Geral - ${monthFormatted.charAt(0).toUpperCase() + monthFormatted.slice(1)}</div>
+        </div>
+
+        <div class="section">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Faturamento (Mês)</div>
+              <div class="metric-value">R$ ${((metrics?.currentMonth?.revenue || 0) / 100).toFixed(2)}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Pagamentos Pendentes</div>
+              <div class="metric-value">R$ ${((metrics?.currentMonth?.pendingPayments || 0) / 100).toFixed(2)}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Total de Clientes</div>
+              <div class="metric-value">${metrics?.totalClients || 0}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Agendamentos (Mês)</div>
+              <div class="metric-value">${metrics?.currentMonth?.totalAppointments || 0}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Status dos Agendamentos</div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Concluídos</div>
+              <div class="metric-value" style="color: #28a745;">${metrics?.currentMonth?.completedAppointments || 0}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Pendentes</div>
+              <div class="metric-value" style="color: #ffc107;">${metrics?.currentMonth?.pendingAppointments || 0}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Cancelados</div>
+              <div class="metric-value" style="color: #dc3545;">${metrics?.currentMonth?.cancelledAppointments || 0}</div>
+            </div>
+          </div>
+        </div>
+
+        ${monthlyMetrics ? `
+        <div class="section">
+          <div class="section-title">Resumo Mensal</div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Faturamento</div>
+              <div class="metric-value">R$ ${(monthlyMetrics.revenue / 100).toFixed(2)}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Pendente</div>
+              <div class="metric-value">R$ ${(monthlyMetrics.pendingPayments / 100).toFixed(2)}</div>
+            </div>
+          </div>
+        </div>
+        ` : ''}
+
+        ${metrics?.popularServices && metrics.popularServices.length > 0 ? `
+        <div class="section">
+          <div class="section-title">Serviços Mais Populares</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Ranking</th>
+                <th>Serviço</th>
+                <th>Agendamentos</th>
+                <th>Receita</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${metrics.popularServices.map((service: any, index: number) => `
+              <tr>
+                <td>#${index + 1}</td>
+                <td>${service.name}</td>
+                <td>${service.count}</td>
+                <td>R$ ${(service.revenue / 100).toFixed(2)}</td>
+              </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        ` : ''}
+      `;
+    }
+
+    htmlContent += `
+      <div class="footer">
+        <p>Este relatório foi gerado automaticamente pelo sistema AgendaPro</p>
+      </div>
+    </body>
+    </html>
+    `;
+
+    // Abre em nova aba para impressão/download
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const timestamp = format(new Date(), 'yyyy-MM-dd_HH-mm-ss');
+    link.download = `relatorio_agendapro_${activeTab}_${timestamp}.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const getStatusBadge = (status: string) => {
@@ -117,7 +334,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <Tabs defaultValue="overview" className="w-full">
+        <Tabs className="w-full" value={activeTab} onValueChange={(value) => setActiveTab(value as "overview" | "daily-billing")}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="daily-billing">Faturamento do Dia</TabsTrigger>
