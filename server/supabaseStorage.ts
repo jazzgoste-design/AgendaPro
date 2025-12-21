@@ -189,15 +189,15 @@ export class SupabaseStorage implements IStorage {
     if (userData.autoApproval !== undefined) snakeData.auto_approval = userData.autoApproval;
     if (userData.whatsappReminders !== undefined) snakeData.whatsapp_reminders = userData.whatsappReminders;
 
-    const { data, error } = await getSupabaseClient()
+    const { error } = await getSupabaseClient()
       .from('users')
       .update(snakeData)
-      .eq('id', id)
-      .select()
-      .single();
+      .eq('id', id);
     
-    if (error || !data) return undefined;
-    return mapUser(data);
+    if (error) throw error;
+    
+    // Fetch the updated user data
+    return this.getUser(id);
   }
 
   async getServices(userId: string): Promise<Service[]> {
