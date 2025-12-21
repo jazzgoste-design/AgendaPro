@@ -301,7 +301,7 @@ export class SupabaseStorage implements IStorage {
   }
 
   async isTimeSlotAvailable(userId: string, date: string, time: string, excludeAppointmentId?: string): Promise<boolean> {
-    let query = supabase
+    let query = getSupabaseClient()
       .from('appointments')
       .select('id')
       .eq('user_id', userId)
@@ -543,7 +543,7 @@ export class SupabaseStorage implements IStorage {
       .single();
 
     if (existing) {
-      await supabase
+      await getSupabaseClient()
         .from('clients')
         .update({
           total_visits: existing.total_visits + 1,
@@ -562,9 +562,9 @@ export class SupabaseStorage implements IStorage {
     const previousMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
 
     const [appointmentsRes, clientsRes, servicesRes] = await Promise.all([
-      supabase.from('appointments').select('*').eq('user_id', userId),
-      supabase.from('clients').select('*').eq('user_id', userId),
-      supabase.from('services').select('*').eq('user_id', userId),
+      getSupabaseClient().from('appointments').select('*').eq('user_id', userId),
+      getSupabaseClient().from('clients').select('*').eq('user_id', userId),
+      getSupabaseClient().from('services').select('*').eq('user_id', userId),
     ]);
 
     const allAppointments = (appointmentsRes.data || []).map(mapAppointment);
@@ -686,11 +686,11 @@ export class SupabaseStorage implements IStorage {
     const dayOfWeek = targetDate.getDay();
 
     const [availabilityRes, breaksRes, blockedRes, appointmentsRes, customSlotsRes] = await Promise.all([
-      supabase.from('availability').select('*').eq('user_id', userId).eq('day_of_week', dayOfWeek),
-      supabase.from('breaks').select('*').eq('user_id', userId),
-      supabase.from('blocked_dates').select('*').eq('user_id', userId).eq('date', date),
-      supabase.from('appointments').select('*').eq('user_id', userId).eq('date', date).neq('status', 'cancelled'),
-      supabase.from('custom_daily_slots').select('*').eq('user_id', userId).eq('date', date)
+      getSupabaseClient().from('availability').select('*').eq('user_id', userId).eq('day_of_week', dayOfWeek),
+      getSupabaseClient().from('breaks').select('*').eq('user_id', userId),
+      getSupabaseClient().from('blocked_dates').select('*').eq('user_id', userId).eq('date', date),
+      getSupabaseClient().from('appointments').select('*').eq('user_id', userId).eq('date', date).neq('status', 'cancelled'),
+      getSupabaseClient().from('custom_daily_slots').select('*').eq('user_id', userId).eq('date', date)
     ]);
 
     const availability = availabilityRes.data?.[0];
@@ -847,8 +847,8 @@ export class SupabaseStorage implements IStorage {
     }>;
   }> {
     const [appointmentsRes, servicesRes] = await Promise.all([
-      supabase.from('appointments').select('*').eq('user_id', userId).eq('date', date),
-      supabase.from('services').select('*').eq('user_id', userId),
+      getSupabaseClient().from('appointments').select('*').eq('user_id', userId).eq('date', date),
+      getSupabaseClient().from('services').select('*').eq('user_id', userId),
     ]);
 
     const dayAppointments = (appointmentsRes.data || []).map(mapAppointment);
@@ -889,8 +889,8 @@ export class SupabaseStorage implements IStorage {
 
   async getMonthlyMetrics(userId: string, year: number, month: number): Promise<{ revenue: number; pendingPayments: number; totalAppointments: number; completedAppointments: number; pendingAppointments: number; cancelledAppointments: number; totalClients: number; month: string }> {
     const [appointmentsRes, servicesRes] = await Promise.all([
-      supabase.from('appointments').select('*').eq('user_id', userId),
-      supabase.from('services').select('*').eq('user_id', userId)
+      getSupabaseClient().from('appointments').select('*').eq('user_id', userId),
+      getSupabaseClient().from('services').select('*').eq('user_id', userId)
     ]);
 
     const allAppointments = (appointmentsRes.data || []).map(mapAppointment);
@@ -950,6 +950,7 @@ export class SupabaseStorage implements IStorage {
   async getDailyBilling(userId: string, dateString?: string): Promise<{ 
     dailyRevenue: number; 
     monthlyRevenue: number;
+    pendingPaymentsValue: number;
     totalClients: number;
     completedCount: number;
     pendingCount: number;
@@ -963,8 +964,8 @@ export class SupabaseStorage implements IStorage {
     const currentYear = now.getFullYear();
 
     const [appointmentsRes, servicesRes] = await Promise.all([
-      supabase.from('appointments').select('*').eq('user_id', userId),
-      supabase.from('services').select('*').eq('user_id', userId)
+      getSupabaseClient().from('appointments').select('*').eq('user_id', userId),
+      getSupabaseClient().from('services').select('*').eq('user_id', userId)
     ]);
 
     const allAppointments = (appointmentsRes.data || []).map(mapAppointment);
@@ -979,6 +980,10 @@ export class SupabaseStorage implements IStorage {
     const dailyRevenue = todayAppointments.reduce((sum, apt) => sum + apt.price, 0);
     const monthlyRevenue = monthAppointments
       .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
+    
+    const pendingPaymentsValue = monthAppointments
+      .filter(apt => apt.paymentStatus === 'pending')
       .reduce((sum, apt) => sum + apt.price, 0);
 
     // Contar clientes únicos de hoje
@@ -1007,6 +1012,7 @@ export class SupabaseStorage implements IStorage {
     return {
       dailyRevenue,
       monthlyRevenue,
+      pendingPaymentsValue,
       totalClients,
       completedCount,
       pendingCount,
