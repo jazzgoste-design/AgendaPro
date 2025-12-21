@@ -5,6 +5,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CheckCircle2, Calendar as CalendarIcon, Clock, ChevronLeft, User, Phone, Mail, AlertCircle, Loader2, Ban } from "lucide-react";
@@ -22,7 +23,7 @@ export default function PublicBookingPage() {
   const { toast } = useToast();
   
   const [step, setStep] = useState<Step>('service');
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [clientInfo, setClientInfo] = useState({
@@ -56,21 +57,32 @@ export default function PublicBookingPage() {
     ? dailySlots
     : dailySlots?.filter((slot: any) => slot.time >= currentHourMinute) || [];
 
+  const toggleService = (service: Service) => {
+    setSelectedServices((prev) =>
+      prev.find((s) => s.id === service.id)
+        ? prev.filter((s) => s.id !== service.id)
+        : [...prev, service]
+    );
+  };
+
   const handleConfirm = async () => {
-    if (!selectedService || !date || !selectedTime) return;
+    if (selectedServices.length === 0 || !date || !selectedTime) return;
 
     try {
-      await createAppointment.mutateAsync({
-        serviceId: selectedService.id,
-        clientName: clientInfo.name,
-        clientPhone: clientInfo.phone,
-        clientEmail: clientInfo.email || undefined,
-        date: format(date, 'yyyy-MM-dd'),
-        time: selectedTime,
-        status: 'confirmed',
-        paymentStatus: 'pending',
-        price: selectedService.price,
-      });
+      // Create appointments for each selected service
+      for (const service of selectedServices) {
+        await createAppointment.mutateAsync({
+          serviceId: service.id,
+          clientName: clientInfo.name,
+          clientPhone: clientInfo.phone,
+          clientEmail: clientInfo.email || undefined,
+          date: format(date, 'yyyy-MM-dd'),
+          time: selectedTime,
+          status: 'confirmed',
+          paymentStatus: 'pending',
+          price: service.price,
+        });
+      }
       setStep('success');
     } catch (error) {
       toast({
@@ -83,7 +95,7 @@ export default function PublicBookingPage() {
 
   const resetBooking = () => {
     setStep('service');
-    setSelectedService(null);
+    setSelectedServices([]);
     setDate(undefined);
     setSelectedTime(null);
     setClientInfo({ name: "", phone: "", email: "" });
@@ -123,7 +135,7 @@ export default function PublicBookingPage() {
 
         {step === 'service' && (
           <div className="space-y-4 animate-in fade-in duration-300">
-            <h2 className="text-2xl font-bold text-center mb-6">Escolha um Serviço</h2>
+            <h2 className="text-2xl font-bold text-center mb-6">Escolha um ou mais Serviços</h2>
             
             {servicesLoading ? (
               <div className="text-center py-12">
@@ -137,44 +149,69 @@ export default function PublicBookingPage() {
                 <p className="text-muted-foreground">Este estabelecimento ainda não cadastrou seus serviços.</p>
               </div>
             ) : (
-              <div className="grid gap-3">
-                {services.map((service) => (
-                  <Card 
-                    key={service.id}
-                    className={cn(
-                      "cursor-pointer transition-all hover:border-primary/50",
-                      selectedService?.id === service.id && "border-primary bg-primary/5"
-                    )}
-                    onClick={() => {
-                      setSelectedService(service);
-                      setTimeout(() => setStep('datetime'), 200);
-                    }}
-                    data-testid={`card-service-${service.id}`}
-                  >
-                    <CardContent className="p-4 flex items-center gap-4">
-                      {service.image && (
-                        <img 
-                          src={service.image} 
-                          alt={service.name} 
-                          className="w-16 h-16 rounded-lg object-cover"
-                        />
+              <>
+                <div className="grid gap-3">
+                  {services.map((service) => (
+                    <Card 
+                      key={service.id}
+                      className={cn(
+                        "cursor-pointer transition-all hover:border-primary/50",
+                        selectedServices.some((s) => s.id === service.id) && "border-primary bg-primary/5"
                       )}
-                      <div className="flex-1">
-                        <h3 className="font-bold">{service.name}</h3>
-                        {service.description && (
-                          <p className="text-sm text-muted-foreground">{service.description}</p>
+                      onClick={() => toggleService(service)}
+                      data-testid={`card-service-${service.id}`}
+                    >
+                      <CardContent className="p-4 flex items-center gap-4">
+                        <Checkbox
+                          checked={selectedServices.some((s) => s.id === service.id)}
+                          onCheckedChange={() => toggleService(service)}
+                          className="mt-0"
+                          data-testid={`checkbox-service-${service.id}`}
+                        />
+                        {service.image && (
+                          <img 
+                            src={service.image} 
+                            alt={service.name} 
+                            className="w-16 h-16 rounded-lg object-cover"
+                          />
                         )}
-                        <p className="text-sm text-muted-foreground mt-1">{service.duration} min</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-lg text-primary">
-                          R$ {(service.price / 100).toFixed(2)}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                        <div className="flex-1">
+                          <h3 className="font-bold">{service.name}</h3>
+                          {service.description && (
+                            <p className="text-sm text-muted-foreground">{service.description}</p>
+                          )}
+                          <p className="text-sm text-muted-foreground mt-1">{service.duration} min</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-lg text-primary">
+                            R$ {(service.price / 100).toFixed(2)}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+                
+                {selectedServices.length > 0 && (
+                  <div className="pt-4">
+                    <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg mb-4">
+                      <p className="text-sm font-medium text-primary">
+                        {selectedServices.length} serviço{selectedServices.length > 1 ? 's' : ''} selecionado{selectedServices.length > 1 ? 's' : ''}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Total: R$ {(selectedServices.reduce((sum, s) => sum + s.price, 0) / 100).toFixed(2)}
+                      </p>
+                    </div>
+                    <Button 
+                      className="w-full bg-primary text-black font-bold hover:bg-primary/90"
+                      onClick={() => setStep('datetime')}
+                      data-testid="button-continue-to-datetime"
+                    >
+                      Continuar
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
@@ -343,7 +380,7 @@ export default function PublicBookingPage() {
           </div>
         )}
 
-        {step === 'confirm' && selectedService && date && selectedTime && (
+        {step === 'confirm' && selectedServices.length > 0 && date && selectedTime && (
           <div className="space-y-6 animate-in fade-in duration-300">
             <Button variant="ghost" onClick={handleBack} className="mb-4 pl-0 hover:bg-transparent hover:text-primary">
               <ChevronLeft className="mr-2 h-4 w-4" /> Voltar
@@ -357,17 +394,28 @@ export default function PublicBookingPage() {
                 <CardTitle className="text-xl font-bold">Confirmar Agendamento</CardTitle>
               </CardHeader>
               <CardContent className="p-6 space-y-4">
-                <div className="flex items-center gap-4 p-4 rounded-lg bg-secondary/50 border border-border">
-                  {selectedService.image && (
-                    <img src={selectedService.image} alt={selectedService.name} className="w-14 h-14 rounded-md object-cover" />
-                  )}
-                  <div className="flex-1">
-                    <h4 className="font-bold">{selectedService.name}</h4>
-                    <p className="text-sm text-muted-foreground">{selectedService.duration} min</p>
-                  </div>
-                  <div className="font-bold text-primary text-lg">
-                    R$ {(selectedService.price / 100).toFixed(2)}
-                  </div>
+                <div className="space-y-3">
+                  {selectedServices.map((service) => (
+                    <div key={service.id} className="flex items-center gap-4 p-4 rounded-lg bg-secondary/50 border border-border">
+                      {service.image && (
+                        <img src={service.image} alt={service.name} className="w-14 h-14 rounded-md object-cover" />
+                      )}
+                      <div className="flex-1">
+                        <h4 className="font-bold">{service.name}</h4>
+                        <p className="text-sm text-muted-foreground">{service.duration} min</p>
+                      </div>
+                      <div className="font-bold text-primary text-lg">
+                        R$ {(service.price / 100).toFixed(2)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
+                  <p className="text-sm text-muted-foreground">Total</p>
+                  <p className="text-xl font-bold text-primary">
+                    R$ {(selectedServices.reduce((sum, s) => sum + s.price, 0) / 100).toFixed(2)}
+                  </p>
                 </div>
 
                 <div className="grid gap-3">
@@ -426,13 +474,22 @@ export default function PublicBookingPage() {
               Você receberá uma confirmação em breve.
             </p>
             
-            {selectedService && date && selectedTime && (
+            {selectedServices.length > 0 && date && selectedTime && (
               <Card className="max-w-md mx-auto border-border mb-6">
-                <CardContent className="p-4 text-left">
-                  <p className="font-medium">{selectedService.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {format(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} às {selectedTime}
-                  </p>
+                <CardContent className="p-4 text-left space-y-2">
+                  {selectedServices.map((service) => (
+                    <div key={service.id}>
+                      <p className="font-medium">{service.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        R$ {(service.price / 100).toFixed(2)}
+                      </p>
+                    </div>
+                  ))}
+                  <div className="pt-2 border-t border-border mt-2">
+                    <p className="text-sm text-muted-foreground">
+                      {format(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} às {selectedTime}
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             )}
