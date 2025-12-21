@@ -788,7 +788,7 @@ export default function Dashboard() {
           <div className="space-y-6">
             <Card data-testid="card-calendar">
               <CardContent className="pt-6">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 mb-3">
                   <Button 
                     variant="outline" 
                     size="sm"
@@ -809,6 +809,15 @@ export default function Dashboard() {
                     →
                   </Button>
                 </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => setSelectedMonthDate(new Date())}
+                  data-testid="button-current-month"
+                >
+                  Mês Atual
+                </Button>
               </CardContent>
             </Card>
 
