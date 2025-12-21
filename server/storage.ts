@@ -131,6 +131,7 @@ export class DatabaseStorage implements IStorage {
       location: users.location,
       autoApproval: users.autoApproval,
       whatsappReminders: users.whatsappReminders,
+      lastSixMonthResetDate: users.lastSixMonthResetDate,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
     }).from(users).where(eq(users.id, id));
@@ -160,6 +161,7 @@ export class DatabaseStorage implements IStorage {
         location: users.location,
         autoApproval: users.autoApproval,
         whatsappReminders: users.whatsappReminders,
+        lastSixMonthResetDate: users.lastSixMonthResetDate,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
       });
@@ -179,6 +181,7 @@ export class DatabaseStorage implements IStorage {
       location: users.location,
       autoApproval: users.autoApproval,
       whatsappReminders: users.whatsappReminders,
+      lastSixMonthResetDate: users.lastSixMonthResetDate,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
     });
