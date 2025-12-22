@@ -908,8 +908,8 @@ export class SupabaseStorage implements IStorage {
       .reduce((sum, apt) => sum + apt.price, 0);
 
     const uniqueClients = new Set(monthAppointments.map(apt => apt.clientName));
-    const completedAppointments = monthAppointments.filter(apt => apt.status === 'completed').length;
-    const pendingAppointments = monthAppointments.filter(apt => apt.status === 'pending').length;
+    const completedAppointments = monthAppointments.filter(apt => apt.paymentStatus === 'paid' && apt.status !== 'cancelled').length;
+    const pendingAppointments = monthAppointments.filter(apt => apt.paymentStatus === 'pending' && apt.status !== 'cancelled').length;
     const cancelledAppointments = monthAppointments.filter(apt => apt.status === 'cancelled').length;
 
     const monthName = new Date(year, month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
