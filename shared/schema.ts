@@ -47,6 +47,7 @@ export const appointments = pgTable("appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   serviceId: varchar("service_id").references(() => services.id, { onDelete: 'set null' }),
+  serviceIds: text("service_ids"), // JSON array string of service IDs for multiple services
   clientName: text("client_name").notNull(),
   clientPhone: text("client_phone").notNull(),
   clientEmail: text("client_email"),

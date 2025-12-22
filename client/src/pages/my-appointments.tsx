@@ -127,7 +127,21 @@ export default function MyAppointments() {
     }
   };
 
-  const getServiceName = (serviceId: string | null) => {
+  const getServiceName = (serviceId: string | null, serviceIds?: string) => {
+    // If serviceIds is provided, show all services consolidated
+    if (serviceIds) {
+      try {
+        const ids = JSON.parse(serviceIds);
+        const serviceNames = ids.map((id: string) => {
+          const service = services?.find(s => s.id === id);
+          return service?.name || "Serviço removido";
+        });
+        return serviceNames.join(" + ");
+      } catch (e) {
+        // Fallback if JSON parse fails
+      }
+    }
+    
     if (!serviceId) return "Serviço removido";
     const service = services?.find(s => s.id === serviceId);
     return service?.name || "Serviço não encontrado";
@@ -285,7 +299,7 @@ export default function MyAppointments() {
                      </TableCell>
                      <TableCell>
                        <Badge variant="outline" className="border-primary/30 text-foreground bg-primary/5">
-                         {getServiceName(appointment.serviceId)}
+                         {getServiceName(appointment.serviceId, (appointment as any).serviceIds)}
                        </Badge>
                      </TableCell>
                      <TableCell>

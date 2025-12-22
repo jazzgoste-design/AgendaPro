@@ -78,23 +78,22 @@ export default function PublicBookingPage() {
     if (selectedServices.length === 0 || !date || !selectedTime) return;
 
     try {
-      // Create appointments for each selected service with sequential times
-      let currentTime = selectedTime;
-      for (const service of selectedServices) {
-        await createAppointment.mutateAsync({
-          serviceId: service.id,
-          clientName: clientInfo.name,
-          clientPhone: clientInfo.phone,
-          clientEmail: clientInfo.email || undefined,
-          date: format(date, 'yyyy-MM-dd'),
-          time: currentTime,
-          status: 'confirmed',
-          paymentStatus: 'pending',
-          price: service.price,
-        });
-        // Move to next time slot based on current service duration
-        currentTime = addMinutesToTime(currentTime, service.duration);
-      }
+      // Create a single appointment with all selected services consolidated
+      const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
+      const totalDuration = selectedServices.reduce((sum, s) => sum + s.duration, 0);
+      
+      await createAppointment.mutateAsync({
+        serviceId: selectedServices[0].id, // Main service ID (first one)
+        clientName: clientInfo.name,
+        clientPhone: clientInfo.phone,
+        clientEmail: clientInfo.email || undefined,
+        date: format(date, 'yyyy-MM-dd'),
+        time: selectedTime,
+        status: 'confirmed',
+        paymentStatus: 'pending',
+        price: totalPrice,
+        serviceIds: JSON.stringify(selectedServices.map(s => s.id)), // Store all service IDs
+      });
       setStep('success');
     } catch (error) {
       toast({
