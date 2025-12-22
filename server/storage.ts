@@ -785,8 +785,8 @@ export class DatabaseStorage implements IStorage {
 }
 
 async function getStorage(): Promise<IStorage> {
-  console.log('Using local database storage');
-  return new DatabaseStorage();
+  console.log('Using Supabase storage');
+  return new SupabaseStorage();
 }
 
 let storageInstance: IStorage | null = null;
