@@ -111,7 +111,6 @@ export async function registerRoutes(
   app.post("/api/appointments", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      console.log("Request body:", JSON.stringify(req.body, null, 2));
       const validatedData = insertAppointmentSchema.parse(req.body);
       
       // Validate that appointment is for today or future
@@ -196,8 +195,7 @@ export async function registerRoutes(
       
       res.json(appointment);
     } catch (error) {
-      console.error("Appointment validation error:", error);
-      res.status(400).json({ error: "Invalid appointment data", details: error instanceof Error ? error.message : String(error) });
+      res.status(400).json({ error: "Invalid appointment data" });
     }
   });
 
