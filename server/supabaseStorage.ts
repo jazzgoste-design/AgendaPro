@@ -327,6 +327,7 @@ export class SupabaseStorage implements IStorage {
       .insert({
         user_id: userId,
         service_id: appointment.serviceId,
+        service_ids: (appointment as any).serviceIds,
         client_name: appointment.clientName,
         client_phone: appointment.clientPhone,
         client_email: appointment.clientEmail,
@@ -346,6 +347,7 @@ export class SupabaseStorage implements IStorage {
   async updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined> {
     const snakeData: Record<string, any> = {};
     if (appointment.serviceId !== undefined) snakeData.service_id = appointment.serviceId;
+    if ((appointment as any).serviceIds !== undefined) snakeData.service_ids = (appointment as any).serviceIds;
     if (appointment.clientName !== undefined) snakeData.client_name = appointment.clientName;
     if (appointment.clientPhone !== undefined) snakeData.client_phone = appointment.clientPhone;
     if (appointment.clientEmail !== undefined) snakeData.client_email = appointment.clientEmail;
