@@ -478,9 +478,9 @@ export class DatabaseStorage implements IStorage {
         revenue: currentMonthRevenue,
         pendingPayments: currentMonthPending,
         totalAppointments: currentMonthAppointments.length,
-        completedAppointments: currentMonthAppointments.filter(apt => apt.status === 'completed').length,
+        completedAppointments: currentMonthAppointments.filter(apt => apt.paymentStatus === 'paid' && apt.status !== 'cancelled').length,
         cancelledAppointments: currentMonthAppointments.filter(apt => apt.status === 'cancelled').length,
-        pendingAppointments: currentMonthAppointments.filter(apt => apt.status === 'pending').length,
+        pendingAppointments: currentMonthAppointments.filter(apt => apt.paymentStatus === 'pending' && apt.status !== 'cancelled').length,
       },
       previousMonth: {
         revenue: previousMonthRevenue,
@@ -660,9 +660,9 @@ export class DatabaseStorage implements IStorage {
       revenue,
       pendingPayments,
       totalAppointments: dayAppointments.length,
-      completedAppointments: dayAppointments.filter(apt => apt.status === 'confirmed' && apt.paymentStatus === 'paid').length,
+      completedAppointments: dayAppointments.filter(apt => apt.paymentStatus === 'paid' && apt.status !== 'cancelled').length,
       cancelledAppointments: dayAppointments.filter(apt => apt.status === 'cancelled').length,
-      pendingAppointments: dayAppointments.filter(apt => apt.status === 'pending').length,
+      pendingAppointments: dayAppointments.filter(apt => apt.paymentStatus === 'pending' && apt.status !== 'cancelled').length,
       appointments: appointmentsWithService,
     };
   }
@@ -698,9 +698,9 @@ export class DatabaseStorage implements IStorage {
     const uniqueClients = new Set(todayAppointments.map(apt => apt.clientName));
     const totalClients = uniqueClients.size;
 
-    // Contar status dos agendamentos (concluído = confirmado + pago)
-    const completedCount = todayAppointments.filter(apt => apt.status === 'confirmed' && apt.paymentStatus === 'paid').length;
-    const pendingCount = todayAppointments.filter(apt => apt.status === 'pending').length;
+    // Contar status dos agendamentos (concluído = pago, pendente = pendente, cancelado = cancelado)
+    const completedCount = todayAppointments.filter(apt => apt.paymentStatus === 'paid' && apt.status !== 'cancelled').length;
+    const pendingCount = todayAppointments.filter(apt => apt.paymentStatus === 'pending' && apt.status !== 'cancelled').length;
     const cancelledCount = todayAppointments.filter(apt => apt.status === 'cancelled').length;
 
     const appointmentsWithService = todayAppointments.map(apt => {
@@ -748,8 +748,8 @@ export class DatabaseStorage implements IStorage {
 
     const uniqueClients = new Set(monthAppointments.map(apt => apt.clientName));
 
-    const completedAppointments = monthAppointments.filter(apt => apt.status === 'confirmed' && apt.paymentStatus === 'paid').length;
-    const pendingAppointments = monthAppointments.filter(apt => apt.status === 'pending').length;
+    const completedAppointments = monthAppointments.filter(apt => apt.paymentStatus === 'paid' && apt.status !== 'cancelled').length;
+    const pendingAppointments = monthAppointments.filter(apt => apt.paymentStatus === 'pending' && apt.status !== 'cancelled').length;
     const cancelledAppointments = monthAppointments.filter(apt => apt.status === 'cancelled').length;
 
     const monthName = new Date(year, month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
