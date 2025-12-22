@@ -977,7 +977,9 @@ export class SupabaseStorage implements IStorage {
       return aptDate.getMonth() === currentMonth && aptDate.getFullYear() === currentYear;
     });
 
-    const dailyRevenue = todayAppointments.reduce((sum, apt) => sum + apt.price, 0);
+    const dailyRevenue = todayAppointments
+      .filter(apt => apt.paymentStatus === 'paid')
+      .reduce((sum, apt) => sum + apt.price, 0);
     const monthlyRevenue = monthAppointments
       .filter(apt => apt.paymentStatus === 'paid')
       .reduce((sum, apt) => sum + apt.price, 0);
