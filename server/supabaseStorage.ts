@@ -87,6 +87,7 @@ function mapAppointment(data: any): Appointment {
     id: data.id,
     userId: data.user_id,
     serviceId: data.service_id,
+    serviceIds: data.service_ids,
     clientName: data.client_name,
     clientPhone: data.client_phone,
     clientEmail: data.client_email,
