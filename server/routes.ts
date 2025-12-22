@@ -111,8 +111,6 @@ export async function registerRoutes(
   app.post("/api/appointments", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      console.log("Received appointment request:", JSON.stringify(req.body, null, 2));
-      
       let validatedData;
       try {
         validatedData = insertAppointmentSchema.parse(req.body);
@@ -120,8 +118,6 @@ export async function registerRoutes(
         console.error("Zod validation error:", zodError.errors);
         return res.status(400).json({ error: "Invalid appointment data", validationErrors: zodError.errors });
       }
-      
-      console.log("Validated data:", JSON.stringify(validatedData, null, 2));
       
       // Validate that appointment is for today or future
       const today = new Date();
@@ -145,9 +141,7 @@ export async function registerRoutes(
         status: user?.autoApproval ? 'confirmed' : 'pending'
       };
       
-      console.log("Creating appointment with data:", JSON.stringify(appointmentData, null, 2));
       const appointment = await storage.createAppointment(userId, appointmentData);
-      console.log("Appointment created successfully:", appointment.id);
       
       // Automatically update daily slot status to "Ocupado" when appointment is created
       await storage.createCustomDailySlot(userId, validatedData.date, validatedData.time, 'Ocupado');
@@ -207,8 +201,7 @@ export async function registerRoutes(
       
       res.json(appointment);
     } catch (error) {
-      console.error("Appointment creation error:", error);
-      res.status(400).json({ error: "Invalid appointment data", errorMessage: error instanceof Error ? error.message : String(error) });
+      res.status(400).json({ error: "Invalid appointment data" });
     }
   });
 

@@ -322,25 +322,44 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment> {
+    const insertData: any = {
+      user_id: userId,
+      service_id: appointment.serviceId,
+      client_name: appointment.clientName,
+      client_phone: appointment.clientPhone,
+      client_email: appointment.clientEmail,
+      date: appointment.date,
+      time: appointment.time,
+      status: appointment.status || 'pending',
+      payment_status: appointment.paymentStatus || 'pending',
+      price: appointment.price,
+    };
+    
+    // Add service_ids if provided (will be ignored if column doesn't exist)
+    if ((appointment as any).serviceIds) {
+      insertData.service_ids = (appointment as any).serviceIds;
+    }
+    
     const { data, error } = await getSupabaseClient()
       .from('appointments')
-      .insert({
-        user_id: userId,
-        service_id: appointment.serviceId,
-        service_ids: (appointment as any).serviceIds,
-        client_name: appointment.clientName,
-        client_phone: appointment.clientPhone,
-        client_email: appointment.clientEmail,
-        date: appointment.date,
-        time: appointment.time,
-        status: appointment.status || 'pending',
-        payment_status: appointment.paymentStatus || 'pending',
-        price: appointment.price,
-      })
+      .insert(insertData)
       .select()
       .single();
     
-    if (error) throw error;
+    if (error) {
+      // If service_ids column doesn't exist, retry without it
+      if (error.message && error.message.includes('service_ids')) {
+        delete insertData.service_ids;
+        const { data: retryData, error: retryError } = await getSupabaseClient()
+          .from('appointments')
+          .insert(insertData)
+          .select()
+          .single();
+        if (retryError) throw retryError;
+        if (retryData) return mapAppointment(retryData);
+      }
+      throw error;
+    }
     return mapAppointment(data);
   }
 
