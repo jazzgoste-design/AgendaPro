@@ -990,9 +990,9 @@ export class SupabaseStorage implements IStorage {
     const uniqueClients = new Set(todayAppointments.map(apt => apt.clientName));
     const totalClients = uniqueClients.size;
 
-    // Contar status dos agendamentos de hoje
-    const completedCount = todayAppointments.filter(apt => apt.status === 'completed').length;
-    const pendingCount = todayAppointments.filter(apt => apt.status === 'pending').length;
+    // Contar status dos agendamentos de hoje - baseado em paymentStatus e status
+    const completedCount = todayAppointments.filter(apt => apt.paymentStatus === 'paid' && apt.status !== 'cancelled').length;
+    const pendingCount = todayAppointments.filter(apt => apt.paymentStatus === 'pending' && apt.status !== 'cancelled').length;
     const cancelledCount = todayAppointments.filter(apt => apt.status === 'cancelled').length;
 
     const appointmentsWithService = todayAppointments.map(apt => {
