@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Clock, Plus, Trash2, Ban, CalendarOff, Pencil, Loader2, X, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useDailySlots } from "@/lib/hooks";
 import {
   Dialog,
   DialogContent,
@@ -92,10 +93,21 @@ export default function Availability() {
   const [newDailySlotForm, setNewDailySlotForm] = useState({ time: "09:00", status: "Livre" });
   const [isRestoringSlots, setIsRestoringSlots] = useState(false);
 
+  // Use React Query for daily slots to auto-refresh when appointments change
+  const dateStr = selectedDate.toISOString().split('T')[0];
+  const { data: dailySlotsData, isLoading: isDailySlotsLoading, refetch } = useDailySlots(dateStr);
+
   // Load data from API
   useEffect(() => {
     loadData();
   }, []);
+
+  // Update daily slots when query data changes
+  useEffect(() => {
+    if (dailySlotsData) {
+      setDailySlots(dailySlotsData);
+    }
+  }, [dailySlotsData]);
 
   // Fetch daily slots when date changes
   useEffect(() => {
