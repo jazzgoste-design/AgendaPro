@@ -492,21 +492,14 @@ export default function Dashboard() {
                         </div>
                         <div className="flex justify-between items-center pt-2 border-t">
                           <div className="flex gap-2">
-                            {apt.status === 'completed' && (
-                              <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30">Concluído</Badge>
-                            )}
-                            {apt.status === 'pending' && (
-                              <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30">Pendente</Badge>
-                            )}
                             {apt.status === 'cancelled' && (
-                              <Badge className="bg-red-500/20 text-red-500 hover:bg-red-500/30">Cancelado</Badge>
+                              <Badge className="bg-red-500/20 text-red-500 hover:bg-red-500/30">❌ Cancelado</Badge>
                             )}
-                            
-                            {apt.paymentStatus === 'paid' && (
-                              <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30">Pago</Badge>
+                            {apt.status !== 'cancelled' && apt.paymentStatus === 'paid' && (
+                              <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30">✓ Pago</Badge>
                             )}
-                            {apt.paymentStatus === 'pending' && (
-                              <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30">Aguardando</Badge>
+                            {apt.status !== 'cancelled' && apt.paymentStatus === 'pending' && (
+                              <Badge className="bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30">⏳ Pendente</Badge>
                             )}
                           </div>
                           <span className="font-bold text-base">R$ {(apt.price / 100).toFixed(2)}</span>
