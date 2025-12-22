@@ -128,7 +128,14 @@ export async function registerRoutes(
         return res.status(409).json({ error: "Este horário já está ocupado. Por favor, escolha outro horário." });
       }
       
-      const appointment = await storage.createAppointment(userId, validatedData);
+      // Check if user has auto-approval enabled
+      const user = await storage.getUser(userId);
+      const appointmentData = {
+        ...validatedData,
+        status: user?.autoApproval ? 'confirmed' : 'pending'
+      };
+      
+      const appointment = await storage.createAppointment(userId, appointmentData);
       
       // Automatically update daily slot status to "Ocupado" when appointment is created
       await storage.createCustomDailySlot(userId, validatedData.date, validatedData.time, 'Ocupado');
