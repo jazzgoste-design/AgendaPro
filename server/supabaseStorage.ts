@@ -684,20 +684,40 @@ export class SupabaseStorage implements IStorage {
   async getDailySlots(userId: string, date: string): Promise<Array<{ time: string; status: string; id?: string }>> {
     const targetDate = new Date(date + 'T00:00:00');
     const dayOfWeek = targetDate.getDay();
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const isToday = date === today.toISOString().split('T')[0];
 
     const [availabilityRes, breaksRes, blockedRes, appointmentsRes, customSlotsRes] = await Promise.all([
       getSupabaseClient().from('availability').select('*').eq('user_id', userId).eq('day_of_week', dayOfWeek),
       getSupabaseClient().from('breaks').select('*').eq('user_id', userId),
       getSupabaseClient().from('blocked_dates').select('*').eq('user_id', userId).eq('date', date),
-      getSupabaseClient().from('appointments').select('*').eq('user_id', userId).eq('date', date).neq('status', 'cancelled'),
+      getSupabaseClient().from('appointments').select('*').eq('user_id', userId).eq('date', date),
       getSupabaseClient().from('custom_daily_slots').select('*').eq('user_id', userId).eq('date', date)
     ]);
 
     const availability = availabilityRes.data?.[0];
     const breaks = breaksRes.data || [];
     const isBlocked = (blockedRes.data?.length || 0) > 0;
-    const bookedAppointments = appointmentsRes.data || [];
+    const allAppointments = appointmentsRes.data || [];
     const customSlots = customSlotsRes.data || [];
+    
+    // Filtrar agendamentos: se ainda não passou, excluir cancelados; se passou, manter todos
+    const bookedAppointments = allAppointments.filter((apt: any) => {
+      if (apt.status === 'cancelled') {
+        // Se é hoje, verificar se já passou
+        if (isToday) {
+          const [aptH, aptM] = apt.time.split(':').map(Number);
+          const aptTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), aptH, aptM);
+          // Se ainda não passou, não considerar como ocupado
+          return aptTime <= now;
+        }
+        // Se não é hoje e está cancelado, não considerar como ocupado
+        return false;
+      }
+      // Se não está cancelado, sempre considerar como ocupado
+      return true;
+    });
 
     if (isBlocked) {
       return [];
