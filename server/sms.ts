@@ -24,6 +24,7 @@ export async function sendAppointmentConfirmationSMS(
     businessName: string;
   }
 ) {
+  // serviceName can be a single service or multiple services joined with " + "
   const message = `Olá! Sua consulta para ${appointmentDetails.serviceName} está confirmada para ${appointmentDetails.dateTime} em ${appointmentDetails.businessName}. Obrigado!`;
 
   await getTwilioClient().messages.create({
@@ -41,6 +42,7 @@ export async function sendAppointmentReminderSMS(
     businessName: string;
   }
 ) {
+  // serviceName can be a single service or multiple services joined with " + "
   const message = `Lembrete: Sua consulta para ${appointmentDetails.serviceName} é em breve (${appointmentDetails.dateTime}) em ${appointmentDetails.businessName}. Confirme sua presença ou cancele se necessário.`;
 
   await getTwilioClient().messages.create({
@@ -57,6 +59,7 @@ export async function sendCancellationSMS(
     businessName: string;
   }
 ) {
+  // serviceName can be a single service or multiple services joined with " + "
   const message = `Sua consulta para ${appointmentDetails.serviceName} em ${appointmentDetails.businessName} foi cancelada. Obrigado!`;
 
   await getTwilioClient().messages.create({

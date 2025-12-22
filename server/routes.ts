@@ -155,9 +155,34 @@ export async function registerRoutes(
         try {
           const user = await storage.getUser(userId);
           if (user) {
-            const service = await storage.getService(validatedData.serviceId || '');
+            let serviceName = 'Consulta';
+            
+            // Get service names - support multiple services
+            if (validatedData.serviceIds) {
+              try {
+                const serviceIds = JSON.parse(validatedData.serviceIds);
+                const serviceNames = [];
+                for (const serviceId of serviceIds) {
+                  const service = await storage.getService(serviceId);
+                  if (service?.name) {
+                    serviceNames.push(service.name);
+                  }
+                }
+                if (serviceNames.length > 0) {
+                  serviceName = serviceNames.join(' + ');
+                }
+              } catch (e) {
+                // Fallback to single service
+                const service = await storage.getService(validatedData.serviceId || '');
+                serviceName = service?.name || 'Consulta';
+              }
+            } else {
+              const service = await storage.getService(validatedData.serviceId || '');
+              serviceName = service?.name || 'Consulta';
+            }
+            
             await sendAppointmentConfirmationSMS(validatedData.clientPhone, {
-              serviceName: service?.name || 'Consulta',
+              serviceName,
               dateTime: `${validatedData.date} às ${validatedData.time}`,
               businessName: user.businessName || 'AgendaPro',
             });
@@ -221,9 +246,34 @@ export async function registerRoutes(
           try {
             const user = await storage.getUser(userId);
             if (user) {
-              const service = await storage.getService(appointment.serviceId || '');
+              let serviceName = 'Consulta';
+              
+              // Get service names - support multiple services
+              if ((appointment as any).serviceIds) {
+                try {
+                  const serviceIds = JSON.parse((appointment as any).serviceIds);
+                  const serviceNames = [];
+                  for (const serviceId of serviceIds) {
+                    const service = await storage.getService(serviceId);
+                    if (service?.name) {
+                      serviceNames.push(service.name);
+                    }
+                  }
+                  if (serviceNames.length > 0) {
+                    serviceName = serviceNames.join(' + ');
+                  }
+                } catch (e) {
+                  // Fallback to single service
+                  const service = await storage.getService(appointment.serviceId || '');
+                  serviceName = service?.name || 'Consulta';
+                }
+              } else {
+                const service = await storage.getService(appointment.serviceId || '');
+                serviceName = service?.name || 'Consulta';
+              }
+              
               await sendCancellationSMS(appointment.clientPhone, {
-                serviceName: service?.name || 'Consulta',
+                serviceName,
                 businessName: user.businessName || 'AgendaPro',
               });
             }
