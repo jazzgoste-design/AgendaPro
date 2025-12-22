@@ -660,7 +660,7 @@ export class DatabaseStorage implements IStorage {
       revenue,
       pendingPayments,
       totalAppointments: dayAppointments.length,
-      completedAppointments: dayAppointments.filter(apt => apt.status === 'completed').length,
+      completedAppointments: dayAppointments.filter(apt => apt.status === 'confirmed' && apt.paymentStatus === 'paid').length,
       cancelledAppointments: dayAppointments.filter(apt => apt.status === 'cancelled').length,
       pendingAppointments: dayAppointments.filter(apt => apt.status === 'pending').length,
       appointments: appointmentsWithService,
@@ -698,8 +698,8 @@ export class DatabaseStorage implements IStorage {
     const uniqueClients = new Set(todayAppointments.map(apt => apt.clientName));
     const totalClients = uniqueClients.size;
 
-    // Contar status dos agendamentos
-    const completedCount = todayAppointments.filter(apt => apt.status === 'completed').length;
+    // Contar status dos agendamentos (concluído = confirmado + pago)
+    const completedCount = todayAppointments.filter(apt => apt.status === 'confirmed' && apt.paymentStatus === 'paid').length;
     const pendingCount = todayAppointments.filter(apt => apt.status === 'pending').length;
     const cancelledCount = todayAppointments.filter(apt => apt.status === 'cancelled').length;
 
@@ -748,7 +748,7 @@ export class DatabaseStorage implements IStorage {
 
     const uniqueClients = new Set(monthAppointments.map(apt => apt.clientName));
 
-    const completedAppointments = monthAppointments.filter(apt => apt.status === 'completed').length;
+    const completedAppointments = monthAppointments.filter(apt => apt.status === 'confirmed' && apt.paymentStatus === 'paid').length;
     const pendingAppointments = monthAppointments.filter(apt => apt.status === 'pending').length;
     const cancelledAppointments = monthAppointments.filter(apt => apt.status === 'cancelled').length;
 
