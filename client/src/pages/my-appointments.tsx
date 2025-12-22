@@ -194,38 +194,28 @@ export default function MyAppointments() {
   };
 
   const getCombinedStatusBadge = (status: string, paymentStatus: string) => {
-    let statusText = '';
-    let statusColor = '';
-    
-    // Determine appointment status
+    // If appointment is cancelled, show cancelled status
     if (status === 'cancelled') {
-      statusText = 'Cancelado';
-      statusColor = 'text-red-500 bg-red-500/20';
-    } else if (status === 'confirmed') {
-      statusText = 'Confirmado';
-      statusColor = 'text-green-500 bg-green-500/20';
-    } else {
-      statusText = 'Pendente';
-      statusColor = 'text-yellow-500 bg-yellow-500/20';
+      return (
+        <Badge className="bg-red-500/20 text-red-500 hover:opacity-80 border-0">
+          ❌ Cancelado
+        </Badge>
+      );
     }
     
-    // Determine payment status
-    let paymentText = '';
+    // Otherwise, show payment status
     if (paymentStatus === 'paid') {
-      paymentText = 'Pago';
-    } else {
-      paymentText = 'Pendente';
+      return (
+        <Badge className="bg-green-500/20 text-green-500 hover:opacity-80 border-0">
+          ✓ Pago
+        </Badge>
+      );
     }
     
     return (
-      <div className="flex gap-2">
-        <Badge className={`${statusColor} hover:opacity-80 border-0`}>
-          {statusText}
-        </Badge>
-        <Badge className={`${paymentStatus === 'paid' ? 'bg-green-500/20 text-green-500' : 'bg-yellow-500/20 text-yellow-500'} hover:opacity-80 border-0`}>
-          {paymentText}
-        </Badge>
-      </div>
+      <Badge className="bg-yellow-500/20 text-yellow-500 hover:opacity-80 border-0">
+        ⏳ Pendente
+      </Badge>
     );
   };
 
@@ -310,7 +300,7 @@ export default function MyAppointments() {
                    <TableHead className="text-muted-foreground">Serviço</TableHead>
                    <TableHead className="text-muted-foreground">Data e Hora</TableHead>
                    <TableHead className="text-muted-foreground">Valor</TableHead>
-                   <TableHead className="text-muted-foreground">Status / Pagamento</TableHead>
+                   <TableHead className="text-muted-foreground">Status</TableHead>
                    <TableHead className="text-muted-foreground text-right">Ações</TableHead>
                  </TableRow>
                </TableHeader>
@@ -376,7 +366,7 @@ export default function MyAppointments() {
                              </DropdownMenuItem>
                            )}
                            
-                           {/* Payment Status Options */}
+                           {/* Status Options */}
                            {appointment.status !== 'cancelled' && (
                              <>
                                {appointment.paymentStatus !== 'paid' && (
@@ -386,7 +376,7 @@ export default function MyAppointments() {
                                    data-testid={`button-mark-paid-${appointment.id}`}
                                  >
                                    <CheckCircle2 className="w-4 h-4 mr-2" />
-                                   Marcar como Pago
+                                   Pago
                                  </DropdownMenuItem>
                                )}
                                {appointment.paymentStatus === 'paid' && (
@@ -396,32 +386,18 @@ export default function MyAppointments() {
                                    data-testid={`button-mark-pending-${appointment.id}`}
                                  >
                                    <Clock className="w-4 h-4 mr-2" />
-                                   Marcar como Pendente
+                                   Pendente
                                  </DropdownMenuItem>
                                )}
+                               <DropdownMenuItem 
+                                 className="focus:bg-secondary cursor-pointer text-destructive focus:text-destructive"
+                                 onClick={() => handleCancel(appointment.id)}
+                                 data-testid={`button-cancel-${appointment.id}`}
+                               >
+                                 <XCircle className="w-4 h-4 mr-2" />
+                                 Cancelado
+                               </DropdownMenuItem>
                              </>
-                           )}
-                           
-                           {/* Appointment Status Options */}
-                           {appointment.status === 'pending' && (
-                             <DropdownMenuItem 
-                               className="focus:bg-secondary cursor-pointer text-green-500"
-                               onClick={() => handleConfirm(appointment.id)}
-                               data-testid={`button-confirm-${appointment.id}`}
-                             >
-                               <CheckCircle2 className="w-4 h-4 mr-2" />
-                               Confirmar Agendamento
-                             </DropdownMenuItem>
-                           )}
-                           {appointment.status !== 'cancelled' && (
-                             <DropdownMenuItem 
-                               className="focus:bg-secondary cursor-pointer text-destructive focus:text-destructive"
-                               onClick={() => handleCancel(appointment.id)}
-                               data-testid={`button-cancel-${appointment.id}`}
-                             >
-                               <XCircle className="w-4 h-4 mr-2" />
-                               Cancelar Agendamento
-                             </DropdownMenuItem>
                            )}
                            {appointment.status === 'cancelled' && (
                              <DropdownMenuItem className="focus:bg-secondary text-muted-foreground" disabled>

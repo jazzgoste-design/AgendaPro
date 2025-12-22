@@ -89,7 +89,7 @@ export default function PublicBookingPage() {
         clientEmail: clientInfo.email || undefined,
         date: format(date, 'yyyy-MM-dd'),
         time: selectedTime,
-        status: 'confirmed',
+        status: 'pending',
         paymentStatus: 'pending',
         price: totalPrice,
         serviceIds: JSON.stringify(selectedServices.map(s => s.id)), // Store all service IDs
