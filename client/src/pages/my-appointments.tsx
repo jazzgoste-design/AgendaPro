@@ -94,6 +94,15 @@ export default function MyAppointments() {
     }
   };
 
+  const handleMarkAsPending = async (id: string) => {
+    try {
+      await updateAppointment.mutateAsync({ id, data: { paymentStatus: 'pending' } });
+      toast({ title: "Status atualizado", description: "Pagamento marcado como pendente." });
+    } catch (error) {
+      toast({ title: "Erro", description: "Não foi possível atualizar o status.", variant: "destructive" });
+    }
+  };
+
   const handleEditClick = (appointment: NonNullable<typeof appointments>[0]) => {
     setEditingAppointment(appointment.id);
     setEditFormData({
@@ -382,7 +391,7 @@ export default function MyAppointments() {
                                {appointment.paymentStatus === 'paid' && (
                                  <DropdownMenuItem 
                                    className="focus:bg-secondary cursor-pointer text-yellow-500"
-                                   onClick={() => updateAppointment.mutateAsync({ id: appointment.id, data: { paymentStatus: 'pending' } }).then(() => toast({ title: "Status atualizado", description: "Pagamento marcado como pendente." }))}
+                                   onClick={() => handleMarkAsPending(appointment.id)}
                                    data-testid={`button-mark-pending-${appointment.id}`}
                                  >
                                    <Clock className="w-4 h-4 mr-2" />
