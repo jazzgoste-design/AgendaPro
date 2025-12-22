@@ -104,6 +104,12 @@ export function useCreateAppointment() {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
       queryClient.invalidateQueries({ queryKey: ["booked-slots"] });
+      queryClient.invalidateQueries({ queryKey: ["detailed-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-billing"] });
+      queryClient.invalidateQueries({ queryKey: ["monthly-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["monthly-weekly-appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-slots"] });
       toast({
         title: "Agendamento criado",
         description: "O agendamento foi criado com sucesso.",
@@ -134,6 +140,12 @@ export function useUpdateAppointment() {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
       queryClient.invalidateQueries({ queryKey: ["booked-slots"] });
+      queryClient.invalidateQueries({ queryKey: ["detailed-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-billing"] });
+      queryClient.invalidateQueries({ queryKey: ["monthly-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["monthly-weekly-appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-slots"] });
       toast({
         title: "Agendamento atualizado",
         description: "O agendamento foi atualizado com sucesso.",
@@ -161,8 +173,15 @@ export function useDeleteAppointment() {
     mutationFn: api.deleteAppointment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
       queryClient.invalidateQueries({ queryKey: ["booked-slots"] });
+      queryClient.invalidateQueries({ queryKey: ["detailed-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-billing"] });
+      queryClient.invalidateQueries({ queryKey: ["monthly-metrics"] });
+      queryClient.invalidateQueries({ queryKey: ["monthly-weekly-appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-slots"] });
       toast({
         title: "Agendamento excluído",
         description: "O agendamento foi excluído com sucesso.",
