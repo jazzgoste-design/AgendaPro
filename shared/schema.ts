@@ -118,6 +118,8 @@ export const insertAppointmentSchema = createInsertSchema(appointments).omit({
   id: true,
   userId: true,
   createdAt: true,
+}).extend({
+  serviceIds: z.string().optional(),
 });
 
 export const insertAvailabilitySchema = createInsertSchema(availability).omit({
