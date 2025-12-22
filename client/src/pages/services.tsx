@@ -1,18 +1,42 @@
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Upload, X, ImageIcon } from "lucide-react";
-import { useServices, useCreateService, useDeleteService } from "@/lib/hooks";
+import { Plus, Trash2, Upload, X, ImageIcon, TrendingUp } from "lucide-react";
+import { useServices, useCreateService, useDeleteService, useAppointments } from "@/lib/hooks";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useState, useRef, useCallback } from "react";
+import { Badge } from "@/components/ui/badge";
+import { useState, useRef, useCallback, useMemo } from "react";
 
 export default function ServicesPage() {
   const { data: services, isLoading } = useServices();
+  const { data: appointments = [] } = useAppointments();
   const createService = useCreateService();
   const deleteService = useDeleteService();
+  
+  // Agrupar agendamentos por serviço
+  const serviceStats = useMemo(() => {
+    const stats: Record<string, { count: number; revenue: number; serviceName: string }> = {};
+    
+    appointments?.forEach((apt: any) => {
+      if (apt.status !== 'cancelled') {
+        if (!stats[apt.serviceId]) {
+          const service = services?.find(s => s.id === apt.serviceId);
+          stats[apt.serviceId] = { count: 0, revenue: 0, serviceName: service?.name || 'Serviço removido' };
+        }
+        stats[apt.serviceId].count += 1;
+        if (apt.paymentStatus === 'paid') {
+          stats[apt.serviceId].revenue += apt.price;
+        }
+      }
+    });
+    
+    return Object.entries(stats)
+      .map(([serviceId, data]) => ({ serviceId, ...data }))
+      .sort((a, b) => b.count - a.count);
+  }, [appointments, services]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -103,6 +127,36 @@ export default function ServicesPage() {
             <p className="text-muted-foreground">Adicione, edite e remova os serviços do seu negócio.</p>
           </div>
         </div>
+
+        {serviceStats.length > 0 && (
+          <Card className="border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-primary" />
+                <div>
+                  <CardTitle>Serviços Agendados</CardTitle>
+                  <CardDescription>Resumo dos serviços que seus clientes contrataram</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {serviceStats.map((stat) => (
+                  <div key={stat.serviceId} className="p-4 border border-primary/30 rounded-lg bg-card/50 hover:border-primary/50 transition-colors">
+                    <div className="flex items-start justify-between mb-2">
+                      <h4 className="font-bold text-sm">{stat.serviceName}</h4>
+                      <Badge variant="secondary" className="ml-2 text-xs">{stat.count} {stat.count === 1 ? 'agendamento' : 'agendamentos'}</Badge>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm text-muted-foreground">Receita:</p>
+                      <p className="text-lg font-bold text-primary">R$ {(stat.revenue / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="border-primary/20 bg-card/50">
           <CardHeader className="flex flex-row items-center justify-between">
