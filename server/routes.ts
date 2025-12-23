@@ -664,5 +664,149 @@ export async function registerRoutes(
     });
   });
 
+  // ===== PUBLIC ENDPOINTS (No authentication required) =====
+  
+  // Get public user information
+  app.get("/api/public/users/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get user" });
+    }
+  });
+
+  // Get public services for a user
+  app.get("/api/public/users/:userId/services", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const services = await storage.getServices(userId);
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get services" });
+    }
+  });
+
+  // Get public daily slots for a user
+  app.get("/api/public/users/:userId/availability/daily", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { date } = req.query;
+      if (!date || typeof date !== 'string') {
+        return res.status(400).json({ error: "Date parameter is required" });
+      }
+      const slots = await storage.getDailySlots(userId, date);
+      res.json(slots);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get daily slots" });
+    }
+  });
+
+  // Create appointment without authentication (public booking)
+  app.post("/api/public/appointments", async (req, res) => {
+    try {
+      const { userId, ...appointmentData } = req.body;
+      if (!userId) {
+        return res.status(400).json({ error: "userId is required" });
+      }
+
+      let validatedData;
+      try {
+        validatedData = insertAppointmentSchema.parse(appointmentData);
+      } catch (zodError: any) {
+        return res.status(400).json({ error: "Invalid appointment data", validationErrors: zodError.errors });
+      }
+
+      // Validate that appointment is for today or future
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const appointmentDate = new Date(validatedData.date);
+      appointmentDate.setHours(0, 0, 0, 0);
+
+      if (appointmentDate.getTime() < today.getTime()) {
+        return res.status(400).json({ error: "Não é possível agendar para datas passadas." });
+      }
+
+      const isAvailable = await storage.isTimeSlotAvailable(userId, validatedData.date, validatedData.time);
+      if (!isAvailable) {
+        return res.status(409).json({ error: "Este horário já está ocupado. Por favor, escolha outro horário." });
+      }
+
+      // Check if user has auto-approval enabled
+      const user = await storage.getUser(userId);
+      const appointmentDataWithStatus = {
+        ...validatedData,
+        status: user?.autoApproval ? 'confirmed' : 'pending'
+      };
+
+      const appointment = await storage.createAppointment(userId, appointmentDataWithStatus);
+
+      // Automatically update daily slot status to "Ocupado"
+      await storage.createCustomDailySlot(userId, validatedData.date, validatedData.time, 'Ocupado');
+
+      await storage.createOrUpdateClient(userId, {
+        name: validatedData.clientName,
+        phone: validatedData.clientPhone,
+        email: validatedData.clientEmail,
+      });
+
+      if (validatedData.paymentStatus === 'paid') {
+        await storage.updateClientStats(userId, validatedData.clientPhone, validatedData.price);
+      }
+
+      // Send SMS confirmation if phone number is provided
+      if (validatedData.clientPhone) {
+        try {
+          const profUser = await storage.getUser(userId);
+          if (profUser) {
+            let serviceName = 'Consulta';
+
+            if (validatedData.serviceIds) {
+              try {
+                const serviceIds = JSON.parse(validatedData.serviceIds);
+                const serviceNames = [];
+                for (const serviceId of serviceIds) {
+                  const service = await storage.getService(serviceId);
+                  if (service?.name) {
+                    serviceNames.push(service.name);
+                  }
+                }
+                if (serviceNames.length > 0) {
+                  serviceName = serviceNames.join(', ');
+                }
+              } catch (e) {
+                // ignore parse error
+              }
+            } else if (validatedData.serviceId) {
+              const service = await storage.getService(validatedData.serviceId);
+              if (service?.name) {
+                serviceName = service.name;
+              }
+            }
+
+            await sendAppointmentConfirmationSMS(
+              validatedData.clientPhone,
+              profUser.businessName || 'AgendaPro',
+              serviceName,
+              validatedData.date,
+              validatedData.time
+            );
+          }
+        } catch (smsError) {
+          console.error("Failed to send SMS:", smsError);
+        }
+      }
+
+      res.json(appointment);
+    } catch (error) {
+      console.error("Public appointment creation error:", error);
+      res.status(500).json({ error: "Failed to create appointment" });
+    }
+  });
+
   return httpServer;
 }

@@ -72,4 +72,13 @@ export const api = {
   getMonthlyMetrics: (year: number, month: number) => fetchAPI(`/dashboard/monthly-metrics?year=${year}&month=${month}`),
   getMonthlyWeeklyAppointments: (year: number, month: number) => fetchAPI(`/dashboard/monthly-weekly-appointments?year=${year}&month=${month}`),
   getDailyBilling: (date?: string) => fetchAPI(`/daily-billing${date ? `?date=${date}` : ""}`),
+
+  // Public API (for public booking links)
+  getPublicUser: (userId: string) => fetchAPI(`/public/users/${userId}`),
+  getPublicServices: (userId: string) => fetchAPI(`/public/users/${userId}/services`),
+  getPublicDailySlots: (userId: string, date: string) => fetchAPI(`/public/users/${userId}/availability/daily?date=${date}`),
+  createPublicAppointment: (userId: string, appointment: any) => fetchAPI("/public/appointments", { 
+    method: "POST", 
+    body: JSON.stringify({ userId, ...appointment }) 
+  }),
 };

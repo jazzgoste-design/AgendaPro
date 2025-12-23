@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useServices, useCreateAppointment, useUser, useDailySlots } from "@/lib/hooks";
+import { useState, useEffect } from "react";
+import { useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,16 +11,22 @@ import { ptBR } from "date-fns/locale";
 import { CheckCircle2, Calendar as CalendarIcon, Clock, ChevronLeft, User, Phone, Mail, AlertCircle, Loader2, Ban } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 import type { Service } from "@shared/schema";
 import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
 
 type Step = 'service' | 'datetime' | 'info' | 'confirm' | 'success';
 
 export default function PublicBookingPage() {
-  const { data: services, isLoading: servicesLoading } = useServices();
-  const { data: user } = useUser();
-  const createAppointment = useCreateAppointment();
+  const { userId } = useParams<{ userId: string }>();
   const { toast } = useToast();
+  
+  const [services, setServices] = useState<Service[]>([]);
+  const [user, setUser] = useState<any>(null);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [creatingAppointment, setCreatingAppointment] = useState(false);
+  const [dailySlots, setDailySlots] = useState<any[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
   
   const [step, setStep] = useState<Step>('service');
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
@@ -32,10 +38,58 @@ export default function PublicBookingPage() {
     email: ""
   });
 
-  const dateString = date ? format(date, 'yyyy-MM-dd') : undefined;
-  const { data: dailySlots, isLoading: slotsLoading } = useDailySlots(dateString);
-
   const businessName = user?.businessName || "AgendaPro";
+
+  // Load user and services on mount
+  useEffect(() => {
+    if (!userId) return;
+    
+    const loadData = async () => {
+      try {
+        setServicesLoading(true);
+        const [userRes, servicesRes] = await Promise.all([
+          api.getPublicUser(userId),
+          api.getPublicServices(userId)
+        ]);
+        setUser(userRes);
+        setServices(servicesRes);
+      } catch (error) {
+        toast({
+          title: "Erro",
+          description: "Não foi possível carregar os dados. Tente novamente.",
+          variant: "destructive",
+        });
+      } finally {
+        setServicesLoading(false);
+      }
+    };
+
+    loadData();
+  }, [userId, toast]);
+
+  // Load daily slots when date changes
+  useEffect(() => {
+    if (!date || !userId) {
+      setDailySlots([]);
+      return;
+    }
+
+    const loadSlots = async () => {
+      try {
+        setSlotsLoading(true);
+        const dateString = format(date, 'yyyy-MM-dd');
+        const slots = await api.getPublicDailySlots(userId, dateString);
+        setDailySlots(slots);
+      } catch (error) {
+        console.error("Failed to load slots:", error);
+        setDailySlots([]);
+      } finally {
+        setSlotsLoading(false);
+      }
+    };
+
+    loadSlots();
+  }, [date, userId]);
 
   const handleBack = () => {
     if (step === 'datetime') setStep('service');
@@ -75,14 +129,14 @@ export default function PublicBookingPage() {
   };
 
   const handleConfirm = async () => {
-    if (selectedServices.length === 0 || !date || !selectedTime) return;
+    if (!userId || selectedServices.length === 0 || !date || !selectedTime) return;
 
     try {
+      setCreatingAppointment(true);
       // Create a single appointment with all selected services consolidated
       const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
-      const totalDuration = selectedServices.reduce((sum, s) => sum + s.duration, 0);
       
-      await createAppointment.mutateAsync({
+      await api.createPublicAppointment(userId, {
         serviceId: selectedServices[0].id, // Main service ID (first one)
         clientName: clientInfo.name,
         clientPhone: clientInfo.phone,
@@ -95,12 +149,17 @@ export default function PublicBookingPage() {
         serviceIds: JSON.stringify(selectedServices.map(s => s.id)), // Store all service IDs
       });
       setStep('success');
-    } catch (error) {
+    } catch (error: any) {
+      const message = error?.message?.includes("ocupado") 
+        ? "Este horário já está ocupado. Por favor, escolha outro horário."
+        : "Não foi possível criar o agendamento. Tente novamente.";
       toast({
         title: "Erro",
-        description: "Não foi possível criar o agendamento. Tente novamente.",
+        description: message,
         variant: "destructive",
       });
+    } finally {
+      setCreatingAppointment(false);
     }
   };
 

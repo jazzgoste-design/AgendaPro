@@ -32,6 +32,7 @@ function AuthenticatedApp() {
       <Route path="/" component={Dashboard} />
       <Route path="/home" component={Dashboard} /> 
       <Route path="/booking" component={BookingPage} />
+      <Route path="/agendar/:userId" component={PublicBookingPage} />
       <Route path="/agendar" component={PublicBookingPage} />
       <Route path="/my-appointments" component={MyAppointments} />
       <Route path="/availability" component={Availability} />
@@ -55,6 +56,7 @@ function UnauthenticatedApp() {
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/reset-password" component={ResetPasswordPage} />
       <Route path="/verify-email" component={VerifyEmailPage} />
+      <Route path="/agendar/:userId" component={PublicBookingPage} />
       <Route path="/agendar" component={PublicBookingPage} />
       <Route component={LoginPage} />
     </Switch>
