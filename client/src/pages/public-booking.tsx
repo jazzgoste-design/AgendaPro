@@ -442,8 +442,12 @@ export default function PublicBookingPage() {
                   </Label>
                   <Input 
                     placeholder="(00) 00000-0000"
+                    type="tel"
                     value={clientInfo.phone}
-                    onChange={(e) => setClientInfo({...clientInfo, phone: e.target.value})}
+                    onChange={(e) => {
+                      const onlyNumbers = e.target.value.replace(/[^0-9]/g, '');
+                      setClientInfo({...clientInfo, phone: onlyNumbers});
+                    }}
                     data-testid="input-client-phone"
                   />
                 </div>
