@@ -724,20 +724,13 @@ export class SupabaseStorage implements IStorage {
     const allAppointments = appointmentsRes.data || [];
     const customSlots = customSlotsRes.data || [];
     
-    // Filtrar agendamentos: se ainda não passou, excluir cancelados; se passou, manter todos
+    // Filtrar agendamentos: excluir todos os cancelados
     const bookedAppointments = allAppointments.filter((apt: any) => {
+      // Agendamentos cancelados nunca ocupam um horário
       if (apt.status === 'cancelled') {
-        // Se é hoje, verificar se já passou
-        if (isToday) {
-          const [aptH, aptM] = apt.time.split(':').map(Number);
-          const aptTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), aptH, aptM);
-          // Se ainda não passou, não considerar como ocupado
-          return aptTime <= now;
-        }
-        // Se não é hoje e está cancelado, não considerar como ocupado
         return false;
       }
-      // Se não está cancelado, sempre considerar como ocupado
+      // Agendamentos não cancelados sempre ocupam
       return true;
     });
 
