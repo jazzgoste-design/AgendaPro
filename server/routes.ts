@@ -226,6 +226,16 @@ export async function registerRoutes(
       
       const appointment = await storage.updateAppointment(req.params.id, req.body);
       
+      // If appointment is cancelled, delete the custom daily slot to free up the time
+      if (appointment && req.body.status === 'cancelled') {
+        try {
+          await storage.deleteCustomDailySlotByTime(userId, appointment.date, appointment.time);
+        } catch (error) {
+          console.error('Failed to delete custom daily slot:', error);
+          // Continue even if custom slot deletion fails
+        }
+      }
+      
       if (appointment && req.body.paymentStatus === 'paid' && appointment.paymentStatus !== 'paid') {
         await storage.updateClientStats(userId, appointment.clientPhone, appointment.price);
       }
