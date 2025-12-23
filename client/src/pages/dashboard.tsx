@@ -58,11 +58,11 @@ export default function Dashboard() {
 
   const revenueChange = metrics?.previousMonth?.revenue 
     ? ((metrics.currentMonth.revenue - metrics.previousMonth.revenue) / metrics.previousMonth.revenue * 100).toFixed(1)
-    : 0;
+    : null;
 
   const appointmentsChange = metrics?.previousMonth?.totalAppointments
     ? ((metrics.currentMonth.totalAppointments - metrics.previousMonth.totalAppointments) / metrics.previousMonth.totalAppointments * 100).toFixed(1)
-    : 0;
+    : null;
 
   const handleExport = () => {
     let htmlContent = `
@@ -583,14 +583,20 @@ export default function Dashboard() {
                     {isMonthlyLoading ? "..." : `R$ ${((monthlyMetrics?.revenue || 0) / 100).toFixed(2)}`}
                   </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    {Number(revenueChange) >= 0 ? (
-                      <TrendingUp className="h-3 w-3 text-green-500" />
+                    {revenueChange !== null ? (
+                      <>
+                        {Number(revenueChange) >= 0 ? (
+                          <TrendingUp className="h-3 w-3 text-green-500" />
+                        ) : (
+                          <TrendingDown className="h-3 w-3 text-red-500" />
+                        )}
+                        <span className={Number(revenueChange) >= 0 ? "text-green-500" : "text-red-500"} data-testid="text-revenue-change">
+                          {revenueChange}%
+                        </span>
+                      </>
                     ) : (
-                      <TrendingDown className="h-3 w-3 text-red-500" />
+                      <span className="text-muted-foreground" data-testid="text-revenue-change">-</span>
                     )}
-                    <span className={Number(revenueChange) >= 0 ? "text-green-500" : "text-red-500"}>
-                      {revenueChange}%
-                    </span>
                     vs mês anterior
                   </p>
                 </CardContent>
@@ -640,14 +646,20 @@ export default function Dashboard() {
                     {isMonthlyLoading ? "..." : monthlyMetrics?.totalAppointments || 0}
                   </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    {Number(appointmentsChange) >= 0 ? (
-                      <TrendingUp className="h-3 w-3 text-green-500" />
+                    {appointmentsChange !== null ? (
+                      <>
+                        {Number(appointmentsChange) >= 0 ? (
+                          <TrendingUp className="h-3 w-3 text-green-500" />
+                        ) : (
+                          <TrendingDown className="h-3 w-3 text-red-500" />
+                        )}
+                        <span className={Number(appointmentsChange) >= 0 ? "text-green-500" : "text-red-500"} data-testid="text-appointments-change">
+                          {appointmentsChange}%
+                        </span>
+                      </>
                     ) : (
-                      <TrendingDown className="h-3 w-3 text-red-500" />
+                      <span className="text-muted-foreground" data-testid="text-appointments-change">-</span>
                     )}
-                    <span className={Number(appointmentsChange) >= 0 ? "text-green-500" : "text-red-500"}>
-                      {appointmentsChange}%
-                    </span>
                     vs mês anterior
                   </p>
                 </CardContent>
