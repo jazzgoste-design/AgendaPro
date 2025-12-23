@@ -42,23 +42,31 @@ export default function PublicBookingPage() {
 
   // Load user and services on mount
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      setServicesLoading(false);
+      return;
+    }
     
     const loadData = async () => {
       try {
         setServicesLoading(true);
+        console.log("Loading public data for userId:", userId);
         const [userRes, servicesRes] = await Promise.all([
           api.getPublicUser(userId),
           api.getPublicServices(userId)
         ]);
+        console.log("Loaded user:", userRes);
+        console.log("Loaded services:", servicesRes);
         setUser(userRes);
         setServices(servicesRes);
-      } catch (error) {
+      } catch (error: any) {
+        console.error("Error loading public data:", error);
         toast({
           title: "Erro",
-          description: "Não foi possível carregar os dados. Tente novamente.",
+          description: error?.message || "Não foi possível carregar os dados. Tente novamente.",
           variant: "destructive",
         });
+        setServices([]);
       } finally {
         setServicesLoading(false);
       }
@@ -207,7 +215,13 @@ export default function PublicBookingPage() {
           <div className="space-y-4 animate-in fade-in duration-300">
             <h2 className="text-2xl font-bold text-center mb-6">Escolha um ou mais Serviços</h2>
             
-            {servicesLoading ? (
+            {!userId ? (
+              <div className="text-center py-12 border border-dashed border-border rounded-lg">
+                <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-xl font-bold mb-2">Link inválido</h3>
+                <p className="text-muted-foreground">Este link de agendamento é inválido. Solicite um novo link ao profissional.</p>
+              </div>
+            ) : servicesLoading ? (
               <div className="text-center py-12">
                 <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
                 <p className="mt-2 text-muted-foreground">Carregando serviços...</p>
