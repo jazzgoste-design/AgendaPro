@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppointments, useServices, useUpdateAppointment } from "@/lib/hooks";
@@ -25,6 +26,7 @@ interface EditFormData {
 }
 
 export default function MyAppointments() {
+  const queryClient = useQueryClient();
   const { data: appointments, isLoading: appointmentsLoading } = useAppointments();
   const { data: services, isLoading: servicesLoading } = useServices();
   const updateAppointment = useUpdateAppointment();
@@ -78,7 +80,16 @@ export default function MyAppointments() {
 
   const handleCancel = async (id: string) => {
     try {
+      const appointment = appointments?.find(apt => apt.id === id);
       await updateAppointment.mutateAsync({ id, data: { status: 'cancelled' } });
+      
+      // Force refetch daily slots for the cancelled appointment's date
+      if (appointment?.date) {
+        setTimeout(() => {
+          queryClient.refetchQueries({ queryKey: ["daily-slots", appointment.date] });
+        }, 100);
+      }
+      
       toast({ title: "Agendamento cancelado", description: "O status foi atualizado para cancelado." });
     } catch (error) {
       toast({ title: "Erro", description: "Não foi possível cancelar o agendamento.", variant: "destructive" });

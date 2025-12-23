@@ -146,7 +146,6 @@ export function useUpdateAppointment() {
       queryClient.invalidateQueries({ queryKey: ["monthly-metrics"] });
       queryClient.invalidateQueries({ queryKey: ["monthly-weekly-appointments"] });
       queryClient.invalidateQueries({ queryKey: ["daily-slots"] });
-      queryClient.refetchQueries({ queryKey: ["daily-slots"] });
       toast({
         title: "Agendamento atualizado",
         description: "O agendamento foi atualizado com sucesso.",
