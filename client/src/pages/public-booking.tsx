@@ -18,8 +18,15 @@ import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendap
 type Step = 'service' | 'datetime' | 'info' | 'confirm' | 'success';
 
 export default function PublicBookingPage() {
-  const { userId } = useParams<{ userId: string }>();
+  const params = useParams<{ userId: string }>();
+  const userId = params?.userId;
   const { toast } = useToast();
+  
+  useEffect(() => {
+    console.log("PublicBookingPage mounted");
+    console.log("Params:", params);
+    console.log("UserId extracted:", userId);
+  }, [params, userId]);
   
   const [services, setServices] = useState<Service[]>([]);
   const [user, setUser] = useState<any>(null);
