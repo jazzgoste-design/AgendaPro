@@ -5,11 +5,13 @@ import { Copy, ExternalLink, Share2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function BookingLink() {
   const { toast } = useToast();
+  const { user } = useAuth();
   const baseUrl = window.location.origin;
-  const link = `${baseUrl}/agendar`;
+  const link = user?.id ? `${baseUrl}/agendar/${user.id}` : `${baseUrl}/agendar`;
 
   const copyLink = () => {
     navigator.clipboard.writeText(link);
@@ -49,11 +51,13 @@ export default function BookingLink() {
                      <p className="text-sm text-muted-foreground">Escolha o serviço e horário</p>
                    </div>
                 </div>
-                <Link href="/agendar">
-                  <Button variant="outline" size="sm">
-                    <ExternalLink className="w-4 h-4 mr-2" /> Visualizar Página
-                  </Button>
-                </Link>
+                {user?.id && (
+                  <Link href={`/agendar/${user.id}`}>
+                    <Button variant="outline" size="sm">
+                      <ExternalLink className="w-4 h-4 mr-2" /> Visualizar Página
+                    </Button>
+                  </Link>
+                )}
               </div>
             </div>
           </CardContent>

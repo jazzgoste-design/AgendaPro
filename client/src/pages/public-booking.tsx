@@ -548,10 +548,10 @@ export default function PublicBookingPage() {
                   <Button 
                     className="flex-[2] bg-primary text-black font-bold hover:bg-primary/90" 
                     onClick={handleConfirm}
-                    disabled={createAppointment.isPending}
+                    disabled={creatingAppointment}
                     data-testid="button-confirm-booking"
                   >
-                    {createAppointment.isPending ? (
+                    {creatingAppointment ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                         Confirmando...
