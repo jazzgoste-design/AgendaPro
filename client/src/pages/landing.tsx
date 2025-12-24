@@ -1,6 +1,5 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import heroImage from "@assets/generated_images/dark_modern_salon_interior_with_yellow_accents.png";
 import logo from "@assets/generated_images/agendapro_logo_novo.png";
 import { ArrowRight, Calendar, ShieldCheck, Star } from "lucide-react";
 
@@ -27,16 +26,6 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <div className="relative flex-1 flex items-center bg-gradient-to-br from-blue-50 via-white to-blue-50">
-        {/* Background Image with Overlay */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src={heroImage} 
-            alt="Modern Interior" 
-            className="w-full h-full object-cover opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-blue-50/80" />
-        </div>
-
         <div className="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
           <div className="space-y-8 animate-in slide-in-from-left duration-700">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 border border-blue-300 text-sm font-medium">
