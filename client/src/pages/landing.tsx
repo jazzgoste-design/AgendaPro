@@ -35,45 +35,45 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <div className="relative flex-1 flex items-center bg-gradient-to-br from-blue-50 via-white to-blue-50">
+      <div className="relative flex-1 flex items-center bg-gradient-to-br from-blue-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <div className="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
           <div className="space-y-8 animate-in slide-in-from-left duration-700">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 border border-blue-300 text-sm font-medium">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 border border-blue-300 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700 text-sm font-medium">
               <Star className="w-4 h-4 fill-current" />
               <span>Sistema de Agendamento Universal</span>
             </div>
             
-            <h1 className="text-5xl md:text-7xl font-black leading-tight tracking-tighter text-slate-900">
+            <h1 className="text-5xl md:text-7xl font-black leading-tight tracking-tighter text-slate-900 dark:text-white">
               Crie seus serviços e <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-700">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-400 dark:to-blue-300">
                 Organize sua agenda.
               </span>
             </h1>
             
-            <p className="text-lg text-slate-600 max-w-md leading-relaxed">
+            <p className="text-lg text-slate-600 dark:text-gray-300 max-w-md leading-relaxed">
               A plataforma ideal para qualquer tipo de negócio. Cadastre seus serviços, defina horários e deixe seus clientes agendarem sozinhos.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
               <Link href="/dashboard">
-                <Button size="lg" className="bg-blue-600 text-white hover:bg-blue-700 font-bold text-lg h-14 px-8 shadow-lg shadow-blue-600/30 transition-all hover:scale-105">
+                <Button size="lg" className="bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 font-bold text-lg h-14 px-8 shadow-lg shadow-blue-600/30 transition-all hover:scale-105">
                   Criar Meus Serviços <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
               <Link href="/login">
-                <Button size="lg" variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50 h-14 px-8 backdrop-blur-sm font-medium">
+                <Button size="lg" variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-600 dark:text-blue-300 dark:hover:bg-blue-900/40 h-14 px-8 backdrop-blur-sm font-medium">
                   Já tenho conta
                 </Button>
               </Link>
             </div>
             
-            <div className="pt-8 flex items-center gap-8 text-slate-600">
+            <div className="pt-8 flex items-center gap-8 text-slate-600 dark:text-gray-400">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-blue-600" />
+                <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 <span>Segurança Total</span>
               </div>
               <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-blue-600" />
+                <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 <span>Agenda Inteligente</span>
               </div>
             </div>
@@ -81,10 +81,10 @@ export default function LandingPage() {
           <div className="hidden md:flex justify-center items-center animate-in slide-in-from-right duration-700 relative">
             <button
               onClick={() => setImageIndex((imageIndex - 1 + images.length) % images.length)}
-              className="absolute left-0 z-20 p-2 bg-white/80 hover:bg-white rounded-full shadow-lg transition-all hover:scale-110"
+              className="absolute left-0 z-20 p-2 bg-white/80 hover:bg-white dark:bg-slate-800/90 dark:hover:bg-slate-700 rounded-full shadow-lg transition-all hover:scale-110"
               data-testid="button-prev-image"
             >
-              <ChevronLeft className="w-5 h-5 text-blue-600" />
+              <ChevronLeft className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </button>
             
             <div className="relative w-full max-w-md">
@@ -98,10 +98,10 @@ export default function LandingPage() {
             
             <button
               onClick={() => setImageIndex((imageIndex + 1) % images.length)}
-              className="absolute right-0 z-20 p-2 bg-white/80 hover:bg-white rounded-full shadow-lg transition-all hover:scale-110"
+              className="absolute right-0 z-20 p-2 bg-white/80 hover:bg-white dark:bg-slate-800/90 dark:hover:bg-slate-700 rounded-full shadow-lg transition-all hover:scale-110"
               data-testid="button-next-image"
             >
-              <ChevronRight className="w-5 h-5 text-blue-600" />
+              <ChevronRight className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </button>
             
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
@@ -109,7 +109,7 @@ export default function LandingPage() {
                 <button
                   key={idx}
                   onClick={() => setImageIndex(idx)}
-                  className={`w-2 h-2 rounded-full transition-all ${idx === imageIndex ? 'bg-blue-600 w-8' : 'bg-gray-400'}`}
+                  className={`w-2 h-2 rounded-full transition-all ${idx === imageIndex ? 'bg-blue-600 dark:bg-blue-400 w-8' : 'bg-gray-400 dark:bg-gray-600'}`}
                   data-testid={`button-dot-${idx}`}
                 />
               ))}
