@@ -571,26 +571,26 @@ export default function Dashboard() {
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <Card data-testid="card-revenue">
+              <Card data-testid="card-revenue" className="border-t-4 border-t-green-600 bg-gradient-to-br from-green-50 to-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
                     Faturamento (Mês)
                   </CardTitle>
-                  <CreditCard className="h-4 w-4 text-muted-foreground" />
+                  <CreditCard className="h-4 w-4 text-green-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold" data-testid="text-revenue">
+                  <div className="text-2xl font-bold text-green-700" data-testid="text-revenue">
                     {isMonthlyLoading ? "..." : `R$ ${((monthlyMetrics?.revenue || 0) / 100).toFixed(2)}`}
                   </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     {revenueChange !== null ? (
                       <>
                         {Number(revenueChange) >= 0 ? (
-                          <TrendingUp className="h-3 w-3 text-green-500" />
+                          <TrendingUp className="h-3 w-3 text-green-600" />
                         ) : (
-                          <TrendingDown className="h-3 w-3 text-red-500" />
+                          <TrendingDown className="h-3 w-3 text-red-600" />
                         )}
-                        <span className={Number(revenueChange) >= 0 ? "text-green-500" : "text-red-500"} data-testid="text-revenue-change">
+                        <span className={Number(revenueChange) >= 0 ? "text-green-600" : "text-red-600"} data-testid="text-revenue-change">
                           {revenueChange}%
                         </span>
                       </>
@@ -602,58 +602,58 @@ export default function Dashboard() {
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-pending">
+              <Card data-testid="card-pending" className="border-t-4 border-t-orange-600 bg-gradient-to-br from-orange-50 to-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
                     Pagamentos Pendentes
                   </CardTitle>
-                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <Clock className="h-4 w-4 text-orange-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold" data-testid="text-pending">
+                  <div className="text-2xl font-bold text-orange-700" data-testid="text-pending">
                     {isMonthlyLoading ? "..." : `R$ ${((monthlyMetrics?.pendingPayments || 0) / 100).toFixed(2)}`}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-orange-600 font-medium">
                     Aguardando confirmação
                   </p>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-clients">
+              <Card data-testid="card-clients" className="border-t-4 border-t-blue-600 bg-gradient-to-br from-blue-50 to-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total de Clientes</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <Users className="h-4 w-4 text-blue-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold" data-testid="text-clients">
+                  <div className="text-2xl font-bold text-blue-700" data-testid="text-clients">
                     {isMonthlyLoading ? "..." : monthlyMetrics?.totalClients || 0}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-blue-600 font-medium">
                     {monthlyMetrics?.totalClients || 0} clientes neste mês
                   </p>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-appointments">
+              <Card data-testid="card-appointments" className="border-t-4 border-t-purple-600 bg-gradient-to-br from-purple-50 to-white">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
                     Agendamentos (Mês)
                   </CardTitle>
-                  <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                  <CalendarIcon className="h-4 w-4 text-purple-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold" data-testid="text-appointments">
+                  <div className="text-2xl font-bold text-purple-700" data-testid="text-appointments">
                     {isMonthlyLoading ? "..." : monthlyMetrics?.totalAppointments || 0}
                   </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     {appointmentsChange !== null ? (
                       <>
                         {Number(appointmentsChange) >= 0 ? (
-                          <TrendingUp className="h-3 w-3 text-green-500" />
+                          <TrendingUp className="h-3 w-3 text-green-600" />
                         ) : (
-                          <TrendingDown className="h-3 w-3 text-red-500" />
+                          <TrendingDown className="h-3 w-3 text-red-600" />
                         )}
-                        <span className={Number(appointmentsChange) >= 0 ? "text-green-500" : "text-red-500"} data-testid="text-appointments-change">
+                        <span className={Number(appointmentsChange) >= 0 ? "text-green-600" : "text-red-600"} data-testid="text-appointments-change">
                           {appointmentsChange}%
                         </span>
                       </>
