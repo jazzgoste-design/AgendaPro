@@ -1,8 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
   --font-sans: 'Roboto', sans-serif;
 
@@ -11,40 +9,24 @@
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
-  /* Blue Primary #0052CC -> HSL(217, 100%, 43%) */
   --color-primary: hsl(217 100% 43%);
-  --color-primary-foreground: hsl(0 0% 100%); /* White text on blue */
-
-  /* Background - White */
+  --color-primary-foreground: hsl(0 0% 100%);
   --color-background: hsl(0 0% 100%);
   --color-foreground: hsl(0 0% 10%);
-
-  /* Secondary - Light Gray */
   --color-secondary: hsl(0 0% 95%);
   --color-secondary-foreground: hsl(0 0% 10%);
-
-  /* Cards - slightly lighter than bg */
   --color-card: hsl(0 0% 98%);
   --color-card-foreground: hsl(0 0% 10%);
-
-  /* Muted/Borders */
   --color-muted: hsl(0 0% 85%);
   --color-muted-foreground: hsl(0 0% 40%);
   --color-border: hsl(0 0% 90%);
   --color-input: hsl(0 0% 98%);
-  
-  /* Popover */
   --color-popover: hsl(0 0% 98%);
   --color-popover-foreground: hsl(0 0% 10%);
-
-  /* Semantics */
   --color-destructive: hsl(0 62% 30%);
   --color-destructive-foreground: hsl(0 0% 100%);
-  
-  /* Success Green */
   --color-success: hsl(142 70% 45%);
   --color-warning: hsl(38 92% 50%);
-
   --color-sidebar: hsl(0 0% 98%);
   --color-sidebar-foreground: hsl(0 0% 10%);
   --color-sidebar-primary: hsl(217 100% 43%);
@@ -55,35 +37,33 @@
   --color-sidebar-ring: hsl(217 100% 43%);
 }
 
-@dark {
-  @theme inline {
-    --color-primary: hsl(217 100% 55%);
-    --color-primary-foreground: hsl(0 0% 100%);
-    --color-background: hsl(0 0% 8%);
-    --color-foreground: hsl(0 0% 95%);
-    --color-secondary: hsl(0 0% 20%);
-    --color-secondary-foreground: hsl(0 0% 95%);
-    --color-card: hsl(0 0% 12%);
-    --color-card-foreground: hsl(0 0% 95%);
-    --color-muted: hsl(0 0% 30%);
-    --color-muted-foreground: hsl(0 0% 70%);
-    --color-border: hsl(0 0% 20%);
-    --color-input: hsl(0 0% 15%);
-    --color-popover: hsl(0 0% 12%);
-    --color-popover-foreground: hsl(0 0% 95%);
-    --color-destructive: hsl(0 72% 50%);
-    --color-destructive-foreground: hsl(0 0% 100%);
-    --color-success: hsl(142 70% 55%);
-    --color-warning: hsl(38 92% 55%);
-    --color-sidebar: hsl(0 0% 12%);
-    --color-sidebar-foreground: hsl(0 0% 95%);
-    --color-sidebar-primary: hsl(217 100% 55%);
-    --color-sidebar-primary-foreground: hsl(0 0% 100%);
-    --color-sidebar-accent: hsl(0 0% 25%);
-    --color-sidebar-accent-foreground: hsl(0 0% 95%);
-    --color-sidebar-border: hsl(0 0% 20%);
-    --color-sidebar-ring: hsl(217 100% 55%);
-  }
+.dark {
+  --color-primary: hsl(217 100% 55%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-background: hsl(0 0% 8%);
+  --color-foreground: hsl(0 0% 95%);
+  --color-secondary: hsl(0 0% 20%);
+  --color-secondary-foreground: hsl(0 0% 95%);
+  --color-card: hsl(0 0% 12%);
+  --color-card-foreground: hsl(0 0% 95%);
+  --color-muted: hsl(0 0% 30%);
+  --color-muted-foreground: hsl(0 0% 70%);
+  --color-border: hsl(0 0% 20%);
+  --color-input: hsl(0 0% 15%);
+  --color-popover: hsl(0 0% 12%);
+  --color-popover-foreground: hsl(0 0% 95%);
+  --color-destructive: hsl(0 72% 50%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  --color-success: hsl(142 70% 55%);
+  --color-warning: hsl(38 92% 55%);
+  --color-sidebar: hsl(0 0% 12%);
+  --color-sidebar-foreground: hsl(0 0% 95%);
+  --color-sidebar-primary: hsl(217 100% 55%);
+  --color-sidebar-primary-foreground: hsl(0 0% 100%);
+  --color-sidebar-accent: hsl(0 0% 25%);
+  --color-sidebar-accent-foreground: hsl(0 0% 95%);
+  --color-sidebar-border: hsl(0 0% 20%);
+  --color-sidebar-ring: hsl(217 100% 55%);
 }
 
 @layer base {
@@ -95,7 +75,6 @@
   }
 }
 
-/* Custom Scrollbar for light theme */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -110,7 +89,6 @@
   background: hsl(217 100% 43%); 
 }
 
-/* Dark mode scrollbar */
 .dark ::-webkit-scrollbar-track {
   background: hsl(0 0% 12%);
 }
