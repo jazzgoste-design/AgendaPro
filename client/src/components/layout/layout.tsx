@@ -56,11 +56,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer group",
                   isActive(item.href)
-                    ? "bg-primary text-primary-foreground font-medium shadow-[0_0_15px_rgba(255,247,0,0.3)]"
+                    ? "bg-primary text-white font-semibold shadow-md hover:shadow-lg"
                     : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
                 )}
               >
-                <item.icon className={cn("w-5 h-5", isActive(item.href) ? "text-black" : "group-hover:text-primary")} />
+                <item.icon className="w-5 h-5" />
                 <span>{item.label}</span>
               </div>
             </Link>
@@ -110,9 +110,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <Link key={item.href} href={item.href} onClick={() => setIsMobileMenuOpen(false)}>
                       <div
                         className={cn(
-                          "flex items-center gap-3 px-4 py-4 rounded-lg transition-colors cursor-pointer",
+                          "flex items-center gap-3 px-4 py-4 rounded-lg transition-all duration-200 cursor-pointer",
                           isActive(item.href)
-                            ? "bg-primary text-primary-foreground font-medium"
+                            ? "bg-primary text-white font-semibold shadow-md"
                             : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
                         )}
                       >
