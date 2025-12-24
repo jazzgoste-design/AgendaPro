@@ -1,10 +1,14 @@
 import { Link } from "wouter";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import logo from "@assets/generated_images/agendapro_logo_novo.png";
 import businessImage from "@assets/generated_images/business_owner_using_scheduling_app.png";
-import { ArrowRight, Calendar, ShieldCheck, Star } from "lucide-react";
+import barberImage from "@assets/generated_images/barber_using_scheduling_app.png";
+import { ArrowRight, Calendar, ShieldCheck, Star, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function LandingPage() {
+  const [imageIndex, setImageIndex] = useState(0);
+  const images = [businessImage, barberImage];
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Navbar */}
@@ -69,13 +73,42 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-          <div className="hidden md:flex justify-center items-center animate-in slide-in-from-right duration-700">
-            <img 
-              src={businessImage} 
-              alt="Dono de negócio usando AgendaPro" 
-              className="w-full max-w-md rounded-2xl shadow-2xl object-cover h-full"
-              data-testid="img-hero-business"
-            />
+          <div className="hidden md:flex justify-center items-center animate-in slide-in-from-right duration-700 relative">
+            <button
+              onClick={() => setImageIndex((imageIndex - 1 + images.length) % images.length)}
+              className="absolute left-0 z-20 p-2 bg-white/80 hover:bg-white rounded-full shadow-lg transition-all hover:scale-110"
+              data-testid="button-prev-image"
+            >
+              <ChevronLeft className="w-5 h-5 text-blue-600" />
+            </button>
+            
+            <div className="relative w-full max-w-md">
+              <img 
+                src={images[imageIndex]} 
+                alt={imageIndex === 0 ? "Dono de negócio usando AgendaPro" : "Barbeiro usando AgendaPro"} 
+                className="w-full rounded-2xl shadow-2xl object-cover h-96"
+                data-testid={`img-hero-${imageIndex === 0 ? 'business' : 'barber'}`}
+              />
+            </div>
+            
+            <button
+              onClick={() => setImageIndex((imageIndex + 1) % images.length)}
+              className="absolute right-0 z-20 p-2 bg-white/80 hover:bg-white rounded-full shadow-lg transition-all hover:scale-110"
+              data-testid="button-next-image"
+            >
+              <ChevronRight className="w-5 h-5 text-blue-600" />
+            </button>
+            
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
+              {images.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setImageIndex(idx)}
+                  className={`w-2 h-2 rounded-full transition-all ${idx === imageIndex ? 'bg-blue-600 w-8' : 'bg-gray-400'}`}
+                  data-testid={`button-dot-${idx}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
