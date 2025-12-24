@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
-import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
+import logo from "@assets/generated_images/agendapro_logo_novo.png";
+import calendarImage from "@assets/stock_images/calendar_scheduling__3e6875fc.jpg";
 import { Loader2, ArrowLeft } from "lucide-react";
 
 export default function LoginPage() {
@@ -28,7 +29,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center p-4">
       <Link href="/">
         <Button variant="ghost" className="absolute top-4 left-4 gap-2">
           <ArrowLeft className="w-4 h-4" />
@@ -36,7 +37,14 @@ export default function LoginPage() {
         </Button>
       </Link>
 
-      <Card className="w-full max-w-md" data-testid="card-login">
+      <div className="w-full max-w-4xl grid md:grid-cols-2 gap-8 items-center">
+        {/* Imagem */}
+        <div className="hidden md:flex items-center justify-center">
+          <img src={calendarImage} alt="Agendamento" className="rounded-lg shadow-lg w-full object-cover h-96" />
+        </div>
+
+        {/* Formulário */}
+        <Card className="w-full" data-testid="card-login">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <img src={logo} alt="AgendaPro" className="w-16 h-16 rounded-lg" />
@@ -114,6 +122,7 @@ export default function LoginPage() {
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useState, useRef, useCallback, useMemo } from "react";
+import salonImage from "@assets/stock_images/professional_service_e2316e2b.jpg";
+import barberImage from "@assets/stock_images/barber_salon_haircut_2d3cb10a.jpg";
 
 export default function ServicesPage() {
   const { data: services, isLoading } = useServices();
@@ -297,21 +299,30 @@ export default function ServicesPage() {
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {services.map(service => (
-                  <div key={service.id} className="flex items-center justify-between p-4 border-l-4 border-l-blue-600 rounded-lg bg-white border border-blue-200 hover:shadow-md transition-all">
-                    <div>
-                      <h4 className="font-bold text-foreground">{service.name}</h4>
-                      <p className="text-sm text-blue-600 font-medium">R$ {(service.price / 100).toFixed(2)} • {service.duration} min</p>
+                {services.map((service, index) => (
+                  <div key={service.id} className="border-l-4 border-l-blue-600 rounded-lg bg-white border border-blue-200 hover:shadow-md transition-all overflow-hidden">
+                    <div className="h-40 bg-gray-200 overflow-hidden">
+                      <img 
+                        src={index % 2 === 0 ? salonImage : barberImage} 
+                        alt={service.name}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={() => deleteService.mutate(service.id)} 
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                      disabled={deleteService.isPending}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    <div className="p-4 flex items-center justify-between">
+                      <div>
+                        <h4 className="font-bold text-foreground">{service.name}</h4>
+                        <p className="text-sm text-blue-600 font-medium">R$ {(service.price / 100).toFixed(2)} • {service.duration} min</p>
+                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => deleteService.mutate(service.id)} 
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        disabled={deleteService.isPending}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
