@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import logo from "@assets/generated_images/agendapro_logo_novo.png";
+import businessImage from "@assets/generated_images/business_owner_using_scheduling_app.png";
 import { ArrowRight, Calendar, ShieldCheck, Star } from "lucide-react";
 
 export default function LandingPage() {
@@ -67,6 +68,14 @@ export default function LandingPage() {
                 <span>Agenda Inteligente</span>
               </div>
             </div>
+          </div>
+          <div className="hidden md:flex justify-center items-center animate-in slide-in-from-right duration-700">
+            <img 
+              src={businessImage} 
+              alt="Dono de negócio usando AgendaPro" 
+              className="w-full max-w-md rounded-2xl shadow-2xl object-cover h-full"
+              data-testid="img-hero-business"
+            />
           </div>
         </div>
       </div>
