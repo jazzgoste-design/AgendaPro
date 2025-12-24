@@ -37,15 +37,15 @@ export default function LoginPage() {
         </Button>
       </Link>
 
-      <div className="w-full max-w-4xl grid md:grid-cols-2 gap-8 items-center">
+      <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-8 items-center">
         {/* Imagem */}
-        <div className="hidden md:flex items-center justify-center">
-          <img src={calendarImage} alt="Agendamento" className="rounded-lg shadow-lg w-full object-cover h-96" />
+        <div className="hidden lg:block">
+          <img src={calendarImage} alt="Agendamento" className="rounded-2xl shadow-2xl w-full h-auto" />
         </div>
 
         {/* Formulário */}
-        <Card className="w-full" data-testid="card-login">
-        <CardHeader className="text-center">
+        <Card className="w-full max-w-md mx-auto lg:mx-0" data-testid="card-login">
+          <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <img src={logo} alt="AgendaPro" className="w-16 h-16 rounded-lg" />
           </div>
@@ -53,8 +53,8 @@ export default function LoginPage() {
           <CardDescription>
             Digite seu email e senha para acessar sua conta
           </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </CardHeader>
+          <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm" data-testid="text-login-error">
@@ -120,8 +120,8 @@ export default function LoginPage() {
               </Button>
             </Link>
           </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
