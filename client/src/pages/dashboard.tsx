@@ -325,7 +325,7 @@ export default function Dashboard() {
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white mb-2" data-testid="text-dashboard-title">Painel do Gerente</h1>
+            <h1 className="text-3xl font-black tracking-tight text-foreground mb-2" data-testid="text-dashboard-title">Painel do Gerente</h1>
             <p className="text-muted-foreground">Visão geral do desempenho da unidade.</p>
           </div>
           <div className="flex items-center gap-2">
@@ -667,37 +667,37 @@ export default function Dashboard() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
-              <Card data-testid="card-completed">
+              <Card data-testid="card-completed" className="border-l-4 border-l-green-600">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Concluídos</CardTitle>
-                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  <CheckCircle className="h-4 w-4 text-green-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-green-500" data-testid="text-completed">
+                  <div className="text-2xl font-bold text-green-700" data-testid="text-completed">
                     {isMonthlyLoading ? "..." : monthlyMetrics?.completedAppointments || 0}
                   </div>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-pending-appointments">
+              <Card data-testid="card-pending-appointments" className="border-l-4 border-l-orange-600">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Pendentes</CardTitle>
-                  <Clock className="h-4 w-4 text-yellow-500" />
+                  <Clock className="h-4 w-4 text-orange-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-yellow-500" data-testid="text-pending-appointments">
+                  <div className="text-2xl font-bold text-orange-700" data-testid="text-pending-appointments">
                     {isMonthlyLoading ? "..." : monthlyMetrics?.pendingAppointments || 0}
                   </div>
                 </CardContent>
               </Card>
 
-              <Card data-testid="card-cancelled">
+              <Card data-testid="card-cancelled" className="border-l-4 border-l-red-600">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Cancelados</CardTitle>
-                  <XCircle className="h-4 w-4 text-red-500" />
+                  <XCircle className="h-4 w-4 text-red-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-red-500" data-testid="text-cancelled">
+                  <div className="text-2xl font-bold text-red-700" data-testid="text-cancelled">
                     {isMonthlyLoading ? "..." : monthlyMetrics?.cancelledAppointments || 0}
                   </div>
                 </CardContent>
@@ -727,15 +727,15 @@ export default function Dashboard() {
                           tickFormatter={(value) => `R$${(value / 100).toFixed(0)}`}
                         />
                         <Tooltip 
-                          contentStyle={{ backgroundColor: '#1f1f1f', borderColor: '#333', color: '#fff' }}
+                          contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e5e5e5', color: '#171717' }}
                           formatter={(value: number) => [`R$ ${(value / 100).toFixed(2)}`, 'Receita']}
                         />
                         <Line
                           type="monotone"
                           dataKey="revenue"
-                          stroke="hsl(58 100% 50%)"
+                          stroke="hsl(217 100% 43%)"
                           strokeWidth={3}
-                          dot={{ fill: 'hsl(58 100% 50%)', strokeWidth: 2 }}
+                          dot={{ fill: 'hsl(217 100% 43%)', strokeWidth: 2 }}
                         />
                       </LineChart>
                     </ResponsiveContainer>
@@ -763,13 +763,13 @@ export default function Dashboard() {
                           axisLine={false}
                         />
                         <Tooltip 
-                          contentStyle={{ backgroundColor: '#1f1f1f', borderColor: '#333', color: '#fff' }}
-                          itemStyle={{ color: '#fff700' }}
+                          contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e5e5e5', color: '#171717' }}
+                          itemStyle={{ color: '#0052CC' }}
                         />
                         <Bar
                           dataKey="count"
                           name="Agendamentos"
-                          fill="hsl(58 100% 50%)"
+                          fill="hsl(217 100% 43%)"
                           radius={[4, 4, 0, 0]}
                         />
                       </BarChart>
@@ -857,47 +857,47 @@ export default function Dashboard() {
                   ) : (
                     <>
                       <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-green-500/10 rounded-lg p-3 text-center">
-                          <p className="text-xs text-muted-foreground">Faturamento</p>
-                          <p className="text-lg font-bold text-green-500">
+                        <div className="bg-green-100 border-l-4 border-l-green-600 rounded-lg p-3 text-center">
+                          <p className="text-xs text-green-700 font-medium">Faturamento</p>
+                          <p className="text-lg font-bold text-green-700">
                             R$ {(monthlyMetrics.revenue / 100).toFixed(2)}
                           </p>
                         </div>
-                        <div className="bg-yellow-500/10 rounded-lg p-3 text-center">
-                          <p className="text-xs text-muted-foreground">Pendente</p>
-                          <p className="text-lg font-bold text-yellow-500">
+                        <div className="bg-orange-100 border-l-4 border-l-orange-600 rounded-lg p-3 text-center">
+                          <p className="text-xs text-orange-700 font-medium">Pendente</p>
+                          <p className="text-lg font-bold text-orange-700">
                             R$ {(monthlyMetrics.pendingPayments / 100).toFixed(2)}
                           </p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-purple-500/10 rounded-lg p-3 text-center">
-                          <p className="text-xs text-muted-foreground">Clientes</p>
-                          <p className="text-lg font-bold text-purple-500">
+                        <div className="bg-blue-100 border-l-4 border-l-blue-700 rounded-lg p-3 text-center">
+                          <p className="text-xs text-blue-700 font-medium">Clientes</p>
+                          <p className="text-lg font-bold text-blue-800">
                             {monthlyMetrics.totalClients}
                           </p>
                         </div>
-                        <div className="bg-blue-500/10 rounded-lg p-3 text-center">
-                          <p className="text-xs text-muted-foreground">Agendamentos</p>
-                          <p className="text-lg font-bold text-blue-500">
+                        <div className="bg-purple-100 border-l-4 border-l-purple-700 rounded-lg p-3 text-center">
+                          <p className="text-xs text-purple-700 font-medium">Agendamentos</p>
+                          <p className="text-lg font-bold text-purple-800">
                             {monthlyMetrics.totalAppointments}
                           </p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2 text-center">
-                        <div className="bg-card rounded-lg p-2 border">
-                          <p className="text-lg font-bold text-green-500">{monthlyMetrics.completedAppointments}</p>
-                          <p className="text-xs text-muted-foreground">Concluídos</p>
+                        <div className="bg-green-100 rounded-lg p-2 border border-green-200">
+                          <p className="text-lg font-bold text-green-700">{monthlyMetrics.completedAppointments}</p>
+                          <p className="text-xs text-green-600 font-medium">Concluídos</p>
                         </div>
-                        <div className="bg-card rounded-lg p-2 border">
-                          <p className="text-lg font-bold text-yellow-500">{monthlyMetrics.pendingAppointments}</p>
-                          <p className="text-xs text-muted-foreground">Pendentes</p>
+                        <div className="bg-orange-100 rounded-lg p-2 border border-orange-200">
+                          <p className="text-lg font-bold text-orange-700">{monthlyMetrics.pendingAppointments}</p>
+                          <p className="text-xs text-orange-600 font-medium">Pendentes</p>
                         </div>
-                        <div className="bg-card rounded-lg p-2 border">
-                          <p className="text-lg font-bold text-red-500">{monthlyMetrics.cancelledAppointments}</p>
-                          <p className="text-xs text-muted-foreground">Cancelados</p>
+                        <div className="bg-red-100 rounded-lg p-2 border border-red-200">
+                          <p className="text-lg font-bold text-red-700">{monthlyMetrics.cancelledAppointments}</p>
+                          <p className="text-xs text-red-600 font-medium">Cancelados</p>
                         </div>
                       </div>
                     </>
