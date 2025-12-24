@@ -123,18 +123,18 @@ export default function ServicesPage() {
       <div className="space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white mb-2">Gerenciar Serviços</h1>
+            <h1 className="text-3xl font-black tracking-tight text-foreground mb-2">Gerenciar Serviços</h1>
             <p className="text-muted-foreground">Adicione, edite e remova os serviços do seu negócio.</p>
           </div>
         </div>
 
         {serviceStats.length > 0 && (
-          <Card className="border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5">
+          <Card className="border-2 border-blue-600 bg-gradient-to-br from-blue-50 to-white">
             <CardHeader>
               <div className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
+                <TrendingUp className="w-5 h-5 text-blue-600" />
                 <div>
-                  <CardTitle>Serviços Agendados</CardTitle>
+                  <CardTitle className="text-blue-900">Serviços Agendados</CardTitle>
                   <CardDescription>Resumo dos serviços que seus clientes contrataram</CardDescription>
                 </div>
               </div>
@@ -142,14 +142,14 @@ export default function ServicesPage() {
             <CardContent>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {serviceStats.map((stat) => (
-                  <div key={stat.serviceId} className="p-4 border border-primary/30 rounded-lg bg-card/50 hover:border-primary/50 transition-colors">
+                  <div key={stat.serviceId} className="p-4 border-l-4 border-l-blue-600 rounded-lg bg-white border border-blue-200 hover:shadow-md transition-all">
                     <div className="flex items-start justify-between mb-2">
-                      <h4 className="font-bold text-sm">{stat.serviceName}</h4>
-                      <Badge variant="secondary" className="ml-2 text-xs">{stat.count} {stat.count === 1 ? 'agendamento' : 'agendamentos'}</Badge>
+                      <h4 className="font-bold text-sm text-foreground">{stat.serviceName}</h4>
+                      <Badge className="ml-2 text-xs bg-blue-600 text-white hover:bg-blue-700">{stat.count} {stat.count === 1 ? 'agendamento' : 'agendamentos'}</Badge>
                     </div>
                     <div className="space-y-1">
                       <p className="text-sm text-muted-foreground">Receita:</p>
-                      <p className="text-lg font-bold text-primary">R$ {(stat.revenue / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                      <p className="text-lg font-bold text-blue-700">R$ {(stat.revenue / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                   </div>
                 ))}
@@ -158,10 +158,10 @@ export default function ServicesPage() {
           </Card>
         )}
 
-        <Card className="border-primary/20 bg-card/50">
+        <Card className="border-2 border-blue-200 bg-white">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-xl">Seus Serviços</CardTitle>
+              <CardTitle className="text-xl text-blue-900">Seus Serviços</CardTitle>
               <CardDescription>Lista completa de procedimentos disponíveis.</CardDescription>
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -298,10 +298,10 @@ export default function ServicesPage() {
             ) : (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {services.map(service => (
-                  <div key={service.id} className="flex items-center justify-between p-4 border border-border rounded-lg bg-card hover:border-primary/50 transition-colors">
+                  <div key={service.id} className="flex items-center justify-between p-4 border-l-4 border-l-blue-600 rounded-lg bg-white border border-blue-200 hover:shadow-md transition-all">
                     <div>
-                      <h4 className="font-bold">{service.name}</h4>
-                      <p className="text-sm text-muted-foreground">R$ {(service.price / 100).toFixed(2)} • {service.duration} min</p>
+                      <h4 className="font-bold text-foreground">{service.name}</h4>
+                      <p className="text-sm text-blue-600 font-medium">R$ {(service.price / 100).toFixed(2)} • {service.duration} min</p>
                     </div>
                     <Button 
                       variant="ghost" 
