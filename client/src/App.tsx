@@ -10,7 +10,7 @@ import BookingPage from "@/pages/booking";
 import MyAppointments from "@/pages/my-appointments";
 import ProfilePage from "@/pages/profile";
 import Dashboard from "@/pages/dashboard";
-import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
+import logo from "@assets/generated_images/agendapro_logo_novo.png";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 
