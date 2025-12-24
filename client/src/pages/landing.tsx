@@ -6,12 +6,13 @@ import businessImage from "@assets/generated_images/business_owner_using_schedul
 import barberImage from "@assets/generated_images/barber_using_scheduling_app.png";
 import hairdresserImage from "@assets/generated_images/female_hairdresser_using_scheduling_app.png";
 import manicureSalonOwnerImage from "@assets/generated_images/female_manicure_salon_owner_using_app.png";
+import tattooStudioOwnerImage from "@assets/generated_images/male_tattoo_studio_owner_using_app.png";
 import { ArrowRight, Calendar, ShieldCheck, Star, ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function LandingPage() {
   const [imageIndex, setImageIndex] = useState(0);
-  const images = [businessImage, barberImage, hairdresserImage, manicureSalonOwnerImage];
-  const imageLabels = ["Dono de negócio usando AgendaPro", "Barbeiro usando AgendaPro", "Cabeleira usando AgendaPro", "Dona de salão de manicure usando AgendaPro"];
+  const images = [businessImage, barberImage, hairdresserImage, manicureSalonOwnerImage, tattooStudioOwnerImage];
+  const imageLabels = ["Dono de negócio usando AgendaPro", "Barbeiro usando AgendaPro", "Cabeleira usando AgendaPro", "Dona de salão de manicure usando AgendaPro", "Dono de estúdio de tatuagem usando AgendaPro"];
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Navbar */}
