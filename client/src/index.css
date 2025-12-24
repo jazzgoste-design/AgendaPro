@@ -11,31 +11,31 @@
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
-  /* Yellow Primary #fff700 -> HSL(58, 100%, 50%) */
-  --color-primary: hsl(58 100% 50%);
-  --color-primary-foreground: hsl(0 0% 0%); /* Black text on yellow */
+  /* Blue Primary #0052CC -> HSL(217, 100%, 43%) */
+  --color-primary: hsl(217 100% 43%);
+  --color-primary-foreground: hsl(0 0% 100%); /* White text on blue */
 
-  /* Background #171717 -> HSL(0, 0%, 9%) */
-  --color-background: hsl(0 0% 9%);
-  --color-foreground: hsl(0 0% 100%);
+  /* Background - White */
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(0 0% 10%);
 
-  /* Secondary #1F1F1F -> HSL(0, 0%, 12%) */
-  --color-secondary: hsl(0 0% 12%);
-  --color-secondary-foreground: hsl(0 0% 100%);
+  /* Secondary - Light Gray */
+  --color-secondary: hsl(0 0% 95%);
+  --color-secondary-foreground: hsl(0 0% 10%);
 
   /* Cards - slightly lighter than bg */
-  --color-card: hsl(0 0% 12%);
-  --color-card-foreground: hsl(0 0% 100%);
+  --color-card: hsl(0 0% 98%);
+  --color-card-foreground: hsl(0 0% 10%);
 
   /* Muted/Borders */
-  --color-muted: hsl(0 0% 20%);
-  --color-muted-foreground: hsl(0 0% 60%);
-  --color-border: hsl(0 0% 20%);
-  --color-input: hsl(0 0% 20%);
+  --color-muted: hsl(0 0% 85%);
+  --color-muted-foreground: hsl(0 0% 40%);
+  --color-border: hsl(0 0% 90%);
+  --color-input: hsl(0 0% 98%);
   
   /* Popover */
-  --color-popover: hsl(0 0% 12%);
-  --color-popover-foreground: hsl(0 0% 100%);
+  --color-popover: hsl(0 0% 98%);
+  --color-popover-foreground: hsl(0 0% 10%);
 
   /* Semantics */
   --color-destructive: hsl(0 62% 30%);
@@ -45,14 +45,14 @@
   --color-success: hsl(142 70% 45%);
   --color-warning: hsl(38 92% 50%);
 
-  --color-sidebar: hsl(0 0% 9%);
-  --color-sidebar-foreground: hsl(0 0% 100%);
-  --color-sidebar-primary: hsl(58 100% 50%);
-  --color-sidebar-primary-foreground: hsl(0 0% 0%);
-  --color-sidebar-accent: hsl(0 0% 12%);
-  --color-sidebar-accent-foreground: hsl(0 0% 100%);
-  --color-sidebar-border: hsl(0 0% 20%);
-  --color-sidebar-ring: hsl(58 100% 50%);
+  --color-sidebar: hsl(0 0% 98%);
+  --color-sidebar-foreground: hsl(0 0% 10%);
+  --color-sidebar-primary: hsl(217 100% 43%);
+  --color-sidebar-primary-foreground: hsl(0 0% 100%);
+  --color-sidebar-accent: hsl(0 0% 90%);
+  --color-sidebar-accent-foreground: hsl(0 0% 10%);
+  --color-sidebar-border: hsl(0 0% 90%);
+  --color-sidebar-ring: hsl(217 100% 43%);
 }
 
 @layer base {
@@ -64,17 +64,17 @@
   }
 }
 
-/* Custom Scrollbar for that dark sleek look */
+/* Custom Scrollbar for light theme */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: hsl(0 0% 9%); 
+  background: hsl(0 0% 98%); 
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(0 0% 20%); 
+  background: hsl(0 0% 80%); 
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(0 0% 30%); 
+  background: hsl(217 100% 43%); 
 }
