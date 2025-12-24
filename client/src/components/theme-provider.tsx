@@ -3,54 +3,46 @@ import { Moon, Sun } from 'lucide-react';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  // Carrega tema do localStorage ou do sistema
   useEffect(() => {
+    // Carrega tema do localStorage
     const saved = localStorage.getItem('theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const useDark = saved ? saved === 'dark' : prefersDark;
+    const useDark = saved === 'dark' || (saved === null && prefersDark);
     
+    console.log('Theme loaded:', useDark ? 'dark' : 'light');
     setIsDark(useDark);
-    updateTheme(useDark);
-    setMounted(true);
+    applyTheme(useDark);
   }, []);
 
-  // Aplica mudanças de tema quando isDark muda
-  useEffect(() => {
-    if (mounted) {
-      updateTheme(isDark);
-    }
-  }, [isDark, mounted]);
-
-  const updateTheme = (dark: boolean) => {
+  const applyTheme = (dark: boolean) => {
+    console.log('Applying theme:', dark ? 'dark' : 'light');
     const html = document.documentElement;
+    
     if (dark) {
       html.classList.add('dark');
-      html.style.colorScheme = 'dark';
     } else {
       html.classList.remove('dark');
-      html.style.colorScheme = 'light';
     }
+    
     localStorage.setItem('theme', dark ? 'dark' : 'light');
   };
 
   const toggleTheme = () => {
-    setIsDark(prev => !prev);
+    console.log('Toggle clicked, current theme:', isDark ? 'dark' : 'light');
+    const newIsDark = !isDark;
+    setIsDark(newIsDark);
+    applyTheme(newIsDark);
   };
-
-  if (!mounted) return <>{children}</>;
 
   return (
     <>
       {children}
       <button
         onClick={toggleTheme}
-        className="fixed bottom-6 right-6 p-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all hover:scale-110 z-50 flex items-center justify-center cursor-pointer"
+        className="fixed bottom-6 right-6 p-3 rounded-full bg-blue-600 text-white shadow-lg hover:shadow-xl transition-all hover:scale-110 z-50 flex items-center justify-center"
         data-testid="button-toggle-theme"
         title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
-        aria-label="Toggle theme"
-        type="button"
       >
         {isDark ? (
           <Sun className="w-5 h-5" />
