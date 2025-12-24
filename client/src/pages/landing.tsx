@@ -24,7 +24,7 @@ export default function LandingPage() {
         </div>
         <div className="flex gap-4">
           <Link href="/login">
-            <Button variant="ghost" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:text-white dark:hover:text-blue-400 dark:hover:bg-transparent font-medium">Entrar</Button>
+            <Button variant="ghost" className="bg-blue-600 text-white hover:bg-blue-700 dark:text-white dark:bg-transparent dark:hover:text-blue-400 dark:hover:bg-transparent font-medium border-none">Entrar</Button>
           </Link>
           <Link href="/register">
             <Button className="bg-primary text-black hover:bg-primary/90 dark:bg-blue-600 dark:text-white dark:hover:bg-blue-500 font-bold dark:shadow-lg dark:shadow-blue-600/30">
