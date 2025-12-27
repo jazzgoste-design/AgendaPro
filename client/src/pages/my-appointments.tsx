@@ -410,7 +410,7 @@ export default function MyAppointments() {
                                  </DropdownMenuItem>
                                )}
                                <DropdownMenuItem 
-                                 className="hover:bg-destructive hover:text-destructive-foreground focus:bg-destructive focus:text-destructive-foreground cursor-pointer text-destructive transition-colors font-medium"
+                                 className="hover:!bg-[#ef4444] hover:!text-white focus:!bg-[#ef4444] focus:!text-white cursor-pointer text-destructive transition-colors font-medium"
                                  onClick={() => handleCancel(appointment.id)}
                                  data-testid={`button-cancel-${appointment.id}`}
                                >
