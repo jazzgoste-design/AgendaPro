@@ -183,7 +183,7 @@ export default function ServicesPage() {
               </DialogTrigger>
               <DialogContent className="bg-white border-border text-slate-900">
                 <DialogHeader>
-                  <DialogTitle className="text-slate-900">Novo Serviço</DialogTitle>
+                  <DialogTitle className="text-slate-900 dark:text-white">Novo Serviço</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
