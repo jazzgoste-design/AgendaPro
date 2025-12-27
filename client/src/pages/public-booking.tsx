@@ -264,17 +264,14 @@ export default function PublicBookingPage() {
                         {service.image && (
                           <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-muted">
                             <img 
-                              src={service.image} 
+                              src={service.image || (index % 2 === 0 ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60" : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60")} 
                               alt={service.name} 
                               className="w-full h-full object-cover"
                               onError={(e) => {
                                 const target = e.target as HTMLImageElement;
-                                target.style.display = 'none';
-                                const parent = target.parentElement;
-                                if (parent) {
-                                  parent.classList.add('flex', 'items-center', 'justify-center');
-                                  parent.innerHTML = '<div class="text-[10px] text-muted-foreground text-center p-1 font-medium">Sem imagem</div>';
-                                }
+                                target.src = index % 2 === 0 
+                                  ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60"
+                                  : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60";
                               }}
                             />
                           </div>
@@ -506,11 +503,21 @@ export default function PublicBookingPage() {
               </CardHeader>
               <CardContent className="p-6 space-y-4">
                 <div className="space-y-3">
-                  {selectedServices.map((service) => (
+                  {selectedServices.map((service, index) => (
                     <div key={service.id} className="flex items-center gap-4 p-4 rounded-lg bg-secondary/50 border border-border">
-                      {service.image && (
-                        <img src={service.image} alt={service.name} className="w-14 h-14 rounded-md object-cover" />
-                      )}
+                      <div className="w-14 h-14 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                        <img 
+                          src={service.image || (index % 2 === 0 ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60" : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60")} 
+                          alt={service.name} 
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = index % 2 === 0 
+                              ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60"
+                              : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60";
+                          }}
+                        />
+                      </div>
                       <div className="flex-1">
                         <h4 className="font-bold">{service.name}</h4>
                         <p className="text-sm text-muted-foreground">{service.duration} min</p>

@@ -113,7 +113,7 @@ export default function ServicesPage() {
       description: newService.description || "",
       price: Math.round(parseFloat(newService.price) * 100),
       duration: newService.duration ? parseInt(newService.duration) : 30,
-      image: newService.image || "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60"
+      image: newService.image || (services && services.length % 2 === 0 ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60" : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60")
     });
 
     setIsDialogOpen(false);
