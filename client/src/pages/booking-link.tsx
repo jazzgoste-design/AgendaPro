@@ -43,12 +43,12 @@ export default function BookingLink() {
             
             <div className="pt-4 border-t border-border">
               <h3 className="font-bold mb-2">Pré-visualização</h3>
-              <div className="p-4 border border-blue-500 rounded-lg bg-blue-500 text-white flex items-center justify-between">
+              <div className="p-4 border border-border rounded-lg bg-secondary/50 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center font-bold text-blue-500">A</div>
+                   <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center font-bold text-black">A</div>
                    <div>
                      <p className="font-bold">Agendamento Online</p>
-                     <p className="text-sm text-blue-100">Escolha o serviço e horário</p>
+                     <p className="text-sm text-muted-foreground">Escolha o serviço e horário</p>
                    </div>
                 </div>
                 {user?.id && (
