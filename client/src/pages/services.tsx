@@ -187,7 +187,7 @@ export default function ServicesPage() {
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label className="text-slate-700">Nome do Serviço</Label>
+                    <Label className="text-slate-700 dark:text-white">Nome do Serviço</Label>
                     <Input 
                       placeholder="Ex: Consultoria, Aula de Yoga..." 
                       value={newService.name}
@@ -198,7 +198,7 @@ export default function ServicesPage() {
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-slate-700">Preço (R$)</Label>
+                      <Label className="text-slate-700 dark:text-white">Preço (R$)</Label>
                       <Input 
                         type="number" 
                         placeholder="0.00" 
@@ -208,7 +208,7 @@ export default function ServicesPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-slate-700">Tempo de Duração (min)</Label>
+                      <Label className="text-slate-700 dark:text-white">Tempo de Duração (min)</Label>
                       <Input 
                         type="number" 
                         placeholder="30" 
@@ -220,7 +220,7 @@ export default function ServicesPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-slate-700">Foto do Serviço</Label>
+                    <Label className="text-slate-700 dark:text-white">Foto do Serviço</Label>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -284,7 +284,7 @@ export default function ServicesPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-slate-700">Descrição</Label>
+                    <Label className="text-slate-700 dark:text-white">Descrição</Label>
                     <Textarea 
                       placeholder="Detalhes sobre o serviço..." 
                       value={newService.description}
