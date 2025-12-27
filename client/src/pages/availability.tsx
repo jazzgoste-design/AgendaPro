@@ -1130,9 +1130,9 @@ export default function Availability() {
                   ) : (
                     <div className="space-y-2 max-h-80 overflow-y-auto">
                       {blockedDates.sort((a, b) => a.getTime() - b.getTime()).map((d, i) => (
-                        <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30" data-testid={`blocked-date-${i}`}>
+                        <div key={i} className="flex items-center justify-between p-3 rounded-lg border border-red-500 bg-red-500 text-white" data-testid={`blocked-date-${i}`}>
                           <div className="flex items-center gap-2">
-                            <Ban className="w-4 h-4 text-destructive" />
+                            <Ban className="w-4 h-4" />
                             <span>{d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                           </div>
                           <Button 
