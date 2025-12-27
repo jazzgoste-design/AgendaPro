@@ -760,7 +760,7 @@ export async function registerRoutes(
       const appointment = await storage.createAppointment(userId, appointmentDataWithStatus);
 
       // Automatically update daily slot status to "Ocupado"
-      await storage.createCustomDailySlot(userId, validatedData.date, validatedData.time, 'Ocupado');
+      await storage.createCustomDailySlot(userId, validatedData.date.toString(), validatedData.time, 'Ocupado');
 
       await storage.createOrUpdateClient(userId, {
         name: validatedData.clientName,
@@ -804,10 +804,12 @@ export async function registerRoutes(
 
             await sendAppointmentConfirmationSMS(
               validatedData.clientPhone,
-              profUser.businessName || 'AgendaPro',
-              serviceName,
-              validatedData.date,
-              validatedData.time
+              {
+                businessName: profUser.businessName || 'AgendaPro',
+                serviceName,
+                date: validatedData.date.toString(),
+                time: validatedData.time
+              }
             );
           }
         } catch (smsError) {
