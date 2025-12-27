@@ -1,55 +1,58 @@
-import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { createContext, useContext, useEffect, useState } from 'react';
+
+type Theme = 'light' | 'dark';
+
+interface ThemeContextType {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
+}
+
+const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [isDark, setIsDark] = useState(false);
+  const [theme, setThemeState] = useState<Theme>('light');
 
   useEffect(() => {
-    // Carrega tema do localStorage
-    const saved = localStorage.getItem('theme');
+    const saved = localStorage.getItem('theme') as Theme | null;
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const useDark = saved === 'dark' || (saved === null && prefersDark);
+    const initialTheme = saved || (prefersDark ? 'dark' : 'light');
     
-    console.log('Theme loaded:', useDark ? 'dark' : 'light');
-    setIsDark(useDark);
-    applyTheme(useDark);
+    setThemeState(initialTheme);
+    applyTheme(initialTheme);
   }, []);
 
-  const applyTheme = (dark: boolean) => {
-    console.log('Applying theme:', dark ? 'dark' : 'light');
+  const applyTheme = (t: Theme) => {
     const html = document.documentElement;
-    
-    if (dark) {
+    if (t === 'dark') {
       html.classList.add('dark');
     } else {
       html.classList.remove('dark');
     }
-    
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
+    localStorage.setItem('theme', t);
+  };
+
+  const setTheme = (t: Theme) => {
+    setThemeState(t);
+    applyTheme(t);
   };
 
   const toggleTheme = () => {
-    console.log('Toggle clicked, current theme:', isDark ? 'dark' : 'light');
-    const newIsDark = !isDark;
-    setIsDark(newIsDark);
-    applyTheme(newIsDark);
+    const newTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
   };
 
   return (
-    <>
+    <ThemeContext.Provider value={ { theme, setTheme, toggleTheme } }>
       {children}
-      <button
-        onClick={toggleTheme}
-        className="fixed bottom-6 right-6 p-3 rounded-full bg-[#0066ff] text-white shadow-lg hover:shadow-xl transition-all hover:scale-110 z-50 flex items-center justify-center"
-        data-testid="button-toggle-theme"
-        title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
-      >
-        {isDark ? (
-          <Sun className="w-5 h-5" />
-        ) : (
-          <Moon className="w-5 h-5" />
-        )}
-      </button>
-    </>
+    </ThemeContext.Provider>
   );
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (context === undefined) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return context;
 }
