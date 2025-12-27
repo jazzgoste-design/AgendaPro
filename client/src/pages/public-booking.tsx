@@ -45,6 +45,19 @@ export default function PublicBookingPage() {
     email: ""
   });
 
+  const predefinedImages = [
+    "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1527891751199-7225231a68dd?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=500&auto=format&fit=crop&q=60"
+  ];
+
+  const getServiceImage = (service: Service, index: number) => {
+    return service.image || predefinedImages[index % predefinedImages.length];
+  };
+
   const businessName = user?.businessName || "AgendaPro";
 
   // Load user and services on mount
@@ -264,14 +277,12 @@ export default function PublicBookingPage() {
                         {service.image && (
                           <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-muted">
                             <img 
-                              src={service.image || (index % 2 === 0 ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60" : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60")} 
+                              src={getServiceImage(service, index)} 
                               alt={service.name} 
                               className="w-full h-full object-cover"
                               onError={(e) => {
                                 const target = e.target as HTMLImageElement;
-                                target.src = index % 2 === 0 
-                                  ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60"
-                                  : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60";
+                                target.src = predefinedImages[index % predefinedImages.length];
                               }}
                             />
                           </div>
@@ -507,14 +518,12 @@ export default function PublicBookingPage() {
                     <div key={service.id} className="flex items-center gap-4 p-4 rounded-lg bg-secondary/50 border border-border">
                       <div className="w-14 h-14 rounded-md overflow-hidden flex-shrink-0 bg-muted">
                         <img 
-                          src={service.image || (index % 2 === 0 ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60" : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60")} 
+                          src={getServiceImage(service, index)} 
                           alt={service.name} 
                           className="w-full h-full object-cover"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
-                            target.src = index % 2 === 0 
-                              ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60"
-                              : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60";
+                            target.src = predefinedImages[index % predefinedImages.length];
                           }}
                         />
                       </div>

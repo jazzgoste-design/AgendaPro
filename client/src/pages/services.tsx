@@ -103,6 +103,15 @@ export default function ServicesPage() {
     }
   }, []);
 
+  const predefinedImages = [
+    "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1527891751199-7225231a68dd?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=500&auto=format&fit=crop&q=60"
+  ];
+
   const handleAddService = () => {
     if (!newService.name || !newService.price) {
       return;
@@ -113,7 +122,7 @@ export default function ServicesPage() {
       description: newService.description || "",
       price: Math.round(parseFloat(newService.price) * 100),
       duration: newService.duration ? parseInt(newService.duration) : 30,
-      image: newService.image || (services && services.length % 2 === 0 ? "https://images.unsplash.com/photo-1560179707-f14e90ef3dab?w=500&auto=format&fit=crop&q=60" : "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=500&auto=format&fit=crop&q=60")
+      image: newService.image || predefinedImages[(services?.length || 0) % predefinedImages.length]
     });
 
     setIsDialogOpen(false);
@@ -306,12 +315,12 @@ export default function ServicesPage() {
                   <div key={service.id} className="border-l-4 border-l-blue-600 rounded-lg bg-white border border-blue-200 hover:shadow-md transition-all overflow-hidden">
                     <div className="h-40 bg-gray-200 overflow-hidden">
                       <img 
-                        src={service.image || (index % 2 === 0 ? salonImage : barberImage)} 
+                        src={service.image || predefinedImages[index % predefinedImages.length]} 
                         alt={service.name}
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
-                          target.src = index % 2 === 0 ? salonImage : barberImage;
+                          target.src = predefinedImages[index % predefinedImages.length];
                         }}
                       />
                     </div>
