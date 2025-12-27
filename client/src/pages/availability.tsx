@@ -832,7 +832,7 @@ export default function Availability() {
                                 size="icon"
                                 onClick={() => openEditSlotDialog(day.dayOfWeek, slot)}
                                 data-testid={`btn-edit-slot-${slot.id}`}
-                                className="hover:bg-primary/10"
+                                className="hover:bg-blue-500 hover:text-white transition-colors"
                               >
                                 <Pencil className="w-4 h-4" />
                               </Button>
@@ -841,7 +841,7 @@ export default function Availability() {
                                 size="icon"
                                 onClick={() => slot.id && deleteSlot(day.dayOfWeek, slot.id)}
                                 data-testid={`btn-delete-slot-${slot.id}`}
-                                className="text-destructive hover:bg-destructive/10"
+                                className="hover:bg-blue-500 hover:text-white transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
