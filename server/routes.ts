@@ -236,7 +236,7 @@ export async function registerRoutes(
       // If appointment is cancelled, delete the custom daily slot to free up the time
       if (appointment && req.body.status === 'cancelled') {
         try {
-          await storage.deleteCustomDailySlotByTime(userId, appointment.date, appointment.time);
+          await storage.deleteCustomDailySlotByTime(userId, appointment.date.toString(), appointment.time);
         } catch (error) {
           console.error('Failed to delete custom daily slot:', error);
           // Continue even if custom slot deletion fails
@@ -262,7 +262,7 @@ export async function registerRoutes(
       
       // Remove the custom daily slot status when appointment is deleted
       if (appointment) {
-        await storage.deleteCustomDailySlotByTime(userId, appointment.date, appointment.time);
+        await storage.deleteCustomDailySlotByTime(userId, appointment.date.toString(), appointment.time);
         
         // Send cancellation SMS if phone number is provided
         if (appointment.clientPhone) {

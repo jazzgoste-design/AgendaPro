@@ -116,23 +116,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                           "flex items-center gap-3 px-4 py-4 rounded-lg transition-all duration-200 cursor-pointer",
                           isActive(item.href)
                             ? "bg-primary text-white font-semibold shadow-md"
-                            : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                            : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                         )}
                       >
-                        <item.icon className="w-5 h-5" />
+                        <item.icon className={cn(
+                          "w-5 h-5 transition-colors",
+                          isActive(item.href) ? "text-white" : "text-muted-foreground group-hover:text-primary"
+                        )} />
                         <span>{item.label}</span>
                       </div>
                     </Link>
                   ))}
                 </nav>
-                <div className="mt-auto pb-8">
+                <div className="mt-auto pb-8 bg-sidebar">
                    <Button 
                      variant="destructive" 
-                     className="w-full justify-start gap-2"
+                     className="w-full justify-start gap-2 group"
                      onClick={handleLogout}
                      data-testid="button-logout-mobile"
                    >
-                     <LogOut className="w-4 h-4" /> Sair
+                     <LogOut className="w-4 h-4 group-hover:text-white transition-colors" /> Sair
                    </Button>
                 </div>
              </div>
