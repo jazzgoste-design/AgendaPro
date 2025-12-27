@@ -177,7 +177,7 @@ export default function ServicesPage() {
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary text-black font-bold hover:bg-blue-600 hover:text-white transition-colors gap-2 dark:bg-white dark:text-black dark:hover:bg-blue-500 dark:hover:text-white">
+                <Button className="bg-primary text-black font-bold !hover:bg-blue-600 !hover:text-white transition-colors gap-2 dark:bg-white dark:text-black dark:!hover:bg-blue-500 dark:!hover:text-white">
                   <Plus className="w-4 h-4" /> Adicionar Serviço
                 </Button>
               </DialogTrigger>
