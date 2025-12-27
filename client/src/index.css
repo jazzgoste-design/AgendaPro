@@ -152,3 +152,14 @@
 .dark [class*="bg-red-100"] {
   background-color: #000000 !important;
 }
+
+/* Dark mode Sidebar styling */
+.dark aside,
+.dark [class*="bg-white"] {
+  background-color: #1e1e1e !important;
+  border-color: #282828 !important;
+}
+
+.dark aside {
+  background-color: #1e1e1e !important;
+}
