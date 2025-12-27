@@ -116,7 +116,7 @@
 /* Dark mode Card styling */
 .dark [class*="bg-card"],
 .dark .bg-card {
-  background-color: #000000 !important;
+  background-color: #1e1e1e !important;
 }
 
 /* Dark mode Metrics cards with colored accents */
