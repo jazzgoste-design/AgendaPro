@@ -1287,7 +1287,7 @@ export default function Availability() {
 
         {/* Dialog for adding new daily slot */}
         <Dialog open={isAddDailySlotDialogOpen} onOpenChange={setIsAddDailySlotDialogOpen}>
-          <DialogContent className="bg-card border-border sm:max-w-md">
+          <DialogContent className="bg-white border-gray-300 sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Adicionar Novo Horário</DialogTitle>
               <DialogDescription>
