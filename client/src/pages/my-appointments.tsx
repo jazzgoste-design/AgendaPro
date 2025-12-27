@@ -374,10 +374,10 @@ export default function MyAppointments() {
                              <MoreHorizontal className="h-4 w-4" />
                            </Button>
                          </DropdownMenuTrigger>
-                         <DropdownMenuContent align="end" className="bg-card border-border">
+                         <DropdownMenuContent align="end" className="bg-white border-border text-slate-900 shadow-xl">
                            {appointment.status !== 'cancelled' && (
                              <DropdownMenuItem 
-                               className="focus:bg-[#0055ff] focus:text-white cursor-pointer transition-colors font-medium"
+                               className="hover:bg-slate-100 focus:bg-[#0055ff] focus:text-white cursor-pointer transition-colors font-medium text-slate-900"
                                onClick={() => handleEditClick(appointment)}
                                data-testid={`button-edit-${appointment.id}`}
                              >
@@ -391,7 +391,7 @@ export default function MyAppointments() {
                              <>
                                {appointment.paymentStatus !== 'paid' && (
                                  <DropdownMenuItem 
-                                   className="focus:bg-green-600 focus:text-white cursor-pointer text-green-500 transition-colors font-medium"
+                                   className="hover:bg-green-50 focus:bg-green-600 focus:text-white cursor-pointer text-green-600 transition-colors font-medium"
                                    onClick={() => handleMarkAsPaid(appointment.id)}
                                    data-testid={`button-mark-paid-${appointment.id}`}
                                  >
@@ -401,7 +401,7 @@ export default function MyAppointments() {
                                )}
                                {appointment.paymentStatus === 'paid' && (
                                  <DropdownMenuItem 
-                                   className="focus:bg-yellow-600 focus:text-white cursor-pointer text-yellow-500 transition-colors font-medium"
+                                   className="hover:bg-yellow-50 focus:bg-yellow-600 focus:text-white cursor-pointer text-yellow-600 transition-colors font-medium"
                                    onClick={() => handleMarkAsPending(appointment.id)}
                                    data-testid={`button-mark-pending-${appointment.id}`}
                                  >
@@ -410,7 +410,7 @@ export default function MyAppointments() {
                                  </DropdownMenuItem>
                                )}
                                <DropdownMenuItem 
-                                 className="focus:bg-destructive focus:text-destructive-foreground cursor-pointer text-destructive transition-colors font-medium"
+                                 className="hover:bg-red-50 focus:bg-destructive focus:text-destructive-foreground cursor-pointer text-destructive transition-colors font-medium"
                                  onClick={() => handleCancel(appointment.id)}
                                  data-testid={`button-cancel-${appointment.id}`}
                                >
