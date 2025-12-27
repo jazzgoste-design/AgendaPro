@@ -112,3 +112,9 @@
   background-color: #1e1e1e;
   border-color: #282828;
 }
+
+/* Dark mode Card styling */
+.dark [class*="bg-card"],
+.dark .bg-card {
+  background-color: #000000 !important;
+}
