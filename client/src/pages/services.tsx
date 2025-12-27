@@ -181,46 +181,46 @@ export default function ServicesPage() {
                   <Plus className="w-4 h-4" /> Adicionar Serviço
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-white border-border text-slate-900">
+              <DialogContent className="bg-white border-border text-black">
                 <DialogHeader>
-                  <DialogTitle className="text-slate-900 dark:text-white">Novo Serviço</DialogTitle>
+                  <DialogTitle className="text-black dark:text-white">Novo Serviço</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label className="text-slate-700 dark:text-white">Nome do Serviço</Label>
+                    <Label className="text-black dark:text-white">Nome do Serviço</Label>
                     <Input 
                       placeholder="Ex: Consultoria, Aula de Yoga..." 
                       value={newService.name}
                       onChange={(e) => setNewService({...newService, name: e.target.value})}
-                      className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
+                      className="bg-slate-50 border-slate-200 text-black dark:bg-gray-800 dark:text-white dark:border-gray-600"
                     />
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-slate-700 dark:text-white">Preço (R$)</Label>
+                      <Label className="text-black dark:text-white">Preço (R$)</Label>
                       <Input 
                         type="number" 
                         placeholder="0.00" 
                         value={newService.price}
                         onChange={(e) => setNewService({...newService, price: e.target.value})}
-                        className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
+                        className="bg-slate-50 border-slate-200 text-black dark:bg-gray-800 dark:text-white dark:border-gray-600"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-slate-700 dark:text-white">Tempo de Duração (min)</Label>
+                      <Label className="text-black dark:text-white">Tempo de Duração (min)</Label>
                       <Input 
                         type="number" 
                         placeholder="30" 
                         value={newService.duration}
                         onChange={(e) => setNewService({...newService, duration: e.target.value})}
-                        className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
+                        className="bg-slate-50 border-slate-200 text-black dark:bg-gray-800 dark:text-white dark:border-gray-600"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-slate-700 dark:text-white">Foto do Serviço</Label>
+                    <Label className="text-black dark:text-white">Foto do Serviço</Label>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -271,10 +271,10 @@ export default function ServicesPage() {
                             )}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-slate-700">
+                            <p className="text-sm font-medium text-black">
                               {isDragging ? 'Solte a imagem aqui' : 'Arraste uma imagem ou clique para selecionar'}
                             </p>
-                            <p className="text-xs text-slate-500 mt-1">
+                            <p className="text-xs text-slate-600 mt-1">
                               PNG, JPG ou GIF (máx. 5MB)
                             </p>
                           </div>
@@ -284,12 +284,12 @@ export default function ServicesPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-slate-700 dark:text-white">Descrição</Label>
+                    <Label className="text-black dark:text-white">Descrição</Label>
                     <Textarea 
                       placeholder="Detalhes sobre o serviço..." 
                       value={newService.description}
                       onChange={(e) => setNewService({...newService, description: e.target.value})}
-                      className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
+                      className="bg-slate-50 border-slate-200 text-black dark:bg-gray-800 dark:text-white dark:border-gray-600"
                     />
                   </div>
                 </div>
