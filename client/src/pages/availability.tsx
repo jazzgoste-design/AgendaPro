@@ -963,7 +963,7 @@ export default function Availability() {
                           variant="ghost"
                           size="icon"
                           onClick={() => deleteDailySlot(slot.time, slot.id)}
-                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white text-red-500 hover:bg-red-50 border border-red-300 transition-all"
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white hover:bg-red-600 transition-all"
                           data-testid={`btn-delete-daily-slot-${idx}`}
                         >
                           <X className="w-3 h-3" />
