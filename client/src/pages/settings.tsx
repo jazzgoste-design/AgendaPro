@@ -111,7 +111,7 @@ export default function Settings() {
           <Button 
             onClick={handleSave}
             disabled={isSaving}
-            className="bg-primary text-black font-bold hover:bg-primary/90 w-full"
+            className="bg-blue-600 text-white font-bold hover:bg-blue-700 w-full transition-colors"
             data-testid="button-save-settings"
           >
             {isSaving ? "Salvando..." : "Salvar Todas as Configurações"}
