@@ -192,7 +192,7 @@ export default function ServicesPage() {
                       placeholder="Ex: Consultoria, Aula de Yoga..." 
                       value={newService.name}
                       onChange={(e) => setNewService({...newService, name: e.target.value})}
-                      className="bg-slate-50 border-slate-200 text-slate-900"
+                      className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                     />
                   </div>
                   
@@ -204,7 +204,7 @@ export default function ServicesPage() {
                         placeholder="0.00" 
                         value={newService.price}
                         onChange={(e) => setNewService({...newService, price: e.target.value})}
-                        className="bg-slate-50 border-slate-200 text-slate-900"
+                        className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                       />
                     </div>
                     <div className="space-y-2">
@@ -214,7 +214,7 @@ export default function ServicesPage() {
                         placeholder="30" 
                         value={newService.duration}
                         onChange={(e) => setNewService({...newService, duration: e.target.value})}
-                        className="bg-slate-50 border-slate-200 text-slate-900"
+                        className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                       />
                     </div>
                   </div>
@@ -289,7 +289,7 @@ export default function ServicesPage() {
                       placeholder="Detalhes sobre o serviço..." 
                       value={newService.description}
                       onChange={(e) => setNewService({...newService, description: e.target.value})}
-                      className="bg-slate-50 border-slate-200 text-slate-900"
+                      className="bg-slate-50 border-slate-200 text-slate-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                     />
                   </div>
                 </div>
