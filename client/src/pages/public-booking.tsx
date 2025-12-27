@@ -299,7 +299,7 @@ export default function PublicBookingPage() {
                       </p>
                     </div>
                     <Button 
-                      className="w-full bg-primary text-black font-bold hover:bg-blue-500 hover:text-white transition-colors"
+                      className="w-full bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors"
                       onClick={() => setStep('datetime')}
                       data-testid="button-continue-to-datetime"
                     >
@@ -373,7 +373,7 @@ export default function PublicBookingPage() {
                           disabled={!isAvailable || isPastTime}
                           className={cn(
                             selectedTime === slot.time 
-                              ? "bg-primary text-black hover:bg-primary/90" 
+                              ? "bg-blue-600 text-white hover:bg-blue-700" 
                               : !isAvailable || isPastTime
                                 ? "border-border bg-muted/50 text-muted-foreground cursor-not-allowed line-through"
                                 : "border-border hover:border-primary/50"
@@ -403,7 +403,7 @@ export default function PublicBookingPage() {
                 {selectedTime && (
                   <div className="pt-4">
                     <Button 
-                      className="w-full bg-primary text-black font-bold hover:bg-blue-500 hover:text-white transition-colors"
+                      className="w-full bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors"
                       onClick={() => setStep('info')}
                       data-testid="button-continue-to-info"
                     >
@@ -470,7 +470,7 @@ export default function PublicBookingPage() {
             </Card>
             
             <Button 
-              className="w-full bg-primary text-black font-bold hover:bg-blue-500 hover:text-white transition-colors"
+              className="w-full bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors"
               disabled={!clientInfo.name || !clientInfo.phone}
               onClick={() => setStep('confirm')}
               data-testid="button-continue-to-confirm"
@@ -552,7 +552,7 @@ export default function PublicBookingPage() {
                     Voltar
                   </Button>
                   <Button 
-                    className="flex-[2] bg-primary text-black font-bold hover:bg-blue-500 hover:text-white transition-colors" 
+                    className="flex-[2] bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors" 
                     onClick={handleConfirm}
                     disabled={creatingAppointment}
                     data-testid="button-confirm-booking"
