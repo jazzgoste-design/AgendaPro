@@ -15,9 +15,9 @@ export default function LandingPage() {
   const images = [businessImage, barberImage, hairdresserImage, manicureSalonOwnerImage, tattooStudioOwnerImage, nutritionistImage];
   const imageLabels = ["Dono de negócio usando AgendaPro", "Barbeiro usando AgendaPro", "Cabeleira usando AgendaPro", "Dona de salão de manicure usando AgendaPro", "Dono de estúdio de tatuagem usando AgendaPro", "Nutricionista usando AgendaPro"];
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-background flex flex-col">
       {/* Navbar */}
-      <nav className="container mx-auto px-6 py-6 flex justify-between items-center z-10 relative">
+      <nav className="container mx-auto px-6 py-6 flex justify-between items-center z-10 relative bg-white dark:bg-transparent">
         <div className="flex items-center gap-3">
           <img src={logo} alt="AgendaPro" className="w-10 h-10 rounded-lg" />
           <span className="font-bold text-2xl tracking-tight text-foreground">AgendaPro</span>
