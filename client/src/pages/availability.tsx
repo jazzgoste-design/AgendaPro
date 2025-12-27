@@ -1311,7 +1311,7 @@ export default function Availability() {
                   <Button 
                     variant="outline" 
                     onClick={() => setNewDailySlotForm({...newDailySlotForm, status: 'Livre'})}
-                    className={`flex-col h-16 ${newDailySlotForm.status === 'Livre' ? 'border-green-500 bg-green-500/10' : ''}`}
+                    className={`flex-col h-16 bg-white text-gray-900 border-gray-300 hover:bg-blue-500 hover:text-white transition-colors ${newDailySlotForm.status === 'Livre' ? 'bg-blue-500 text-white border-blue-500' : ''}`}
                     data-testid="btn-new-slot-livre"
                   >
                     <div className="w-3 h-3 rounded-full bg-green-500 mb-1" />
@@ -1320,7 +1320,7 @@ export default function Availability() {
                   <Button 
                     variant="outline" 
                     onClick={() => setNewDailySlotForm({...newDailySlotForm, status: 'Ocupado'})}
-                    className={`flex-col h-16 ${newDailySlotForm.status === 'Ocupado' ? 'border-red-500 bg-red-500/10' : ''}`}
+                    className={`flex-col h-16 bg-white text-gray-900 border-gray-300 hover:bg-blue-500 hover:text-white transition-colors ${newDailySlotForm.status === 'Ocupado' ? 'bg-blue-500 text-white border-blue-500' : ''}`}
                     data-testid="btn-new-slot-ocupado"
                   >
                     <div className="w-3 h-3 rounded-full bg-red-500 mb-1" />
@@ -1329,7 +1329,7 @@ export default function Availability() {
                   <Button 
                     variant="outline" 
                     onClick={() => setNewDailySlotForm({...newDailySlotForm, status: 'Indisponível'})}
-                    className={`flex-col h-16 ${newDailySlotForm.status === 'Indisponível' ? 'border-gray-500 bg-gray-500/10' : ''}`}
+                    className={`flex-col h-16 bg-white text-gray-900 border-gray-300 hover:bg-blue-500 hover:text-white transition-colors ${newDailySlotForm.status === 'Indisponível' ? 'bg-blue-500 text-white border-blue-500' : ''}`}
                     data-testid="btn-new-slot-indisponivel"
                   >
                     <div className="w-3 h-3 rounded-full bg-gray-500 mb-1" />
