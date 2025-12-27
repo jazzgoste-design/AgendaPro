@@ -191,6 +191,13 @@
   color: #ffffff !important;
 }
 
+/* Dark mode Dialog option buttons hover */
+.dark [class*="DialogContent"] [variant="outline"]:hover,
+.dark [class*="DialogContent"] button[class*="justify-start"]:hover {
+  background-color: #0055ff !important;
+  color: #ffffff !important;
+}
+
 /* Dark mode Dropdown Menu styling */
 .dark [role="menu"],
 .dark [class*="DropdownMenuContent"] {
