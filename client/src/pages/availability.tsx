@@ -1058,7 +1058,7 @@ export default function Availability() {
                   ) : (
                     <div className="space-y-3">
                       {breaks.map(item => (
-                        <div key={item.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30" data-testid={`break-item-${item.id}`}>
+                        <div key={item.id} className="flex items-center justify-between p-3 rounded-lg border border-yellow-400 bg-yellow-100 text-yellow-900" data-testid={`break-item-${item.id}`}>
                           <div>
                             <p className="font-bold">{item.name}</p>
                             <p className="text-sm text-muted-foreground">{item.start} - {item.end}</p>
