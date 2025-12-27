@@ -106,15 +106,15 @@ export default function Clients() {
                               <History className="w-4 h-4" /> Ver Histórico
                             </Button>
                           </DialogTrigger>
-                          <DialogContent className="bg-[#1F1F1F] border-border max-w-md shadow-2xl">
+                          <DialogContent className="bg-[#1F1F1F] border-border max-w-md shadow-2xl text-white">
                             <DialogHeader>
-                              <DialogTitle className="flex items-center gap-2">
+                              <DialogTitle className="flex items-center gap-2 text-white">
                                 <Avatar className="h-8 w-8">
                                   <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${client.name}`} />
                                 </Avatar>
                                 Histórico de {client.name}
                               </DialogTitle>
-                              <DialogDescription>
+                              <DialogDescription className="text-gray-400">
                                 Lista completa de agendamentos realizados.
                               </DialogDescription>
                             </DialogHeader>
@@ -127,23 +127,23 @@ export default function Clients() {
                                     return (
                                       <div key={app.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30">
                                         <div>
-                                          <p className="font-bold text-sm">{service?.name || "Serviço"}</p>
-                                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                                          <p className="font-bold text-sm text-white">{service?.name || "Serviço"}</p>
+                                          <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
                                             <Calendar className="w-3 h-3" />
                                             {app.date} às {app.time}
                                           </div>
                                         </div>
                                         <div className="text-right">
-                                          <Badge variant={app.status === 'completed' ? 'default' : 'outline'} className={app.status === 'completed' ? 'bg-green-500/20 text-green-500 hover:bg-green-500/20' : ''}>
+                                          <Badge variant={app.status === 'completed' ? 'default' : 'outline'} className={app.status === 'completed' ? 'bg-green-500/20 text-green-500 hover:bg-green-500/20' : 'text-gray-300 border-gray-600'}>
                                             {app.status === 'completed' ? 'Concluído' : app.status === 'confirmed' ? 'Agendado' : 'Pendente'}
                                           </Badge>
-                                          <p className="text-xs font-bold mt-1">R$ {(app.price / 100).toFixed(2)}</p>
+                                          <p className="text-xs font-bold mt-1 text-white">R$ {(app.price / 100).toFixed(2)}</p>
                                         </div>
                                       </div>
                                     )
                                   })
                                 ) : (
-                                  <p className="text-center text-muted-foreground py-8">Nenhum histórico encontrado.</p>
+                                  <p className="text-center text-gray-400 py-8">Nenhum histórico encontrado.</p>
                                 )}
                               </div>
                             </ScrollArea>
