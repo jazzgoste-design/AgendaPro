@@ -242,7 +242,7 @@ export default function PublicBookingPage() {
             ) : (
               <>
                 <div className="grid gap-3">
-                  {services.map((service) => (
+                  {services.map((service, index) => (
                     <Card 
                       key={service.id}
                       className={cn(
