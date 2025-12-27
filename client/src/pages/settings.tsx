@@ -9,12 +9,9 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTheme } from "@/components/theme-provider";
-import { Moon, Sun } from "lucide-react";
 
 export default function Settings() {
   const { user } = useAuth();
-  const { theme, setTheme } = useTheme();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [businessName, setBusinessName] = useState("");
@@ -58,40 +55,11 @@ export default function Settings() {
     <Layout>
       <div className="space-y-6 animate-in fade-in duration-500">
         <div>
-          <h1 className="text-3xl font-black tracking-tight mb-2">Configurações</h1>
+          <h1 className="text-3xl font-black tracking-tight text-white mb-2">Configurações</h1>
           <p className="text-muted-foreground">Personalize seu negócio e preferências do sistema.</p>
         </div>
 
         <div className="grid gap-6">
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle>Tema do Aplicativo</CardTitle>
-              <CardDescription>Escolha entre o modo claro e escuro.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between p-4 bg-secondary rounded-lg border border-border">
-                <div className="flex items-center gap-3">
-                  {theme === "dark" ? (
-                    <Moon className="w-5 h-5 text-primary" />
-                  ) : (
-                    <Sun className="w-5 h-5 text-primary" />
-                  )}
-                  <div>
-                    <Label className="text-base">Modo Escuro</Label>
-                    <p className="text-xs text-muted-foreground">
-                      {theme === "dark" ? "O modo escuro está ativado" : "O modo claro está ativado"}
-                    </p>
-                  </div>
-                </div>
-                <Switch 
-                  checked={theme === "dark"}
-                  onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
-                  data-testid="switch-theme"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
           <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle>Perfil do Negócio</CardTitle>
