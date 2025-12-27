@@ -5,6 +5,7 @@ import { Search, Phone, Calendar, History } from "lucide-react";
 import { useClients, useAppointments, useServices } from "@/lib/hooks";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -134,7 +135,15 @@ export default function Clients() {
                                           </div>
                                         </div>
                                         <div className="text-right">
-                                          <Badge variant={app.status === 'completed' ? 'default' : 'outline'} className={app.status === 'completed' ? 'bg-green-500/20 text-green-500 hover:bg-green-500/20' : 'text-gray-300 border-gray-600'}>
+                                          <Badge 
+                                            variant="outline" 
+                                            className={cn(
+                                              "font-bold px-2 py-0.5",
+                                              app.status === 'completed' && "bg-green-500/20 text-green-500 border-green-500/30",
+                                              app.status === 'confirmed' && "bg-blue-500/20 text-blue-500 border-blue-500/30",
+                                              app.status === 'pending' && "bg-yellow-500/20 text-yellow-500 border-yellow-500/30"
+                                            )}
+                                          >
                                             {app.status === 'completed' ? 'Concluído' : app.status === 'confirmed' ? 'Agendado' : 'Pendente'}
                                           </Badge>
                                           <p className="text-xs font-bold mt-1 text-white">R$ {(app.price / 100).toFixed(2)}</p>
