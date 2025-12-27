@@ -841,7 +841,7 @@ export default function Availability() {
                                 size="icon"
                                 onClick={() => slot.id && deleteSlot(day.dayOfWeek, slot.id)}
                                 data-testid={`btn-delete-slot-${slot.id}`}
-                                className="hover:bg-blue-500 hover:text-white transition-colors"
+                                className="hover:bg-red-500 hover:text-white transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
