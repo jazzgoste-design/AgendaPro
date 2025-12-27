@@ -890,7 +890,7 @@ export default function Availability() {
                       </p>
                     )}
                     {breaks.length > 0 && (
-                      <p className="text-sm text-yellow-400 flex items-center gap-1 mt-1">
+                      <p className="text-sm text-yellow-700 font-bold flex items-center gap-1 mt-1 bg-yellow-100/80 px-2 py-1 rounded">
                         <Clock className="w-4 h-4" /> Pausas configuradas: {breaks.map(b => `${b.name} (${b.start}-${b.end})`).join(', ')}
                       </p>
                     )}
