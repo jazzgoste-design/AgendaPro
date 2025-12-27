@@ -36,7 +36,7 @@ export default function BookingLink() {
           <CardContent className="space-y-4">
             <div className="flex gap-2">
               <Input value={link} readOnly className="bg-secondary border-border text-foreground" />
-              <Button onClick={copyLink} className="bg-primary text-black font-bold hover:bg-blue-500 hover:text-white transition-colors">
+              <Button onClick={copyLink} className="bg-primary text-black font-bold hover:bg-blue-500 hover:text-white transition-colors dark:bg-white dark:text-black dark:hover:bg-blue-500 dark:hover:text-white">
                 <Copy className="w-4 h-4 mr-2" /> Copiar
               </Button>
             </div>
