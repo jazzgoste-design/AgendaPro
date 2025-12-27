@@ -180,3 +180,29 @@
 .dark [role="menuitem"]:hover {
   background-color: #282828 !important;
 }
+
+/* Dark mode Dropdown Menu Item hover states with colors */
+.dark .hover\:bg-\[\#0055ff\]:hover {
+  background-color: #0055ff !important;
+  color: #ffffff !important;
+}
+
+.dark .hover\:bg-yellow-50:hover {
+  background-color: #fbbf24 !important;
+  color: #ffffff !important;
+}
+
+.dark .focus\:bg-yellow-600:focus {
+  background-color: #d97706 !important;
+  color: #ffffff !important;
+}
+
+.dark .hover\:\!bg-\[\#ef4444\]:hover {
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.dark .focus\:\!bg-\[\#ef4444\]:focus {
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+}
