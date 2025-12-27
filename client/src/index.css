@@ -10,7 +10,7 @@
 }
 
 /* Cores para modo light */
-:root {
+:root, .light {
   --color-primary: #0066ff;
   --color-primary-foreground: hsl(0 0% 100%);
   --color-background: hsl(0 0% 100%);

@@ -21,7 +21,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     
     if (dark) {
       html.classList.add('dark');
+      html.classList.remove('light');
     } else {
+      html.classList.add('light');
       html.classList.remove('dark');
     }
     
