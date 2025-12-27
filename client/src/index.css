@@ -158,10 +158,32 @@
 .dark [class*="bg-white"] {
   background-color: #1e1e1e !important;
   border-color: #282828 !important;
+  color: #ffffff !important;
 }
 
 .dark aside {
   background-color: #1e1e1e !important;
+}
+
+/* Dark mode Dialog styling */
+.dark [role="dialog"],
+.dark [class*="DialogContent"] {
+  background-color: #1e1e1e !important;
+  border-color: #282828 !important;
+  color: #ffffff !important;
+}
+
+.dark [class*="DialogContent"] button,
+.dark [class*="DialogContent"] input,
+.dark [class*="DialogContent"] label,
+.dark [class*="DialogContent"] span {
+  color: #ffffff !important;
+}
+
+.dark [class*="DialogContent"] input {
+  background-color: #282828 !important;
+  border-color: #282828 !important;
+  color: #ffffff !important;
 }
 
 /* Dark mode Dropdown Menu styling */
