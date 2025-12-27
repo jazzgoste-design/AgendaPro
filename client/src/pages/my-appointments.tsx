@@ -258,7 +258,7 @@ export default function MyAppointments() {
                   {filter === 'month' && 'Este Mês'}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-card border-border">
+              <DropdownMenuContent className="bg-white border-border shadow-xl">
                 <DropdownMenuItem onClick={() => setFilter('all')} className="cursor-pointer focus:bg-[#0055ff] focus:text-white transition-colors font-medium">
                   Todos
                 </DropdownMenuItem>

@@ -43,7 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row overflow-hidden h-screen">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-sidebar-border bg-sidebar h-full shrink-0">
+      <aside className="hidden md:flex flex-col w-64 border-r border-sidebar-border bg-white h-full shrink-0 shadow-sm relative z-40">
         <div className="p-6 flex items-center gap-3">
           <img src={logo} alt="AgendaPro" className="w-10 h-10 rounded-lg shadow-sm" />
           <span className="font-bold text-xl tracking-tight">AgendaPro</span>
