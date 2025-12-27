@@ -139,12 +139,13 @@ export default function Clients() {
                                             variant="outline" 
                                             className={cn(
                                               "font-bold px-2 py-0.5",
-                                              app.status === 'completed' && "bg-green-500/20 text-green-500 border-green-500/30",
-                                              app.status === 'confirmed' && "bg-blue-500/20 text-blue-500 border-blue-500/30",
-                                              app.status === 'pending' && "bg-yellow-500/20 text-yellow-500 border-yellow-500/30"
+                                              app.status === 'confirmed' && "bg-green-500/20 text-green-500 border-green-500/30",
+                                              app.status === 'cancelled' && "bg-red-500/20 text-red-500 border-red-500/30",
+                                              app.status === 'pending' && "bg-yellow-500/20 text-yellow-500 border-yellow-500/30",
+                                              app.status === 'completed' && "bg-blue-500/20 text-blue-500 border-blue-500/30"
                                             )}
                                           >
-                                            {app.status === 'completed' ? 'Concluído' : app.status === 'confirmed' ? 'Agendado' : 'Pendente'}
+                                            {app.status === 'confirmed' ? 'Agendado' : app.status === 'cancelled' ? 'Cancelado' : app.status === 'pending' ? 'Pendente' : 'Concluído'}
                                           </Badge>
                                           <p className="text-xs font-bold mt-1 text-white">R$ {(app.price / 100).toFixed(2)}</p>
                                         </div>
