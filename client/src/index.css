@@ -135,3 +135,20 @@
   background-color: #000000 !important;
   background-image: none !important;
 }
+
+/* Dark mode colored metric boxes */
+.dark .bg-green-100,
+.dark .bg-orange-100,
+.dark .bg-blue-100,
+.dark .bg-purple-100,
+.dark .bg-red-100 {
+  background-color: #000000 !important;
+}
+
+.dark [class*="bg-green-100"],
+.dark [class*="bg-orange-100"],
+.dark [class*="bg-blue-100"],
+.dark [class*="bg-purple-100"],
+.dark [class*="bg-red-100"] {
+  background-color: #000000 !important;
+}
