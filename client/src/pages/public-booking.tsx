@@ -248,7 +248,7 @@ export default function PublicBookingPage() {
                       className={cn(
                         "cursor-pointer transition-all",
                         selectedServices.some((s) => s.id === service.id) 
-                          ? "border-primary bg-primary/5 hover:bg-blue-500 hover:text-white" 
+                          ? "border-blue-500 bg-blue-500 text-white" 
                           : "hover:border-primary/50"
                       )}
                       onClick={() => toggleService(service)}
