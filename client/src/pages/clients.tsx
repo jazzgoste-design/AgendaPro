@@ -106,7 +106,7 @@ export default function Clients() {
                               <History className="w-4 h-4" /> Ver Histórico
                             </Button>
                           </DialogTrigger>
-                          <DialogContent className="bg-card border-border max-w-md">
+                          <DialogContent className="bg-[#1F1F1F] border-border max-w-md shadow-2xl">
                             <DialogHeader>
                               <DialogTitle className="flex items-center gap-2">
                                 <Avatar className="h-8 w-8">
