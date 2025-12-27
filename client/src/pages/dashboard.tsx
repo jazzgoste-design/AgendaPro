@@ -523,7 +523,7 @@ export default function Dashboard() {
                     {format(selectedBillingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
                   </p>
                 </CardHeader>
-                <CardContent className="p-6 flex justify-center">
+                <CardContent className="p-6 flex flex-col items-center">
                   <Calendar
                     mode="single"
                     selected={selectedBillingDate}
@@ -539,7 +539,7 @@ export default function Dashboard() {
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="mt-2 w-full"
+                    className="mt-4 w-full max-w-[200px]"
                     onClick={() => setSelectedBillingDate(new Date())}
                     data-testid="button-today-billing"
                   >
