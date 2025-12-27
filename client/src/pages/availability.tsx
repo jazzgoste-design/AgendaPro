@@ -1158,7 +1158,7 @@ export default function Availability() {
 
         {/* Dialog for adding/editing slots */}
         <Dialog open={isSlotDialogOpen} onOpenChange={setIsSlotDialogOpen}>
-          <DialogContent className="bg-card border-border">
+          <DialogContent className="bg-white border-gray-300">
             <DialogHeader>
               <DialogTitle>
                 {editingSlot.slot ? 'Editar Horário' : 'Adicionar Horário'}
@@ -1203,7 +1203,7 @@ export default function Availability() {
 
         {/* Dialog for editing daily slot status */}
         <Dialog open={isDailySlotDialogOpen} onOpenChange={setIsDailySlotDialogOpen}>
-          <DialogContent className="bg-card border-border sm:max-w-md">
+          <DialogContent className="bg-white border-gray-300 sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Alterar Status do Horário</DialogTitle>
               <DialogDescription>
@@ -1255,7 +1255,7 @@ export default function Availability() {
 
         {/* Dialog for editing daily slot time */}
         <Dialog open={isDailySlotTimeDialogOpen} onOpenChange={setIsDailySlotTimeDialogOpen}>
-          <DialogContent className="bg-card border-border sm:max-w-md">
+          <DialogContent className="bg-white border-gray-300 sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Editar Horário</DialogTitle>
               <DialogDescription>
