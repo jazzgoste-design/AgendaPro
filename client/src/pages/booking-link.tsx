@@ -53,7 +53,7 @@ export default function BookingLink() {
                 </div>
                 {user?.id && (
                   <Link href={`/agendar/${user.id}`}>
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" className="hover:bg-blue-500 hover:text-white transition-colors">
                       <ExternalLink className="w-4 h-4 mr-2" /> Visualizar Página
                     </Button>
                   </Link>
