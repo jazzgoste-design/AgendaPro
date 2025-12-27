@@ -629,7 +629,7 @@ export default function PublicBookingPage() {
               </Card>
             )}
             
-            <Button onClick={resetBooking} variant="outline" data-testid="button-new-booking">
+            <Button onClick={resetBooking} variant="outline" className="hover:bg-blue-500 hover:text-white transition-colors" data-testid="button-new-booking">
               Fazer novo agendamento
             </Button>
           </div>
