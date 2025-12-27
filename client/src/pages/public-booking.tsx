@@ -192,7 +192,7 @@ export default function PublicBookingPage() {
         <div className="container mx-auto px-4 py-4 flex items-center gap-3">
           <img src={logo} alt="Logo" className="w-10 h-10 rounded-lg" />
           <div>
-            <h1 className="font-bold text-lg text-white">{businessName}</h1>
+            <h1 className="font-bold text-xl text-primary drop-shadow-sm">{businessName}</h1>
             <p className="text-sm text-muted-foreground">Agendamento Online</p>
           </div>
         </div>
