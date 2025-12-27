@@ -314,10 +314,10 @@ export default function ServicesPage() {
                         <p className="text-sm text-blue-600 font-medium">R$ {(service.price / 100).toFixed(2)} • {service.duration} min</p>
                       </div>
                       <Button 
-                        variant="ghost" 
+                        variant="destructive" 
                         size="icon" 
                         onClick={() => deleteService.mutate(service.id)} 
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="bg-red-500 hover:bg-red-600 text-white shadow-sm"
                         disabled={deleteService.isPending}
                       >
                         <Trash2 className="w-4 h-4" />
