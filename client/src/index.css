@@ -69,6 +69,12 @@
   --color-sidebar-ring: hsl(0 0% 100%);
 }
 
+/* Estilo específico para o botão de Adicionar Serviço no modo dark */
+.dark .add-service-button:hover {
+  background-color: #0066ff !important;
+  color: white !important;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
