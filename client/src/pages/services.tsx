@@ -274,7 +274,7 @@ export default function ServicesPage() {
                             <p className="text-sm font-medium text-black">
                               {isDragging ? 'Solte a imagem aqui' : 'Arraste uma imagem ou clique para selecionar'}
                             </p>
-                            <p className="text-xs text-slate-600 mt-1">
+                            <p className="text-xs text-black mt-1">
                               PNG, JPG ou GIF (máx. 5MB)
                             </p>
                           </div>
