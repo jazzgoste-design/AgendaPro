@@ -253,12 +253,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createAppointment(userId: string, appointment: InsertAppointment): Promise<Appointment> {
-    const [newAppointment] = await db.insert(appointments).values({ ...appointment, userId }).returning();
+    const date = typeof appointment.date === 'string' ? appointment.date : appointment.date.toISOString().split('T')[0];
+    const [newAppointment] = await db.insert(appointments).values({ ...appointment, userId, date }).returning();
     return newAppointment;
   }
 
   async updateAppointment(id: string, appointment: Partial<InsertAppointment>): Promise<Appointment | undefined> {
-    const [updated] = await db.update(appointments).set(appointment).where(eq(appointments.id, id)).returning();
+    const updateData: any = { ...appointment };
+    if (appointment.date && typeof appointment.date !== 'string') {
+      updateData.date = appointment.date.toISOString().split('T')[0];
+    }
+    const [updated] = await db.update(appointments).set(updateData).where(eq(appointments.id, id)).returning();
     return updated || undefined;
   }
 

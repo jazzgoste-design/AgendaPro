@@ -802,13 +802,13 @@ export async function registerRoutes(
               }
             }
 
+            const dateStr = typeof validatedData.date === 'string' ? validatedData.date : validatedData.date.toISOString().split('T')[0];
             await sendAppointmentConfirmationSMS(
               validatedData.clientPhone,
               {
                 businessName: profUser.businessName || 'AgendaPro',
                 serviceName,
-                date: validatedData.date.toString(),
-                time: validatedData.time
+                dateTime: `${dateStr} ${validatedData.time}`
               }
             );
           }
