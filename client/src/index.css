@@ -43,29 +43,29 @@
 .dark {
   --color-primary: hsl(0 0% 100%);
   --color-primary-foreground: #0066ff;
-  --color-background: #000000;
-  --color-foreground: #ffffff;
-  --color-secondary: hsl(0 0% 5%);
-  --color-secondary-foreground: #ffffff;
-  --color-card: hsl(0 0% 8%);
-  --color-card-foreground: #ffffff;
-  --color-muted: hsl(0 0% 15%);
-  --color-muted-foreground: #e0e0e0;
-  --color-border: hsl(0 0% 12%);
-  --color-input: hsl(0 0% 5%);
-  --color-popover: hsl(0 0% 8%);
-  --color-popover-foreground: #ffffff;
+  --color-background: #121212;
+  --color-foreground: #e0e0e0;
+  --color-secondary: #1e1e1e;
+  --color-secondary-foreground: #e0e0e0;
+  --color-card: #1e1e1e;
+  --color-card-foreground: #e0e0e0;
+  --color-muted: #282828;
+  --color-muted-foreground: #a0a0a0;
+  --color-border: #282828;
+  --color-input: #1e1e1e;
+  --color-popover: #1e1e1e;
+  --color-popover-foreground: #e0e0e0;
   --color-destructive: hsl(0 72% 50%);
   --color-destructive-foreground: hsl(0 0% 100%);
   --color-success: hsl(142 70% 55%);
   --color-warning: hsl(38 92% 55%);
-  --color-sidebar: hsl(0 0% 8%);
-  --color-sidebar-foreground: #ffffff;
+  --color-sidebar: #1e1e1e;
+  --color-sidebar-foreground: #e0e0e0;
   --color-sidebar-primary: hsl(0 0% 100%);
   --color-sidebar-primary-foreground: #0066ff;
-  --color-sidebar-accent: hsl(0 0% 15%);
-  --color-sidebar-accent-foreground: #ffffff;
-  --color-sidebar-border: hsl(0 0% 12%);
+  --color-sidebar-accent: #282828;
+  --color-sidebar-accent-foreground: #e0e0e0;
+  --color-sidebar-border: #282828;
   --color-sidebar-ring: hsl(0 0% 100%);
 }
 
