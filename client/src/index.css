@@ -106,3 +106,9 @@
 .dark ::-webkit-scrollbar-thumb:hover {
   background: hsl(217 100% 55%);
 }
+
+/* Dark mode Tabs styling */
+.dark [role="tablist"] {
+  background-color: #1e1e1e;
+  border-color: #282828;
+}
