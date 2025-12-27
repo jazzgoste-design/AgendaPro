@@ -118,3 +118,20 @@
 .dark .bg-card {
   background-color: #000000 !important;
 }
+
+/* Dark mode Metrics cards with colored accents */
+.dark .from-green-50,
+.dark .from-blue-50,
+.dark .from-purple-50,
+.dark .from-orange-50 {
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+.dark [class*="from-green-50"],
+.dark [class*="from-blue-50"],
+.dark [class*="from-purple-50"],
+.dark [class*="from-orange-50"] {
+  background-color: #000000 !important;
+  background-image: none !important;
+}
