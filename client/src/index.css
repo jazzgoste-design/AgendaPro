@@ -189,17 +189,11 @@
 .dark [class*="DialogContent"] button:hover {
   background-color: #0055ff !important;
   color: #ffffff !important;
+  border-color: #0055ff !important;
 }
 
-/* Dark mode Dialog option buttons hover */
-.dark [class*="DialogContent"] [variant="outline"]:hover,
-.dark [class*="DialogContent"] button[class*="justify-start"]:hover {
-  background-color: #0055ff !important;
-  color: #ffffff !important;
-}
-
-/* Dark mode Dialog Footer buttons - Cancelar, Salvar etc */
-.dark [class*="DialogFooter"] button:hover {
+/* Specifically target buttons with hover:bg-blue-500 class in dark mode */
+.dark button.hover\:bg-blue-500:hover {
   background-color: #0055ff !important;
   color: #ffffff !important;
   border-color: #0055ff !important;
