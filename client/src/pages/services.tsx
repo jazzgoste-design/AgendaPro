@@ -168,7 +168,7 @@ export default function ServicesPage() {
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary text-black font-bold hover:bg-primary/90 gap-2">
+                <Button className="bg-primary text-black font-bold hover:bg-blue-600 hover:text-white transition-colors gap-2">
                   <Plus className="w-4 h-4" /> Adicionar Serviço
                 </Button>
               </DialogTrigger>
@@ -283,7 +283,7 @@ export default function ServicesPage() {
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
-                  <Button onClick={handleAddService} className="bg-primary text-black font-bold">Salvar Serviço</Button>
+                  <Button onClick={handleAddService} className="bg-primary text-black font-bold hover:bg-blue-600 hover:text-white transition-colors">Salvar Serviço</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
