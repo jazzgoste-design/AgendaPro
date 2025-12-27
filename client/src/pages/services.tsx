@@ -181,7 +181,7 @@ export default function ServicesPage() {
                   <Plus className="w-4 h-4" /> Adicionar Serviço
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-white border-border text-black">
+              <DialogContent className="bg-white border-border text-black dark:bg-zinc-900 dark:text-white">
                 <DialogHeader>
                   <DialogTitle className="text-black dark:text-white">Novo Serviço</DialogTitle>
                 </DialogHeader>
