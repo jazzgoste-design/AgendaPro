@@ -172,43 +172,46 @@ export default function ServicesPage() {
                   <Plus className="w-4 h-4" /> Adicionar Serviço
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-card border-border text-foreground">
+              <DialogContent className="bg-white border-border text-slate-900">
                 <DialogHeader>
-                  <DialogTitle>Novo Serviço</DialogTitle>
+                  <DialogTitle className="text-slate-900">Novo Serviço</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>Nome do Serviço</Label>
+                    <Label className="text-slate-700">Nome do Serviço</Label>
                     <Input 
                       placeholder="Ex: Consultoria, Aula de Yoga..." 
                       value={newService.name}
                       onChange={(e) => setNewService({...newService, name: e.target.value})}
+                      className="bg-slate-50 border-slate-200 text-slate-900"
                     />
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Preço (R$)</Label>
+                      <Label className="text-slate-700">Preço (R$)</Label>
                       <Input 
                         type="number" 
                         placeholder="0.00" 
                         value={newService.price}
                         onChange={(e) => setNewService({...newService, price: e.target.value})}
+                        className="bg-slate-50 border-slate-200 text-slate-900"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Tempo de Duração (min) <span className="text-muted-foreground font-normal text-xs">(Opcional)</span></Label>
+                      <Label className="text-slate-700">Tempo de Duração (min)</Label>
                       <Input 
                         type="number" 
                         placeholder="30" 
                         value={newService.duration}
                         onChange={(e) => setNewService({...newService, duration: e.target.value})}
+                        className="bg-slate-50 border-slate-200 text-slate-900"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Foto do Serviço</Label>
+                    <Label className="text-slate-700">Foto do Serviço</Label>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -218,7 +221,7 @@ export default function ServicesPage() {
                       data-testid="input-image-file"
                     />
                     {newService.image ? (
-                      <div className="relative rounded-lg overflow-hidden border border-border">
+                      <div className="relative rounded-lg overflow-hidden border border-slate-200">
                         <img 
                           src={newService.image} 
                           alt="Preview" 
@@ -244,46 +247,46 @@ export default function ServicesPage() {
                         className={`
                           border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors
                           ${isDragging 
-                            ? 'border-primary bg-primary/10' 
-                            : 'border-border hover:border-primary/50 hover:bg-muted/50'
+                            ? 'border-blue-500 bg-blue-50' 
+                            : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'
                           }
                         `}
                         data-testid="dropzone-image"
                       >
                         <div className="flex flex-col items-center gap-2">
-                          <div className={`p-3 rounded-full ${isDragging ? 'bg-primary/20' : 'bg-muted'}`}>
+                          <div className={`p-3 rounded-full ${isDragging ? 'bg-blue-100' : 'bg-slate-100'}`}>
                             {isDragging ? (
-                              <Upload className="h-6 w-6 text-primary" />
+                              <Upload className="h-6 w-6 text-blue-600" />
                             ) : (
-                              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                              <ImageIcon className="h-6 w-6 text-slate-400" />
                             )}
                           </div>
                           <div>
-                            <p className="text-sm font-medium">
+                            <p className="text-sm font-medium text-slate-700">
                               {isDragging ? 'Solte a imagem aqui' : 'Arraste uma imagem ou clique para selecionar'}
                             </p>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-xs text-slate-500 mt-1">
                               PNG, JPG ou GIF (máx. 5MB)
                             </p>
                           </div>
                         </div>
                       </div>
                     )}
-                    <p className="text-[0.8rem] text-muted-foreground">Arraste uma imagem ou deixe em branco para usar a padrão.</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Descrição</Label>
+                    <Label className="text-slate-700">Descrição</Label>
                     <Textarea 
                       placeholder="Detalhes sobre o serviço..." 
                       value={newService.description}
                       onChange={(e) => setNewService({...newService, description: e.target.value})}
+                      className="bg-slate-50 border-slate-200 text-slate-900"
                     />
                   </div>
                 </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
-                  <Button onClick={handleAddService} className="bg-primary text-black font-bold hover:bg-blue-600 hover:text-white transition-colors">Salvar Serviço</Button>
+                <DialogFooter className="gap-2">
+                  <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="border-slate-200 text-slate-600 hover:bg-slate-50">Cancelar</Button>
+                  <Button onClick={handleAddService} className="bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors">Salvar Serviço</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
