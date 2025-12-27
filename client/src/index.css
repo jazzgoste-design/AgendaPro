@@ -184,6 +184,14 @@
 .dark [class*="DialogContent"] label,
 .dark [class*="DialogContent"] span,
 .dark [class*="DialogContent"] p {
+  color: #000000 !important;
+}
+
+.dark .dark [class*="DialogContent"] button,
+.dark .dark [class*="DialogContent"] input,
+.dark .dark [class*="DialogContent"] label,
+.dark .dark [class*="DialogContent"] span,
+.dark .dark [class*="DialogContent"] p {
   color: #ffffff !important;
 }
 

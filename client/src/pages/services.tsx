@@ -294,7 +294,7 @@ export default function ServicesPage() {
                   </div>
                 </div>
                 <DialogFooter className="gap-2">
-                  <Button onClick={() => setIsDialogOpen(false)} className="bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors dark:bg-white dark:text-black dark:hover:bg-gray-200">Cancelar</Button>
+                  <Button onClick={() => setIsDialogOpen(false)} className="bg-slate-200 text-black font-bold hover:bg-slate-300 transition-colors dark:bg-white dark:text-black dark:hover:bg-gray-200">Cancelar</Button>
                   <Button onClick={handleAddService} className="bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors">Salvar Serviço</Button>
                 </DialogFooter>
               </DialogContent>
