@@ -26,6 +26,89 @@ export async function registerRoutes(
     });
   });
 
+  app.get("/api/public/users/:userId", async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get public user" });
+    }
+  });
+
+  app.get("/api/public/users/:userId/services", async (req, res) => {
+    try {
+      const services = await storage.getServices(req.params.userId);
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get public services" });
+    }
+  });
+
+  app.get("/api/public/users/:userId/availability/daily", async (req, res) => {
+    try {
+      const { date } = req.query;
+      if (!date || typeof date !== 'string') {
+        return res.status(400).json({ error: "Date parameter is required" });
+      }
+      const slots = await storage.getDailySlots(req.params.userId, date);
+      res.json(slots);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get public daily slots" });
+    }
+  });
+
+  app.post("/api/public/appointments", async (req, res) => {
+    try {
+      const { userId, ...appointmentData } = req.body;
+      if (!userId) {
+        return res.status(400).json({ error: "UserId is required" });
+      }
+
+      // Check auto-approval
+      const user = await storage.getUser(userId);
+      const status = user?.autoApproval ? 'confirmed' : 'pending';
+
+      const appointment = await storage.createAppointment(userId, {
+        ...appointmentData,
+        status
+      });
+
+      // Update slot and client
+      await storage.createCustomDailySlot(userId, appointmentData.date, appointmentData.time, 'Ocupado');
+      await storage.createOrUpdateClient(userId, {
+        name: appointmentData.clientName,
+        phone: appointmentData.clientPhone,
+        email: appointmentData.clientEmail,
+      });
+
+      // SMS
+      if (appointmentData.clientPhone && user) {
+        try {
+          let serviceName = 'Consulta';
+          if (appointmentData.serviceId) {
+            const service = await storage.getService(appointmentData.serviceId);
+            serviceName = service?.name || 'Consulta';
+          }
+          await sendAppointmentConfirmationSMS(appointmentData.clientPhone, {
+            serviceName,
+            dateTime: `${appointmentData.date} às ${appointmentData.time}`,
+            businessName: user.businessName || 'AgendaPro',
+          });
+        } catch (e) {
+          console.error('SMS error:', e);
+        }
+      }
+
+      res.json(appointment);
+    } catch (error) {
+      console.error('Public appointment error:', error);
+      res.status(400).json({ error: "Invalid appointment data" });
+    }
+  });
+
   await setupLocalAuth(app);
 
   app.get("/api/user", isAuthenticated, async (req: any, res) => {
