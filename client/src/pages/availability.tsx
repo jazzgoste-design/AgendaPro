@@ -939,14 +939,14 @@ export default function Availability() {
                       <div 
                         key={idx}
                         data-testid={`daily-slot-${idx}`}
-                        className={`relative group p-3 rounded-lg border text-center transition-all ${
+                        className={`relative group p-3 rounded-lg border text-center transition-all font-semibold ${
                           slot.status === 'Ocupado' 
-                            ? 'border-red-500/30 bg-red-500/10 text-red-400' 
+                            ? 'border-red-500/70 bg-red-500/25 text-red-600' 
                             : slot.status === 'Intervalo' 
-                              ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400' 
+                              ? 'border-yellow-500/70 bg-yellow-500/25 text-yellow-600' 
                               : slot.status === 'Indisponível'
-                                ? 'border-gray-500/30 bg-gray-500/10 text-gray-400'
-                                : 'border-green-500/30 bg-green-500/10 text-green-400'
+                                ? 'border-gray-500/70 bg-gray-500/25 text-gray-700'
+                                : 'border-green-500/70 bg-green-500/25 text-green-600'
                         }`}
                       >
                         <div className="flex flex-col gap-1">
@@ -976,19 +976,19 @@ export default function Availability() {
                 {dailySlots.length > 0 && (
                   <div className="mt-6 flex flex-wrap items-center gap-4 justify-center text-sm">
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded bg-green-500/30 border border-green-500/50" />
+                      <div className="w-3 h-3 rounded bg-green-500/50 border border-green-500/80" />
                       <span className="text-muted-foreground">Livre ({dailySlots.filter(s => s.status === 'Livre').length})</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded bg-red-500/30 border border-red-500/50" />
+                      <div className="w-3 h-3 rounded bg-red-500/50 border border-red-500/80" />
                       <span className="text-muted-foreground">Ocupado ({dailySlots.filter(s => s.status === 'Ocupado').length})</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded bg-yellow-500/30 border border-yellow-500/50" />
+                      <div className="w-3 h-3 rounded bg-yellow-500/50 border border-yellow-500/80" />
                       <span className="text-muted-foreground">Intervalo ({dailySlots.filter(s => s.status === 'Intervalo').length})</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded bg-gray-500/30 border border-gray-500/50" />
+                      <div className="w-3 h-3 rounded bg-gray-500/50 border border-gray-500/80" />
                       <span className="text-muted-foreground">Indisponível ({dailySlots.filter(s => s.status === 'Indisponível').length})</span>
                     </div>
                   </div>
