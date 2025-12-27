@@ -523,13 +523,17 @@ export default function Dashboard() {
                     {format(selectedBillingDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
                   </p>
                 </CardHeader>
-                <CardContent className="p-6">
+                <CardContent className="p-6 flex justify-center">
                   <Calendar
                     mode="single"
                     selected={selectedBillingDate}
                     onSelect={(date) => date && setSelectedBillingDate(date)}
                     locale={ptBR}
-                    className="rounded-md justify-center"
+                    className="rounded-xl border shadow-sm p-4 bg-background"
+                    classNames={{
+                      day_selected: "bg-[#0055ff] text-white hover:bg-[#0055ff] hover:text-white focus:bg-[#0055ff] focus:text-white rounded-lg font-black shadow-md scale-110",
+                      today: "text-[#0055ff] font-bold ring-1 ring-[#0055ff]/30",
+                    }}
                     data-testid="calendar-billing-picker"
                   />
                   <Button 

@@ -11,32 +11,32 @@
 
 /* Cores para modo light */
 :root {
-  --color-primary: hsl(221 100% 50%);
+  --color-primary: #0055ff;
   --color-primary-foreground: hsl(0 0% 100%);
   --color-background: hsl(0 0% 100%);
   --color-foreground: hsl(0 0% 10%);
-  --color-secondary: hsl(0 0% 95%);
+  --color-secondary: hsl(0 0% 96%);
   --color-secondary-foreground: hsl(0 0% 10%);
-  --color-card: hsl(0 0% 98%);
+  --color-card: hsl(0 0% 100%);
   --color-card-foreground: hsl(0 0% 10%);
-  --color-muted: hsl(0 0% 85%);
+  --color-muted: hsl(0 0% 94%);
   --color-muted-foreground: hsl(0 0% 40%);
   --color-border: hsl(0 0% 90%);
   --color-input: hsl(0 0% 98%);
-  --color-popover: hsl(0 0% 98%);
+  --color-popover: hsl(0 0% 100%);
   --color-popover-foreground: hsl(0 0% 10%);
-  --color-destructive: hsl(0 62% 30%);
+  --color-destructive: hsl(0 84% 45%);
   --color-destructive-foreground: hsl(0 0% 100%);
-  --color-success: hsl(142 70% 45%);
+  --color-success: hsl(142 76% 36%);
   --color-warning: hsl(38 92% 50%);
-  --color-sidebar: hsl(0 0% 98%);
+  --color-sidebar: hsl(0 0% 100%);
   --color-sidebar-foreground: hsl(0 0% 10%);
-  --color-sidebar-primary: hsl(217 100% 43%);
+  --color-sidebar-primary: #0055ff;
   --color-sidebar-primary-foreground: hsl(0 0% 100%);
-  --color-sidebar-accent: hsl(0 0% 90%);
-  --color-sidebar-accent-foreground: hsl(0 0% 10%);
-  --color-sidebar-border: hsl(0 0% 90%);
-  --color-sidebar-ring: hsl(217 100% 43%);
+  --color-sidebar-accent: #0055ff15;
+  --color-sidebar-accent-foreground: #0055ff;
+  --color-sidebar-border: hsl(0 0% 92%);
+  --color-sidebar-ring: #0055ff;
 }
 
 /* Cores para modo dark */
