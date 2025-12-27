@@ -182,8 +182,28 @@
 }
 
 /* Dark mode Dropdown Menu Item hover states with colors */
+.dark .hover\:bg-slate-100:hover {
+  background-color: #0055ff !important;
+  color: #ffffff !important;
+}
+
 .dark .hover\:bg-\[\#0055ff\]:hover {
   background-color: #0055ff !important;
+  color: #ffffff !important;
+}
+
+.dark .focus\:bg-\[\#0055ff\]:focus {
+  background-color: #0055ff !important;
+  color: #ffffff !important;
+}
+
+.dark .hover\:bg-green-50:hover {
+  background-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+.dark .focus\:bg-green-600:focus {
+  background-color: #16a34a !important;
   color: #ffffff !important;
 }
 
