@@ -201,18 +201,18 @@ export default function PublicBookingPage() {
       <main className="container mx-auto px-4 py-8 max-w-2xl">
         {step !== 'success' && (
           <div className="flex items-center gap-2 text-sm font-medium mb-8 justify-center">
-            <span className={cn("flex items-center gap-2", step === 'service' ? "text-primary" : "text-muted-foreground")}>
-              <div className={cn("w-2 h-2 rounded-full", step === 'service' ? "bg-primary" : "bg-muted-foreground")} />
+            <span className={cn("flex items-center gap-2 px-3 py-1 rounded-lg transition-colors", step === 'service' ? "text-white bg-blue-500 font-bold" : "text-muted-foreground")}>
+              <div className={cn("w-2 h-2 rounded-full", step === 'service' ? "bg-white" : "bg-muted-foreground")} />
               Serviço
             </span>
             <div className="w-8 h-[1px] bg-border" />
-            <span className={cn("flex items-center gap-2", step === 'datetime' ? "text-primary" : "text-muted-foreground")}>
-              <div className={cn("w-2 h-2 rounded-full", step === 'datetime' ? "bg-primary" : "bg-muted-foreground")} />
+            <span className={cn("flex items-center gap-2 px-3 py-1 rounded-lg transition-colors", step === 'datetime' ? "text-white bg-blue-500 font-bold" : "text-muted-foreground")}>
+              <div className={cn("w-2 h-2 rounded-full", step === 'datetime' ? "bg-white" : "bg-muted-foreground")} />
               Horário
             </span>
             <div className="w-8 h-[1px] bg-border" />
-            <span className={cn("flex items-center gap-2", step === 'info' || step === 'confirm' ? "text-primary" : "text-muted-foreground")}>
-              <div className={cn("w-2 h-2 rounded-full", step === 'info' || step === 'confirm' ? "bg-primary" : "bg-muted-foreground")} />
+            <span className={cn("flex items-center gap-2 px-3 py-1 rounded-lg transition-colors", step === 'info' || step === 'confirm' ? "text-white bg-blue-500 font-bold" : "text-muted-foreground")}>
+              <div className={cn("w-2 h-2 rounded-full", step === 'info' || step === 'confirm' ? "bg-white" : "bg-muted-foreground")} />
               Dados
             </span>
           </div>
