@@ -220,7 +220,7 @@ export default function ServicesPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-slate-700 dark:text-white">Foto do Serviço</Label>
+                    <Label className="text-slate-700 dark:text-black">Foto do Serviço</Label>
                     <input
                       ref={fileInputRef}
                       type="file"
