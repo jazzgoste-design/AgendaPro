@@ -1339,8 +1339,8 @@ export default function Availability() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsAddDailySlotDialogOpen(false)}>Cancelar</Button>
-              <Button onClick={addDailySlot} className="bg-primary text-black" data-testid="btn-confirm-add-daily-slot">
+              <Button variant="outline" onClick={() => setIsAddDailySlotDialogOpen(false)} className="bg-white text-gray-900 border-gray-300 hover:bg-blue-500 hover:text-white transition-colors">Cancelar</Button>
+              <Button onClick={addDailySlot} className="bg-white text-gray-900 border border-gray-300 hover:bg-blue-500 hover:text-white transition-colors" data-testid="btn-confirm-add-daily-slot">
                 <Plus className="w-4 h-4 mr-2" /> Adicionar
               </Button>
             </DialogFooter>
