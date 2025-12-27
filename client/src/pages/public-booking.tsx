@@ -246,8 +246,10 @@ export default function PublicBookingPage() {
                     <Card 
                       key={service.id}
                       className={cn(
-                        "cursor-pointer transition-all hover:border-primary/50",
-                        selectedServices.some((s) => s.id === service.id) && "border-primary bg-primary/5"
+                        "cursor-pointer transition-all",
+                        selectedServices.some((s) => s.id === service.id) 
+                          ? "border-primary bg-primary/5 hover:bg-blue-500 hover:text-white" 
+                          : "hover:border-primary/50"
                       )}
                       onClick={() => toggleService(service)}
                       data-testid={`card-service-${service.id}`}
