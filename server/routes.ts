@@ -907,5 +907,12 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/config/supabase", (_req, res) => {
+    res.json({
+      url: process.env.SUPABASE_URL,
+      anonKey: process.env.SUPABASE_ANON_KEY,
+    });
+  });
+
   return httpServer;
 }
