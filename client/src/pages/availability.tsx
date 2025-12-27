@@ -1039,7 +1039,7 @@ export default function Availability() {
                       />
                     </div>
                   </div>
-                  <Button onClick={addBreak} className="w-full bg-primary text-black font-bold hover:bg-primary/90" data-testid="btn-add-break">
+                  <Button onClick={addBreak} className="w-full bg-primary text-black font-bold hover:bg-blue-500 hover:text-white transition-colors" data-testid="btn-add-break">
                     <Plus className="w-4 h-4 mr-2" /> Adicionar Pausa
                   </Button>
                 </CardContent>
