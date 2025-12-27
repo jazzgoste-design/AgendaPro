@@ -262,11 +262,22 @@ export default function PublicBookingPage() {
                           data-testid={`checkbox-service-${service.id}`}
                         />
                         {service.image && (
-                          <img 
-                            src={service.image} 
-                            alt={service.name} 
-                            className="w-16 h-16 rounded-lg object-cover"
-                          />
+                          <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-muted">
+                            <img 
+                              src={service.image} 
+                              alt={service.name} 
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                target.style.display = 'none';
+                                const parent = target.parentElement;
+                                if (parent) {
+                                  parent.classList.add('flex', 'items-center', 'justify-center');
+                                  parent.innerHTML = '<div class="text-[10px] text-muted-foreground text-center p-1 font-medium">Sem imagem</div>';
+                                }
+                              }}
+                            />
+                          </div>
                         )}
                         <div className="flex-1">
                           <h3 className="font-bold">{service.name}</h3>

@@ -306,9 +306,13 @@ export default function ServicesPage() {
                   <div key={service.id} className="border-l-4 border-l-blue-600 rounded-lg bg-white border border-blue-200 hover:shadow-md transition-all overflow-hidden">
                     <div className="h-40 bg-gray-200 overflow-hidden">
                       <img 
-                        src={index % 2 === 0 ? salonImage : barberImage} 
+                        src={service.image || (index % 2 === 0 ? salonImage : barberImage)} 
                         alt={service.name}
                         className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = index % 2 === 0 ? salonImage : barberImage;
+                        }}
                       />
                     </div>
                     <div className="p-4 flex items-center justify-between">
