@@ -1104,7 +1104,7 @@ export default function Availability() {
                       onClick={toggleBlockDate} 
                       disabled={!date}
                       variant={date && blockedDates.some(d => d.toDateString() === date.toDateString()) ? "outline" : "destructive"}
-                      className="w-full"
+                      className="w-full hover:bg-blue-500 hover:text-white transition-colors"
                       data-testid="btn-toggle-block"
                     >
                       {date && blockedDates.some(d => d.toDateString() === date.toDateString()) ? (
