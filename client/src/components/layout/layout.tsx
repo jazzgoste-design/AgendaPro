@@ -56,35 +56,38 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer group",
                   isActive(item.href)
-                    ? "bg-primary text-white font-semibold shadow-md hover:shadow-lg"
-                    : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                    ? "bg-primary text-white font-semibold shadow-md"
+                    : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                 )}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className={cn(
+                  "w-5 h-5 transition-colors",
+                  isActive(item.href) ? "text-white" : "text-muted-foreground group-hover:text-primary"
+                )} />
                 <span>{item.label}</span>
               </div>
             </Link>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-sidebar-border">
+        <div className="p-4 border-t border-sidebar-border bg-sidebar">
           {user && (
             <div className="flex items-center gap-3 px-4 py-2 mb-2">
               {user.profileImageUrl && (
-                <img src={user.profileImageUrl} alt="" className="w-8 h-8 rounded-full" />
+                <img src={user.profileImageUrl} alt="" className="w-8 h-8 rounded-full border border-sidebar-border" />
               )}
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-foreground">{user.firstName || user.email}</span>
-                <span className="text-xs text-muted-foreground">{user.email}</span>
+              <div className="flex flex-col overflow-hidden">
+                <span className="text-sm font-semibold text-foreground truncate">{user.firstName || user.email}</span>
+                <span className="text-xs text-muted-foreground truncate">{user.email}</span>
               </div>
             </div>
           )}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors w-full"
+            className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors w-full group"
             data-testid="button-logout"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-5 h-5 group-hover:text-destructive transition-colors" />
             <span>Sair</span>
           </button>
         </div>

@@ -336,9 +336,9 @@ export default function Dashboard() {
         </div>
 
         <Tabs className="w-full" value={activeTab} onValueChange={(value) => setActiveTab(value as "overview" | "daily-billing")}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-            <TabsTrigger value="daily-billing">Faturamento do Dia</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-muted/50 p-1 rounded-xl">
+            <TabsTrigger value="overview" className="rounded-lg py-2 transition-all">Visão Geral</TabsTrigger>
+            <TabsTrigger value="daily-billing" className="rounded-lg py-2 transition-all">Faturamento do Dia</TabsTrigger>
           </TabsList>
 
           <TabsContent value="daily-billing" className="space-y-6">
