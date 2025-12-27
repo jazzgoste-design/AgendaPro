@@ -186,6 +186,11 @@
   color: #ffffff !important;
 }
 
+.dark [class*="DialogContent"] button:hover {
+  background-color: #0055ff !important;
+  color: #ffffff !important;
+}
+
 /* Dark mode Dropdown Menu styling */
 .dark [role="menu"],
 .dark [class*="DropdownMenuContent"] {
