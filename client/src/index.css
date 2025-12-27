@@ -163,3 +163,20 @@
 .dark aside {
   background-color: #1e1e1e !important;
 }
+
+/* Dark mode Dropdown Menu styling */
+.dark [role="menu"],
+.dark [class*="DropdownMenuContent"] {
+  background-color: #1e1e1e !important;
+  border-color: #282828 !important;
+  color: #ffffff !important;
+}
+
+.dark [role="menuitem"],
+.dark [role="menuitem"]:hover {
+  color: #ffffff !important;
+}
+
+.dark [role="menuitem"]:hover {
+  background-color: #282828 !important;
+}
