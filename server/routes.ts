@@ -136,7 +136,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Não é possível agendar para datas passadas." });
       }
       
-      const isAvailable = await storage.isTimeSlotAvailable(userId, validatedData.date, validatedData.time);
+      const isAvailable = await storage.isTimeSlotAvailable(userId, validatedData.date.toString(), validatedData.time);
       if (!isAvailable) {
         return res.status(409).json({ error: "Este horário já está ocupado. Por favor, escolha outro horário." });
       }
@@ -738,7 +738,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Não é possível agendar para datas passadas." });
       }
 
-      const isAvailable = await storage.isTimeSlotAvailable(userId, validatedData.date, validatedData.time);
+      const isAvailable = await storage.isTimeSlotAvailable(userId, validatedData.date.toString(), validatedData.time);
       if (!isAvailable) {
         return res.status(409).json({ error: "Este horário já está ocupado. Por favor, escolha outro horário." });
       }
