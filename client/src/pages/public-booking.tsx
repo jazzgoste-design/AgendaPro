@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type { Service } from "@shared/schema";
-import logo from "@assets/generated_images/minimalist_geometric_logo_for_agendapro.png";
+import logo from "@assets/generated_images/agendapro_logo_novo.png";
 
 type Step = 'service' | 'datetime' | 'info' | 'confirm' | 'success';
 
