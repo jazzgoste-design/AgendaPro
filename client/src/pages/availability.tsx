@@ -1192,8 +1192,8 @@ export default function Availability() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsSlotDialogOpen(false)}>Cancelar</Button>
-              <Button onClick={saveSlot} disabled={isSaving} className="bg-primary text-black" data-testid="btn-save-slot">
+              <Button variant="outline" onClick={() => setIsSlotDialogOpen(false)} className="bg-white text-gray-900 border-gray-300 hover:bg-blue-500 hover:text-white transition-colors">Cancelar</Button>
+              <Button onClick={saveSlot} disabled={isSaving} className="bg-white text-gray-900 border border-gray-300 hover:bg-blue-500 hover:text-white transition-colors" data-testid="btn-save-slot">
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
                 Salvar
               </Button>
@@ -1248,7 +1248,7 @@ export default function Availability() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsDailySlotDialogOpen(false)}>Cancelar</Button>
+              <Button variant="outline" onClick={() => setIsDailySlotDialogOpen(false)} className="bg-white text-gray-900 border-gray-300 hover:bg-blue-500 hover:text-white transition-colors">Cancelar</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -1277,8 +1277,8 @@ export default function Availability() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsDailySlotTimeDialogOpen(false)}>Cancelar</Button>
-              <Button onClick={() => updateDailySlotTime(dailySlotTimeForm.newTime)} className="bg-primary text-black" data-testid="btn-save-daily-slot-time">
+              <Button variant="outline" onClick={() => setIsDailySlotTimeDialogOpen(false)} className="bg-white text-gray-900 border-gray-300 hover:bg-blue-500 hover:text-white transition-colors">Cancelar</Button>
+              <Button onClick={() => updateDailySlotTime(dailySlotTimeForm.newTime)} className="bg-white text-gray-900 border border-gray-300 hover:bg-blue-500 hover:text-white transition-colors" data-testid="btn-save-daily-slot-time">
                 <Check className="w-4 h-4 mr-2" /> Salvar
               </Button>
             </DialogFooter>
