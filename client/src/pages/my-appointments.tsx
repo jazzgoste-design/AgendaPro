@@ -259,16 +259,16 @@ export default function MyAppointments() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="bg-card border-border">
-                <DropdownMenuItem onClick={() => setFilter('all')} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => setFilter('all')} className="cursor-pointer focus:bg-[#0055ff] focus:text-white transition-colors font-medium">
                   Todos
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilter('today')} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => setFilter('today')} className="cursor-pointer focus:bg-[#0055ff] focus:text-white transition-colors font-medium">
                   Hoje
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilter('week')} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => setFilter('week')} className="cursor-pointer focus:bg-[#0055ff] focus:text-white transition-colors font-medium">
                   Esta Semana
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilter('month')} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => setFilter('month')} className="cursor-pointer focus:bg-[#0055ff] focus:text-white transition-colors font-medium">
                   Este Mês
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -377,7 +377,7 @@ export default function MyAppointments() {
                          <DropdownMenuContent align="end" className="bg-card border-border">
                            {appointment.status !== 'cancelled' && (
                              <DropdownMenuItem 
-                               className="focus:bg-secondary cursor-pointer"
+                               className="focus:bg-[#0055ff] focus:text-white cursor-pointer transition-colors font-medium"
                                onClick={() => handleEditClick(appointment)}
                                data-testid={`button-edit-${appointment.id}`}
                              >
@@ -391,7 +391,7 @@ export default function MyAppointments() {
                              <>
                                {appointment.paymentStatus !== 'paid' && (
                                  <DropdownMenuItem 
-                                   className="focus:bg-secondary cursor-pointer text-green-500"
+                                   className="focus:bg-green-600 focus:text-white cursor-pointer text-green-500 transition-colors font-medium"
                                    onClick={() => handleMarkAsPaid(appointment.id)}
                                    data-testid={`button-mark-paid-${appointment.id}`}
                                  >
@@ -401,7 +401,7 @@ export default function MyAppointments() {
                                )}
                                {appointment.paymentStatus === 'paid' && (
                                  <DropdownMenuItem 
-                                   className="focus:bg-secondary cursor-pointer text-yellow-500"
+                                   className="focus:bg-yellow-600 focus:text-white cursor-pointer text-yellow-500 transition-colors font-medium"
                                    onClick={() => handleMarkAsPending(appointment.id)}
                                    data-testid={`button-mark-pending-${appointment.id}`}
                                  >
@@ -410,7 +410,7 @@ export default function MyAppointments() {
                                  </DropdownMenuItem>
                                )}
                                <DropdownMenuItem 
-                                 className="focus:bg-secondary cursor-pointer text-destructive focus:text-destructive"
+                                 className="focus:bg-destructive focus:text-destructive-foreground cursor-pointer text-destructive transition-colors font-medium"
                                  onClick={() => handleCancel(appointment.id)}
                                  data-testid={`button-cancel-${appointment.id}`}
                                >

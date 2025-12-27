@@ -56,8 +56,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 cursor-pointer group relative overflow-hidden",
                   isActive(item.href)
-                    ? "bg-[#0055ff] text-white font-black shadow-[0_4px_20px_rgba(0,85,255,0.4)] ring-2 ring-white/20 scale-[1.02] z-20"
-                    : "text-muted-foreground hover:text-[#0055ff] hover:bg-[#0055ff]/15 hover:scale-[1.01]"
+                    ? "bg-[#0055ff] text-white font-black shadow-[0_4px_20px_rgba(0,85,255,0.4)] ring-2 ring-white/20 z-20"
+                    : "text-muted-foreground hover:text-[#0055ff] hover:bg-[#0055ff]/20 transition-all duration-200"
                 )}
               >
                 {isActive(item.href) && (
