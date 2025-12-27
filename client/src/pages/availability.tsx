@@ -761,11 +761,11 @@ export default function Availability() {
         </div>
 
         <Tabs defaultValue="weekly" className="space-y-4">
-          <TabsList className="bg-card border border-border">
-            <TabsTrigger value="weekly" data-testid="tab-weekly" className="data-[state=active]:bg-primary data-[state=active]:text-black">Horário Semanal</TabsTrigger>
-            <TabsTrigger value="daily" data-testid="tab-daily" className="data-[state=active]:bg-primary data-[state=active]:text-black">Visão do Dia</TabsTrigger>
-            <TabsTrigger value="breaks" data-testid="tab-breaks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Pausas & Intervalos</TabsTrigger>
-            <TabsTrigger value="blocks" data-testid="tab-blocks" className="data-[state=active]:bg-primary data-[state=active]:text-black">Bloqueios</TabsTrigger>
+          <TabsList>
+            <TabsTrigger value="weekly" data-testid="tab-weekly">Horário Semanal</TabsTrigger>
+            <TabsTrigger value="daily" data-testid="tab-daily">Visão do Dia</TabsTrigger>
+            <TabsTrigger value="breaks" data-testid="tab-breaks">Pausas & Intervalos</TabsTrigger>
+            <TabsTrigger value="blocks" data-testid="tab-blocks">Bloqueios</TabsTrigger>
           </TabsList>
 
           {/* Tab: Weekly Schedule - Multiple slots per day */}
