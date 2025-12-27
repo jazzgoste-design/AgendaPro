@@ -41,60 +41,67 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const isActive = (path: string) => location === path;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
+    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row overflow-hidden h-screen">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-sidebar-border bg-sidebar h-screen sticky top-0">
+      <aside className="hidden md:flex flex-col w-64 border-r border-sidebar-border bg-sidebar h-full shrink-0">
         <div className="p-6 flex items-center gap-3">
-          <img src={logo} alt="AgendaPro" className="w-10 h-10 rounded-lg" />
+          <img src={logo} alt="AgendaPro" className="w-10 h-10 rounded-lg shadow-sm" />
           <span className="font-bold text-xl tracking-tight">AgendaPro</span>
         </div>
 
-        <nav className="flex-1 px-4 space-y-2 mt-4">
+        <nav className="flex-1 px-4 space-y-2 mt-4 overflow-y-auto">
           {navItems.map((item) => (
             <Link key={item.href} href={item.href}>
               <div
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer group",
+                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 cursor-pointer group relative overflow-hidden",
                   isActive(item.href)
-                    ? "bg-primary text-white font-semibold shadow-md"
-                    : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                    ? "bg-[#0055ff] text-white font-black shadow-[0_4px_20px_rgba(0,85,255,0.4)] ring-2 ring-white/20 scale-[1.02] z-20"
+                    : "text-muted-foreground hover:text-[#0055ff] hover:bg-[#0055ff]/15 hover:scale-[1.01]"
                 )}
               >
+                {isActive(item.href) && (
+                  <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-white rounded-r-full shadow-[2px_0_8px_rgba(255,255,255,0.5)]" />
+                )}
                 <item.icon className={cn(
-                  "w-5 h-5 transition-colors",
-                  isActive(item.href) ? "text-white" : "text-muted-foreground group-hover:text-primary"
+                  "w-6 h-6 transition-all duration-300 relative z-10 shrink-0",
+                  isActive(item.href) ? "text-white scale-110" : "text-muted-foreground group-hover:text-[#0055ff]"
                 )} />
-                <span>{item.label}</span>
+                <span className="relative z-10 truncate text-base tracking-wide font-bold">{item.label}</span>
               </div>
             </Link>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-sidebar-border bg-sidebar">
+        <div className="p-4 border-t border-sidebar-border bg-sidebar shrink-0 mt-auto">
           {user && (
-            <div className="flex items-center gap-3 px-4 py-2 mb-2">
-              {user.profileImageUrl && (
-                <img src={user.profileImageUrl} alt="" className="w-8 h-8 rounded-full border border-sidebar-border" />
+            <div className="flex items-center gap-3 px-4 py-3 mb-4 bg-background/50 rounded-xl border border-sidebar-border">
+              {user.profileImageUrl ? (
+                <img src={user.profileImageUrl} alt="" className="w-10 h-10 rounded-full border-2 border-[#0055ff] object-cover" />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[#0055ff]/10 flex items-center justify-center text-[#0055ff] border-2 border-[#0055ff]">
+                  <User className="w-5 h-5" />
+                </div>
               )}
               <div className="flex flex-col overflow-hidden">
-                <span className="text-sm font-semibold text-foreground truncate">{user.firstName || user.email}</span>
-                <span className="text-xs text-muted-foreground truncate">{user.email}</span>
+                <span className="text-sm font-bold text-foreground truncate">{user.firstName || user.email?.split('@')[0]}</span>
+                <span className="text-[10px] text-muted-foreground truncate uppercase tracking-wider font-medium">{user.email}</span>
               </div>
             </div>
           )}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors w-full group"
+            className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-white hover:bg-red-600 cursor-pointer transition-all w-full group shadow-sm hover:shadow-md"
             data-testid="button-logout"
           >
-            <LogOut className="w-5 h-5 group-hover:text-destructive transition-colors" />
-            <span>Sair</span>
+            <LogOut className="w-5 h-5 group-hover:rotate-12 transition-transform shrink-0" />
+            <span className="font-bold">Sair</span>
           </button>
         </div>
       </aside>
 
       {/* Mobile Header */}
-      <header className="md:hidden flex items-center justify-between p-4 border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-50">
+      <header className="md:hidden flex items-center justify-between p-4 border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-50 shrink-0">
         <div className="flex items-center gap-2">
            <img src={logo} alt="AgendaPro" className="w-8 h-8 rounded-md" />
            <span className="font-bold text-lg">AgendaPro</span>
@@ -113,17 +120,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <Link key={item.href} href={item.href} onClick={() => setIsMobileMenuOpen(false)}>
                       <div
                         className={cn(
-                          "flex items-center gap-3 px-4 py-4 rounded-lg transition-all duration-200 cursor-pointer",
+                          "flex items-center gap-3 px-4 py-4 rounded-xl transition-all duration-300 cursor-pointer group relative overflow-hidden",
                           isActive(item.href)
-                            ? "bg-primary text-white font-semibold shadow-md"
-                            : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                            ? "bg-[#0055ff] text-white font-bold shadow-md"
+                            : "text-muted-foreground hover:text-[#0055ff] hover:bg-[#0055ff]/10"
                         )}
                       >
                         <item.icon className={cn(
                           "w-5 h-5 transition-colors",
-                          isActive(item.href) ? "text-white" : "text-muted-foreground group-hover:text-primary"
+                          isActive(item.href) ? "text-white" : "text-muted-foreground group-hover:text-[#0055ff]"
                         )} />
-                        <span>{item.label}</span>
+                        <span className="font-bold">{item.label}</span>
                       </div>
                     </Link>
                   ))}
@@ -131,7 +138,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <div className="mt-auto pb-8 bg-sidebar">
                    <Button 
                      variant="destructive" 
-                     className="w-full justify-start gap-2 group"
+                     className="w-full justify-start gap-2 group rounded-xl"
                      onClick={handleLogout}
                      data-testid="button-logout-mobile"
                    >
@@ -144,13 +151,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-x-hidden">
+      <main className="flex-1 overflow-y-auto bg-background">
         <div className="container mx-auto max-w-5xl p-4 md:p-8 pb-24 md:pb-8 animate-in fade-in duration-500 slide-in-from-bottom-4">
           {children}
         </div>
       </main>
-
-      {/* Mobile Bottom Nav (Optional - keeping sidebar menu for now as requested structure implies complex nav) */}
     </div>
   );
 }

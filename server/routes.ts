@@ -108,7 +108,10 @@ export async function registerRoutes(
       if (!date || typeof date !== 'string') {
         return res.status(400).json({ error: "Date parameter is required" });
       }
-      const bookedSlots = await storage.getBookedTimeSlots(userId, date);
+      const dateStr = req.query.date instanceof Date 
+        ? req.query.date.toISOString().split('T')[0] 
+        : String(req.query.date);
+      const bookedSlots = await storage.getBookedTimeSlots(userId, dateStr);
       res.json(bookedSlots);
     } catch (error) {
       res.status(500).json({ error: "Failed to get booked slots" });
@@ -136,7 +139,11 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Não é possível agendar para datas passadas." });
       }
       
-      const isAvailable = await storage.isTimeSlotAvailable(userId, validatedData.date.toString(), validatedData.time);
+      const dateStr = validatedData.date instanceof Date 
+        ? validatedData.date.toISOString().split('T')[0] 
+        : validatedData.date.toString();
+
+      const isAvailable = await storage.isTimeSlotAvailable(userId, dateStr, validatedData.time);
       if (!isAvailable) {
         return res.status(409).json({ error: "Este horário já está ocupado. Por favor, escolha outro horário." });
       }
@@ -196,7 +203,7 @@ export async function registerRoutes(
             
             await sendAppointmentConfirmationSMS(validatedData.clientPhone, {
               serviceName,
-              dateTime: `${validatedData.date.toString()} às ${validatedData.time}`,
+              dateTime: `${dateStr} às ${validatedData.time}`,
               businessName: user.businessName || 'AgendaPro',
             });
           }
