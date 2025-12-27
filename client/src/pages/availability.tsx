@@ -934,12 +934,12 @@ export default function Availability() {
                     </Button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                     {dailySlots.map((slot, idx) => (
                       <div 
                         key={idx}
                         data-testid={`daily-slot-${idx}`}
-                        className={`relative group p-3 rounded-lg border text-center transition-all ${
+                        className={`relative group p-5 rounded-lg border text-center transition-all min-h-28 flex flex-col justify-center ${
                           slot.status === 'Ocupado' 
                             ? 'border-red-500/30 bg-red-500/10 text-red-400' 
                             : slot.status === 'Intervalo' 
@@ -949,14 +949,14 @@ export default function Availability() {
                                 : 'border-green-500/30 bg-green-500/10 text-green-400'
                         }`}
                       >
-                        <div className="flex flex-col gap-1">
+                        <div className="flex flex-col gap-2">
                           <button
                             onClick={() => openDailySlotDialog(slot)}
                             className="w-full cursor-pointer hover:opacity-80"
                             data-testid={`btn-edit-daily-slot-status-${idx}`}
                           >
-                            <div className="font-mono font-bold text-lg">{slot.time}</div>
-                            <div className="text-xs mt-1 opacity-80">{slot.status}</div>
+                            <div className="font-mono font-bold text-2xl">{slot.time}</div>
+                            <div className="text-sm mt-2 opacity-80">{slot.status}</div>
                           </button>
                         </div>
                         <Button
