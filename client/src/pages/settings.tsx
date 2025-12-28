@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Moon, Sun } from "lucide-react";
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,28 @@ export default function Settings() {
   const [location, setLocation] = useState("");
   const [autoApproval, setAutoApproval] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const useDark = saved === 'dark' || (saved === null && prefersDark);
+    setIsDark(useDark);
+  }, []);
+
+  const toggleTheme = () => {
+    const newIsDark = !isDark;
+    setIsDark(newIsDark);
+    const html = document.documentElement;
+    if (newIsDark) {
+      html.classList.add('dark');
+      html.classList.remove('light');
+    } else {
+      html.classList.add('light');
+      html.classList.remove('dark');
+    }
+    localStorage.setItem('theme', newIsDark ? 'dark' : 'light');
+  };
 
   useEffect(() => {
     if (user) {
@@ -104,6 +127,33 @@ export default function Settings() {
                   onCheckedChange={setAutoApproval}
                   data-testid="switch-auto-approval" 
                 />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card border-border">
+            <CardHeader>
+              <CardTitle>Aparência</CardTitle>
+              <CardDescription>Customize a aparência da aplicação.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label className="text-base">Modo Escuro</Label>
+                  <p className="text-sm text-muted-foreground">Alternar entre modo claro e escuro.</p>
+                </div>
+                <button
+                  onClick={toggleTheme}
+                  className="p-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors flex items-center justify-center"
+                  data-testid="button-toggle-theme"
+                  title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+                >
+                  {isDark ? (
+                    <Sun className="w-5 h-5" />
+                  ) : (
+                    <Moon className="w-5 h-5" />
+                  )}
+                </button>
               </div>
             </CardContent>
           </Card>
