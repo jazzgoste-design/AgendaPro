@@ -130,7 +130,7 @@ export default function Settings() {
                   className={`h-6 w-11 rounded-full transition-all duration-300 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:opacity-50 ${
                     isDark 
                       ? 'bg-white border border-gray-200 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600' 
-                      : 'bg-gray-200 border-2 border-gray-800 data-[state=checked]:bg-blue-600 data-[state=checked]:border-gray-800'
+                      : 'bg-gray-200 border-2 border-gray-800 data-[state=checked]:bg-white data-[state=checked]:border-white'
                   }`}
                 />
               </div>
