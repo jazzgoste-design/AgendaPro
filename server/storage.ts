@@ -209,24 +209,35 @@ export class DatabaseStorage implements IStorage {
       };
     } catch (dbError: any) {
       console.error("Database update error detail:", dbError);
-      // Se ainda houver erro de cache de esquema, tentamos um fallback de SQL bruto
-      if (dbError.message?.includes("schema cache") || dbError.code === "PGRST204") {
-         console.log("Attempting raw SQL fallback due to schema cache issue...");
-         const setParts = [];
-         const vals = [];
-         let count = 1;
-         for (const key in updatePayload) {
-            setParts.push(`${key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)} = $${count++}`);
-            vals.push(updatePayload[key]);
-         }
-         if (setParts.length > 0) {
-            setParts.push(`updated_at = NOW()`);
-            const updateSql = `UPDATE users SET ${setParts.join(", ")} WHERE id = '${id}'`;
-            console.log("Executing fallback SQL:", updateSql);
-            await db.execute(sql.raw(updateSql));
-            return await this.getUser(id);
-         }
+      
+      // FORÇAR fallback de SQL bruto para resolver o erro PGRST204/Schema Cache
+      console.log("Forcing raw SQL fallback to bypass Supabase schema cache issue...");
+      const setParts = [];
+      
+      if (data.businessName !== undefined) {
+        setParts.push(`business_name = '${String(data.businessName).replace(/'/g, "''")}'`);
       }
+      if (data.location !== undefined) {
+        setParts.push(`location = '${String(data.location).replace(/'/g, "''")}'`);
+      }
+      if (data.autoApproval !== undefined) {
+        setParts.push(`auto_approval = ${Boolean(data.autoApproval)}`);
+      }
+      if (data.phone !== undefined) {
+        setParts.push(`phone = '${String(data.phone).replace(/'/g, "''")}'`);
+      }
+      if (data.whatsappReminders !== undefined) {
+        setParts.push(`whatsapp_reminders = ${Boolean(data.whatsappReminders)}`);
+      }
+
+      if (setParts.length > 0) {
+        setParts.push(`updated_at = NOW()`);
+        const sqlQuery = `UPDATE users SET ${setParts.join(", ")} WHERE id = '${id}'`;
+        console.log("Executing emergency SQL:", sqlQuery);
+        await db.execute(sql.raw(sqlQuery));
+        return await this.getUser(id);
+      }
+      
       throw dbError;
     }
   }
