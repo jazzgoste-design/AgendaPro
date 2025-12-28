@@ -179,8 +179,8 @@ export class DatabaseStorage implements IStorage {
     if (data.whatsappReminders !== undefined) updatePayload.whatsapp_reminders = Boolean(data.whatsappReminders);
 
     try {
-      const setParts = [];
-      const vals = [];
+      const setParts: string[] = [];
+      const vals: any[] = [];
       let count = 1;
       
       for (const key in updatePayload) {
@@ -193,7 +193,16 @@ export class DatabaseStorage implements IStorage {
         const sqlQuery = `UPDATE users SET ${setParts.join(", ")} WHERE id = $${count}`;
         vals.push(id);
         console.log("Executing direct SQL update:", sqlQuery, vals);
-        await db.execute(sql.raw(sqlQuery.replace(/\$(\d+)/g, (_, n) => `'${vals[parseInt(n)-1]}'`)));
+        
+        // Substituição segura de parâmetros para SQL raw
+        let finalSql = sqlQuery;
+        vals.forEach((val, idx) => {
+          const placeholder = `$${idx + 1}`;
+          const formattedVal = typeof val === 'string' ? `'${val.replace(/'/g, "''")}'` : val;
+          finalSql = finalSql.replace(placeholder, String(formattedVal));
+        });
+        
+        await db.execute(sql.raw(finalSql));
       }
       
       return await this.getUser(id);
