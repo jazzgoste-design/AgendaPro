@@ -155,7 +155,7 @@ export default function Settings() {
                   {isDark ? (
                     <Sun className="w-6 h-6 text-white" />
                   ) : (
-                    <Moon className="w-6 h-6" />
+                    <Moon className="w-6 h-6 text-white" />
                   )}
                 </button>
               </div>
