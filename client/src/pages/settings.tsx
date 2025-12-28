@@ -127,11 +127,7 @@ export default function Settings() {
                   checked={autoApproval}
                   onCheckedChange={setAutoApproval}
                   data-testid="switch-auto-approval"
-                  className={`h-6 w-11 shadow-md transition-colors ${
-                    isDark 
-                      ? 'bg-white data-[state=checked]:bg-blue-600' 
-                      : 'bg-gray-500 data-[state=checked]:bg-blue-600'
-                  }`}
+                  className="peer inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=unchecked]:bg-input h-6 w-11 shadow-md transition-colors data-[state=checked]:bg-blue-600 bg-[#fefefe]"
                 />
               </div>
             </CardContent>
