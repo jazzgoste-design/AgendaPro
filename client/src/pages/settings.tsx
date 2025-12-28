@@ -127,7 +127,7 @@ export default function Settings() {
                   checked={autoApproval}
                   onCheckedChange={setAutoApproval}
                   data-testid="switch-auto-approval"
-                  className="bg-gray-300 data-[state=checked]:bg-blue-600"
+                  className="h-6 w-11 bg-gray-500 data-[state=checked]:bg-blue-600 shadow-md"
                 />
               </div>
             </CardContent>
