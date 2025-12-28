@@ -20,6 +20,7 @@ export default function Settings() {
   const [autoApproval, setAutoApproval] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [isHoveringTheme, setIsHoveringTheme] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem('theme');
@@ -144,6 +145,8 @@ export default function Settings() {
                 </div>
                 <button
                   onClick={toggleTheme}
+                  onMouseEnter={() => setIsHoveringTheme(true)}
+                  onMouseLeave={() => setIsHoveringTheme(false)}
                   className={`p-3 rounded-lg transition-colors flex items-center justify-center ${
                     isDark 
                       ? 'bg-slate-700 hover:bg-blue-600' 
@@ -155,7 +158,7 @@ export default function Settings() {
                   {isDark ? (
                     <Sun className="w-6 h-6 text-white" />
                   ) : (
-                    <Moon className="w-6 h-6 text-white" />
+                    <Moon className={`w-6 h-6 transition-colors ${isHoveringTheme ? 'text-white' : 'text-gray-800'}`} />
                   )}
                 </button>
               </div>
