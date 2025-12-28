@@ -171,7 +171,6 @@ export class DatabaseStorage implements IStorage {
   async updateUser(id: string, data: Partial<User>): Promise<PublicUser | undefined> {
     console.log(`Updating user ${id} with data:`, data);
     
-    // Mapeamento explícito para garantir que as colunas corretas sejam usadas
     const updatePayload: any = {};
     if (data.businessName !== undefined) updatePayload.businessName = data.businessName;
     if (data.location !== undefined) updatePayload.location = data.location;
@@ -179,10 +178,38 @@ export class DatabaseStorage implements IStorage {
     if (data.phone !== undefined) updatePayload.phone = data.phone;
     if (data.whatsappReminders !== undefined) updatePayload.whatsappReminders = Boolean(data.whatsappReminders);
 
-    // Fallback de SQL bruto IMEDIATO para resolver o erro PGRST204/Schema Cache
-    // Ignoramos o Drizzle temporariamente para estas colunas problemáticas
-    console.log("Using emergency raw SQL to bypass Supabase schema cache issue...");
     try {
+      // Usando o Drizzle para atualizar e retornar os dados
+      // Se houver erro de cache de esquema, o Drizzle lançará uma exceção que trataremos no catch
+      const [user] = await db.update(users)
+        .set({ ...updatePayload, updatedAt: new Date() })
+        .where(eq(users.id, id))
+        .returning();
+      
+      if (!user) {
+        console.error(`User ${id} not found during update`);
+        return undefined;
+      }
+
+      return {
+        id: user.id,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        profileImageUrl: user.profileImageUrl,
+        businessName: user.businessName,
+        phone: user.phone,
+        location: user.location,
+        autoApproval: user.autoApproval,
+        whatsappReminders: user.whatsappReminders,
+        lastSixMonthResetDate: user.lastSixMonthResetDate,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      };
+    } catch (err: any) {
+      console.error("Drizzle update failed, trying direct SQL fallback:", err);
+      
       const setParts = [];
       if (data.businessName !== undefined) {
         setParts.push(`business_name = '${String(data.businessName).replace(/'/g, "''")}'`);
@@ -203,14 +230,11 @@ export class DatabaseStorage implements IStorage {
       if (setParts.length > 0) {
         setParts.push(`updated_at = NOW()`);
         const sqlQuery = `UPDATE users SET ${setParts.join(", ")} WHERE id = '${id}'`;
-        console.log("Executing emergency SQL:", sqlQuery);
+        console.log("Executing direct SQL fallback:", sqlQuery);
         await db.execute(sql.raw(sqlQuery));
       }
       
       return await this.getUser(id);
-    } catch (err: any) {
-      console.error("Emergency SQL failed:", err);
-      throw err;
     }
   }
 
