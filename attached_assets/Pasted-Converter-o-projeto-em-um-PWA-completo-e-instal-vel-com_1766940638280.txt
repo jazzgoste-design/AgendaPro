@@ -1,0 +1,84 @@
+Converter o projeto em um PWA completo e instalável, com um banner de instalação inteligente (que mostra um tutorial visual no iOS) e usando a logo anexa como ícone do aplicativo.
+Referência de Anexo: Este prompt é acompanhado por um arquivo de imagem (logo). O processamento correto deste arquivo é uma etapa crítica.
+Ações Exigidas (Divididas em 3 Partes Claras):
+Parte 1: Configuração Essencial do PWA
+Criar manifest.json: Configure um arquivo manifest.json na raiz do projeto. Preencha-o com:
+name: (Use o nome completo do aplicativo existente no projeto).
+short_name: (Use um nome curto e apropriado).
+display: "standalone"
+start_url: "/"
+background_color: (Use a cor de fundo principal da paleta de cores do projeto).
+theme_color: (Use a cor de tema principal da paleta de cores do projeto).
+Implementar Service Worker: Ative um service worker com uma estratégia de cache básica (cache-first) para habilitar a funcionalidade offline.
+Vincular no HTML: Adicione as tags link (para o manifest) e script (para registrar o service worker) no <head> do index.html.
+Parte 2: [CRÍTICO] Processar Ícone Anexo e Corrigir Manifest
+Processar Anexo: Pegue o arquivo de imagem (logo) que está anexo a este prompt.
+Salvar Ícones: Crie um diretório público /assets/icons/. Gere e salve as versões de ícone necessárias nesse diretório:
+/assets/icons/icon-192.png (com 192x192 pixels)
+/assets/icons/icon-512.png (com 512x512 pixels)
+Atualizar Manifest: Abra o manifest.json (da Parte 1) e insira exatamente o seguinte bloco de código para a array icons:
+JSON
+"icons": [
+  {
+    "src": "/assets/icons/icon-192.png",
+    "sizes": "192x192",
+    "type": "image/png",
+    "purpose": "any maskable"
+  },
+  {
+    "src": "/assets/icons/icon-512.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "any maskable"
+  }
+]
+Parte 3: [CRÍTICO] Injetar Banner de Instalação Inteligente (HTML + JS)
+A. Injetar o HTML do Banner:
+No arquivo HTML principal (ex: index.html), insira o seguinte bloco HTML exatamente como escrito, logo antes do fechamento da tag </body>:
+HTML
+<div id="install-banner-container" style="display: none; position: fixed; bottom: 0; left: 0; width: 100%; background-color: #333; color: white; padding: 12px; z-index: 1000; box-shadow: 0 -2px 5px rgba(0,0,0,0.2);">
+  <div style="display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto;">
+    <span id="install-banner-text" style="font-size: 16px; margin-right: 15px; line-height: 1.4;">Instale nosso app para uma melhor experiência!</span>
+    <div>
+      <button id="install-pwa-btn" style="padding: 8px 16px; font-weight: bold; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin-right: 10px;">
+        Instalar
+      </button>
+      <button id="dismiss-pwa-btn" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 18px;">
+        &times;
+      </button>
+    </div>
+  </div>
+</div>
+Instrução Adicional: Modifique o background-color: #007bff; do botão install-pwa-btn para usar a cor de destaque (cor de "ação") principal do tema do aplicativo atual.
+B. Adicionar a Lógica de Script (Inteligente com Tutorial):
+Crie um novo script ou adicione a um script existente que é carregado globalmente. Este script deve conter exatamente a seguinte lógica JavaScript:
+JavaScript
+(function() {
+  let deferredPrompt;
+  const installButton = document.getElementById('install-pwa-btn');
+  const dismissButton = document.getElementById('dismiss-pwa-btn');
+  const bannerContainer = document.getElementById('install-banner-container');
+  const installText = document.getElementById('install-banner-text');
+  if (!installButton || !dismissButton || !bannerContainer || !installText) { return; }
+  if (window.matchMedia('(display-mode: standalone)').matches) { bannerContainer.style.display = 'none'; return; }
+  const isIOS_Safari = () => { const ua = window.navigator.userAgent; const isIOS = /iPad|iPhone|iPod/.test(ua); const isSafari = /AppleWebKit/.test(ua) && !/CriOS/.test(ua) && !/GSAiOS/.test(ua); return isIOS && isSafari; };
+  if (isIOS_Safari()) { 
+    installText.innerHTML = "Para instalar: toque em <IosShareIcon /> e depois em 'Adicionar à Tela de Início'.";
+    installButton.style.display = 'none';
+    bannerContainer.style.display = 'block';
+    dismissButton.addEventListener('click', () => { bannerContainer.style.display = 'none'; });
+  } else { 
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; bannerContainer.style.display = 'block'; });
+    installButton.addEventListener('click', async () => {
+      bannerContainer.style.display = 'none';
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      }
+    });
+    dismissButton.addEventListener('click', () => { bannerContainer.style.display = 'none'; });
+  }
+  window.addEventListener('appinstalled', () => { bannerContainer.style.display = 'none'; deferredPrompt = null; });
+})();
+**Restrição Obrigatória:** Execute *todas* as 3 partes. Não modifique nenhum outro aspecto do aplicativo. O foco é implementar o PWA, processar o ícone anexo e injetar o banner de instalação explícito (HTML + JS) que agora inclui o tutorial visual para iOS.
