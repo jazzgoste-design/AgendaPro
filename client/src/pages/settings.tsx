@@ -144,7 +144,7 @@ export default function Settings() {
                 </div>
                 <button
                   onClick={toggleTheme}
-                  className="p-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors flex items-center justify-center"
+                  className="p-2 rounded-lg bg-secondary hover:bg-blue-600 transition-colors flex items-center justify-center"
                   data-testid="button-toggle-theme"
                   title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
                 >
