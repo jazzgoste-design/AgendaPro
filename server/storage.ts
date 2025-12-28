@@ -169,23 +169,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: string, data: Partial<User>): Promise<PublicUser | undefined> {
-    const [user] = await db.update(users).set({ ...data, updatedAt: new Date() }).where(eq(users.id, id)).returning({
-      id: users.id,
-      email: users.email,
-      emailVerified: users.emailVerified,
-      firstName: users.firstName,
-      lastName: users.lastName,
-      profileImageUrl: users.profileImageUrl,
-      businessName: users.businessName,
-      phone: users.phone,
-      location: users.location,
-      autoApproval: users.autoApproval,
-      whatsappReminders: users.whatsappReminders,
-      lastSixMonthResetDate: users.lastSixMonthResetDate,
-      createdAt: users.createdAt,
-      updatedAt: users.updatedAt,
-    });
-    return user || undefined;
+    console.log(`Updating user ${id} with data:`, data);
+    
+    const updatePayload: any = {};
+    if (data.businessName !== undefined) updatePayload.businessName = data.businessName;
+    if (data.location !== undefined) updatePayload.location = data.location;
+    if (data.autoApproval !== undefined) updatePayload.autoApproval = data.autoApproval;
+    if (data.phone !== undefined) updatePayload.phone = data.phone;
+    if (data.whatsappReminders !== undefined) updatePayload.whatsappReminders = data.whatsappReminders;
+
+    try {
+      // Usando query builder do Drizzle para garantir que a atualização funcione corretamente
+      await db.update(users)
+        .set({ ...updatePayload, updatedAt: new Date() })
+        .where(eq(users.id, id));
+      
+      // Busca o usuário atualizado para retornar
+      return await this.getUser(id);
+    } catch (dbError) {
+      console.error("Database update error:", dbError);
+      throw dbError;
+    }
   }
 
   async getServices(userId: string): Promise<Service[]> {
