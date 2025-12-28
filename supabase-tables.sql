@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   location TEXT,
   auto_approval BOOLEAN DEFAULT false,
   whatsapp_reminders BOOLEAN DEFAULT true,
+  last_six_month_reset_date TIMESTAMP,
   created_at TIMESTAMP DEFAULT NOW(),
   updated_at TIMESTAMP DEFAULT NOW()
 );
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   service_id VARCHAR REFERENCES services(id) ON DELETE SET NULL,
+  service_ids TEXT,
   client_name TEXT NOT NULL,
   client_phone TEXT NOT NULL,
   client_email TEXT,
