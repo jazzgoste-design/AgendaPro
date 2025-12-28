@@ -171,23 +171,62 @@ export class DatabaseStorage implements IStorage {
   async updateUser(id: string, data: Partial<User>): Promise<PublicUser | undefined> {
     console.log(`Updating user ${id} with data:`, data);
     
+    // Mapeamento explícito para garantir que as colunas corretas sejam usadas
     const updatePayload: any = {};
     if (data.businessName !== undefined) updatePayload.businessName = data.businessName;
     if (data.location !== undefined) updatePayload.location = data.location;
-    if (data.autoApproval !== undefined) updatePayload.autoApproval = data.autoApproval;
+    if (data.autoApproval !== undefined) updatePayload.autoApproval = Boolean(data.autoApproval);
     if (data.phone !== undefined) updatePayload.phone = data.phone;
-    if (data.whatsappReminders !== undefined) updatePayload.whatsappReminders = data.whatsappReminders;
+    if (data.whatsappReminders !== undefined) updatePayload.whatsappReminders = Boolean(data.whatsappReminders);
 
     try {
-      // Usando query builder do Drizzle para garantir que a atualização funcione corretamente
-      await db.update(users)
+      // Usando o Drizzle para atualizar e retornar os dados
+      const [user] = await db.update(users)
         .set({ ...updatePayload, updatedAt: new Date() })
-        .where(eq(users.id, id));
+        .where(eq(users.id, id))
+        .returning();
       
-      // Busca o usuário atualizado para retornar
-      return await this.getUser(id);
-    } catch (dbError) {
-      console.error("Database update error:", dbError);
+      if (!user) {
+        console.error(`User ${id} not found during update`);
+        return undefined;
+      }
+
+      return {
+        id: user.id,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        profileImageUrl: user.profileImageUrl,
+        businessName: user.businessName,
+        phone: user.phone,
+        location: user.location,
+        autoApproval: user.autoApproval,
+        whatsappReminders: user.whatsappReminders,
+        lastSixMonthResetDate: user.lastSixMonthResetDate,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      };
+    } catch (dbError: any) {
+      console.error("Database update error detail:", dbError);
+      // Se ainda houver erro de cache de esquema, tentamos um fallback de SQL bruto
+      if (dbError.message?.includes("schema cache") || dbError.code === "PGRST204") {
+         console.log("Attempting raw SQL fallback due to schema cache issue...");
+         const setParts = [];
+         const vals = [];
+         let count = 1;
+         for (const key in updatePayload) {
+            setParts.push(`${key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)} = $${count++}`);
+            vals.push(updatePayload[key]);
+         }
+         if (setParts.length > 0) {
+            setParts.push(`updated_at = NOW()`);
+            const updateSql = `UPDATE users SET ${setParts.join(", ")} WHERE id = '${id}'`;
+            console.log("Executing fallback SQL:", updateSql);
+            await db.execute(sql.raw(updateSql));
+            return await this.getUser(id);
+         }
+      }
       throw dbError;
     }
   }
