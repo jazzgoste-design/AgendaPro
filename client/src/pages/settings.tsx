@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Mail } from "lucide-react";
 import Layout from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -166,6 +166,28 @@ export default function Settings() {
                     <Moon className={`w-6 h-6 transition-colors ${isHoveringTheme ? 'text-white' : 'text-gray-800'}`} />
                   )}
                 </button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card border-border">
+            <CardHeader>
+              <CardTitle>Suporte</CardTitle>
+              <CardDescription>Entre em contato conosco para dúvidas ou problemas.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <Mail className="w-5 h-5 text-blue-600" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Email de Suporte</p>
+                  <a 
+                    href="mailto:agendaprosuportee@gmail.com"
+                    className="text-base font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                    data-testid="link-support-email"
+                  >
+                    agendaprosuportee@gmail.com
+                  </a>
+                </div>
               </div>
             </CardContent>
           </Card>
