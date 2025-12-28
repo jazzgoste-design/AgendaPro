@@ -127,7 +127,11 @@ export default function Settings() {
                   checked={autoApproval}
                   onCheckedChange={setAutoApproval}
                   data-testid="switch-auto-approval"
-                  className="peer inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=unchecked]:bg-input h-6 w-11 shadow-md transition-colors data-[state=checked]:bg-blue-600 bg-[#fefefe]"
+                  className={`h-6 w-11 rounded-full transition-all duration-300 shadow-lg border border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:opacity-50 ${
+                    isDark 
+                      ? 'bg-white data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600' 
+                      : 'bg-gray-200 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600'
+                  }`}
                 />
               </div>
             </CardContent>
