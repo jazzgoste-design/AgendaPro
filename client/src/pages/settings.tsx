@@ -147,7 +147,7 @@ export default function Settings() {
                   className={`p-3 rounded-lg transition-colors flex items-center justify-center ${
                     isDark 
                       ? 'bg-slate-700 hover:bg-blue-600' 
-                      : 'bg-secondary hover:bg-secondary/80'
+                      : 'bg-secondary hover:bg-blue-600'
                   }`}
                   data-testid="button-toggle-theme"
                   title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
