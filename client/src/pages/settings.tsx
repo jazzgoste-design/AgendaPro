@@ -144,18 +144,18 @@ export default function Settings() {
                 </div>
                 <button
                   onClick={toggleTheme}
-                  className={`p-2 rounded-lg transition-colors flex items-center justify-center ${
+                  className={`p-3 rounded-lg transition-colors flex items-center justify-center ${
                     isDark 
-                      ? 'bg-secondary hover:bg-blue-600' 
+                      ? 'bg-slate-700 hover:bg-blue-600' 
                       : 'bg-secondary hover:bg-secondary/80'
                   }`}
                   data-testid="button-toggle-theme"
                   title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
                 >
                   {isDark ? (
-                    <Sun className="w-5 h-5 text-white" />
+                    <Sun className="w-6 h-6 text-white" />
                   ) : (
-                    <Moon className="w-5 h-5" />
+                    <Moon className="w-6 h-6" />
                   )}
                 </button>
               </div>
