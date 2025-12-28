@@ -179,41 +179,11 @@ export class DatabaseStorage implements IStorage {
     if (data.phone !== undefined) updatePayload.phone = data.phone;
     if (data.whatsappReminders !== undefined) updatePayload.whatsappReminders = Boolean(data.whatsappReminders);
 
+    // Fallback de SQL bruto IMEDIATO para resolver o erro PGRST204/Schema Cache
+    // Ignoramos o Drizzle temporariamente para estas colunas problemáticas
+    console.log("Using emergency raw SQL to bypass Supabase schema cache issue...");
     try {
-      // Usando o Drizzle para atualizar e retornar os dados
-      const [user] = await db.update(users)
-        .set({ ...updatePayload, updatedAt: new Date() })
-        .where(eq(users.id, id))
-        .returning();
-      
-      if (!user) {
-        console.error(`User ${id} not found during update`);
-        return undefined;
-      }
-
-      return {
-        id: user.id,
-        email: user.email,
-        emailVerified: user.emailVerified,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        profileImageUrl: user.profileImageUrl,
-        businessName: user.businessName,
-        phone: user.phone,
-        location: user.location,
-        autoApproval: user.autoApproval,
-        whatsappReminders: user.whatsappReminders,
-        lastSixMonthResetDate: user.lastSixMonthResetDate,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      };
-    } catch (dbError: any) {
-      console.error("Database update error detail:", dbError);
-      
-      // FORÇAR fallback de SQL bruto para resolver o erro PGRST204/Schema Cache
-      console.log("Forcing raw SQL fallback to bypass Supabase schema cache issue...");
       const setParts = [];
-      
       if (data.businessName !== undefined) {
         setParts.push(`business_name = '${String(data.businessName).replace(/'/g, "''")}'`);
       }
@@ -235,10 +205,12 @@ export class DatabaseStorage implements IStorage {
         const sqlQuery = `UPDATE users SET ${setParts.join(", ")} WHERE id = '${id}'`;
         console.log("Executing emergency SQL:", sqlQuery);
         await db.execute(sql.raw(sqlQuery));
-        return await this.getUser(id);
       }
       
-      throw dbError;
+      return await this.getUser(id);
+    } catch (err: any) {
+      console.error("Emergency SQL failed:", err);
+      throw err;
     }
   }
 
