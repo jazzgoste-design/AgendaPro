@@ -192,16 +192,25 @@ export class DatabaseStorage implements IStorage {
         setParts.push(`updated_at = NOW()`);
         const sqlQuery = `UPDATE users SET ${setParts.join(", ")} WHERE id = $${count}`;
         vals.push(id);
-        console.log("Executing direct SQL update:", sqlQuery, vals);
         
-        // Substituição segura de parâmetros para SQL raw
+        // Use db.execute with parameters directly if possible, or manual interpolation as fallback
         let finalSql = sqlQuery;
         vals.forEach((val, idx) => {
           const placeholder = `$${idx + 1}`;
-          const formattedVal = typeof val === 'string' ? `'${val.replace(/'/g, "''")}'` : val;
+          let formattedVal;
+          if (typeof val === 'string') {
+            formattedVal = `'${val.replace(/'/g, "''")}'`;
+          } else if (typeof val === 'boolean') {
+            formattedVal = val ? 'true' : 'false';
+          } else if (val === null) {
+            formattedVal = 'NULL';
+          } else {
+            formattedVal = val;
+          }
           finalSql = finalSql.replace(placeholder, String(formattedVal));
         });
         
+        console.log("Executing final SQL update:", finalSql);
         await db.execute(sql.raw(finalSql));
       }
       
